@@ -66,6 +66,10 @@ struct Item {
     implicit_mods: Vec<Mod>,
     #[serde(default)]
     explicit_mods: Vec<Mod>,
+    #[serde(default)]
+    fractured_mods: Vec<Mod>,
+    #[serde(default)]
+    desecrated_mods: Vec<Mod>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -103,7 +107,16 @@ fn listing(entry: Entry) -> Listing {
         base: item.base_type,
         properties: item.properties.iter().filter_map(property_line).collect(),
         implicits: lines(item.implicit_mods),
-        explicits: lines(item.explicit_mods),
+        explicits: lines(
+            [
+                item.fractured_mods,
+                item.explicit_mods,
+                item.desecrated_mods,
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
+        ),
         price: entry.listing.price,
         seller: entry.listing.account.name,
         hideout_token: entry.listing.hideout_token,
