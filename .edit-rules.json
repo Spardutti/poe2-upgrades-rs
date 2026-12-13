@@ -7,12 +7,21 @@
       "message": "A woken waiter that returns early strands the rest; use notify_all() so every waiter checks again.",
       "bad": "self.pacer.turn_freed.notify_one();",
       "good": "self.pacer.turn_freed.notify_all();"
+    },
+    {
+      "id": "no-comment-in-tiny-file",
+      "files": "\\.(rs|lua|ts|tsx)$",
+      "pattern": "(?<![\\s\\S])(?!(?:[^\\n]*\\n){21})[\\s\\S]*?^[ \\t]*(?://|/\\*|--)",
+      "flags": "m",
+      "message": "A file of 20 lines or fewer has no room for a comment under the 5% budget; delete it and let the names say it.",
+      "bad": "import { RESIST_PENALTIES, type ResistPenalty } from \"../types/resistPenalty\";\n\n/** Saved text back to a penalty; anything else, including \"\", is null. */\nexport function parseResistPenalty(saved: string): ResistPenalty | null {\n  return RESIST_PENALTIES.find((penalty) => penalty.value === saved)?.value ?? null;\n}\n",
+      "good": "import { RESIST_PENALTIES, type ResistPenalty } from \"../types/resistPenalty\";\n\nexport function parseResistPenalty(saved: string): ResistPenalty | null {\n  return RESIST_PENALTIES.find((penalty) => penalty.value === saved)?.value ?? null;\n}\n"
     }
   ],
   "lessons": [
     {
       "id": "comment-budget",
-      "files": "\\.(rs|lua|sh)$",
+      "files": "\\.(rs|lua|sh|ts|tsx)$",
       "message": "Keep comments under 5% of the file's lines: no file headers, no doc comment on a field or function whose name already says it (src/pob/stats.rs and lua/bridge.lua broke this)."
     },
     {
