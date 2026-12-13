@@ -2,15 +2,25 @@ use super::Listing;
 use super::item_text::listing_item_text;
 use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{ItemTrial, PobError, PobWorker};
-use crate::upgrade::{Gain, HideReason, ResistFlag, Verdict, judge};
+use crate::upgrade::{
+    AttributeFlag, Gain, HideReason, ResistFlag, Verdict, attribute_flags, judge,
+};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Score {
-    Upgrade { gain: Gain, flags: Vec<ResistFlag> },
-    NotUpgrade { reason: HideReason },
-    CantScore { message: String },
+    Upgrade {
+        gain: Gain,
+        flags: Vec<ResistFlag>,
+        attribute_flags: Vec<AttributeFlag>,
+    },
+    NotUpgrade {
+        reason: HideReason,
+    },
+    CantScore {
+        message: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -73,7 +83,11 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
         };
     };
     match judge(&trial.before, &fit.stats) {
-        Verdict::Shown { gain, flags } => Score::Upgrade { gain, flags },
+        Verdict::Shown { gain, flags } => Score::Upgrade {
+            gain,
+            flags,
+            attribute_flags: attribute_flags(&trial.before, &fit.stats),
+        },
         Verdict::Hidden { reason } => Score::NotUpgrade { reason },
     }
 }

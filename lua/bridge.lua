@@ -46,6 +46,14 @@ local function stats_from(out)
 		missing_lightning_res = out.MissingLightningResist or 0,
 		missing_chaos_res = out.MissingChaosResist or 0,
 		chaos_immune = out.ChaosInoculation == true,
+		attributes = {
+			str = out.Str or 0,
+			dex = out.Dex or 0,
+			int = out.Int or 0,
+			req_str = out.ReqStr or 0,
+			req_dex = out.ReqDex or 0,
+			req_int = out.ReqInt or 0,
+		},
 	}
 end
 

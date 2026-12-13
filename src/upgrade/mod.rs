@@ -1,12 +1,14 @@
 use crate::pob::BuildStats;
 use serde::Serialize;
 
+mod attributes;
 mod gain;
 mod labels;
 mod outcome;
 mod resist;
 mod verdict;
 
+pub use attributes::{Attribute, AttributeFlag, attribute_flags};
 pub use gain::Gain;
 pub use labels::{Candidate, Labels, pick_labels};
 pub use outcome::{Outcome, SlotChanges, trial_outcome};
@@ -75,6 +77,7 @@ mod tests {
             missing_lightning_res: 99.0,
             missing_chaos_res: 75.0,
             chaos_immune: false,
+            attributes: crate::pob::Attributes::default(),
         }
     }
 

@@ -71,6 +71,7 @@ mod tests {
             missing_lightning_res: 0.0,
             missing_chaos_res: 75.0,
             chaos_immune: false,
+            attributes: crate::pob::Attributes::default(),
         }
     }
 

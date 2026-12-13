@@ -12,6 +12,7 @@ pub struct SearchRequest {
     pub target: SlotItem,
     pub budget: Option<Budget>,
     pub sellers: Sellers,
+    pub max_level: Option<u8>,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

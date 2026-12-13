@@ -17,6 +17,20 @@ pub struct BuildStats {
     pub missing_lightning_res: f64,
     pub missing_chaos_res: f64,
     pub chaos_immune: bool,
+    #[serde(default)]
+    pub attributes: Attributes,
+}
+
+/// Str, Dex and Int, and the most of each that any worn item or gem asks for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Attributes {
+    pub str: u32,
+    pub dex: u32,
+    pub int: u32,
+    pub req_str: u32,
+    pub req_dex: u32,
+    pub req_int: u32,
 }
 
 /// The build's stats with one item swapped into one slot it fits.

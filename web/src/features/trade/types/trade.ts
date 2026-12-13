@@ -83,10 +83,19 @@ export interface Labels {
   cheapest_ehp: number | null;
 }
 
+export type Attribute = "Str" | "Dex" | "Int";
+
+export interface AttributeFlag {
+  attribute: Attribute;
+  needs: number;
+  has: number;
+}
+
 export interface ScoredListing {
   listing: Listing;
   gain: Gain;
   flags: ResistFlag[];
+  attribute_flags: AttributeFlag[];
   price: number | null;
 }
 

@@ -104,6 +104,9 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
             "filters": { "price": { "max": budget.max, "option": budget.currency } }
         });
     }
+    if let Some(max_level) = request.max_level {
+        filters["req_filters"] = json!({ "filters": { "lvl": { "max": max_level } } });
+    }
     filters
 }
 

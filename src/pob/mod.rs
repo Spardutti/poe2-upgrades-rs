@@ -10,5 +10,5 @@ pub use config::PobPaths;
 pub use error::PobError;
 pub use process::PobProcess;
 pub use slot_item::{Rarity, SlotItem};
-pub use stats::{BuildStats, ItemTrial, SlotTrial};
+pub use stats::{Attributes, BuildStats, ItemTrial, SlotTrial};
 pub use worker::PobWorker;

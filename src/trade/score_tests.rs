@@ -16,6 +16,7 @@ fn stats(dps: f64) -> BuildStats {
         missing_lightning_res: 0.0,
         missing_chaos_res: 75.0,
         chaos_immune: false,
+        attributes: crate::pob::Attributes::default(),
     }
 }
 
@@ -32,7 +33,8 @@ fn trial(slot: &str, dps_after: f64) -> ItemTrial {
 
 #[test]
 fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
-    let Score::Upgrade { gain, flags } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1") else {
+    let Score::Upgrade { gain, flags, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1")
+    else {
         panic!("expected an upgrade");
     };
 
@@ -71,5 +73,31 @@ fn pob_could_not_read_the_item_is_cant_score_with_that_message() {
         Score::CantScore {
             message: "PoB could not calculate the build: PoB could not read the item".to_owned()
         }
+    );
+}
+
+#[test]
+fn trial_needing_65_int_with_50_scores_upgrade_with_int_flag() {
+    let mut short = trial("Weapon 1", 1586.0);
+    short.slots[0].stats.attributes = crate::pob::Attributes {
+        int: 50,
+        req_int: 65,
+        ..Default::default()
+    };
+
+    let Score::Upgrade {
+        attribute_flags, ..
+    } = score_of(Ok(short), "Weapon 1")
+    else {
+        panic!("expected an upgrade");
+    };
+
+    assert_eq!(
+        attribute_flags,
+        [crate::upgrade::AttributeFlag {
+            attribute: crate::upgrade::Attribute::Int,
+            needs: 65,
+            has: 50
+        }]
     );
 }
