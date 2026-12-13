@@ -1,0 +1,12 @@
+Rarity: RARE
+Kraken Loop
+Ruby Ring
+Unique ID: c95fc38f06a29dffd252ac8df46e701e2f7f98753da60833d93ccd88e4da4544
+Item Level: 28
+LevelReq: 20
+Implicits: 1
++20% to Fire Resistance
++78 to Evasion Rating
++9 to all Attributes
++8% to Cold Resistance
+6.6 Life Regeneration per second

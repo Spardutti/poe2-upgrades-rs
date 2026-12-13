@@ -1,4 +1,5 @@
 mod app;
+mod trial_view;
 
 use crate::pob::{PobPaths, PobWorker};
 use app::UpgradeApp;

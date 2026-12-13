@@ -31,15 +31,7 @@ local function take_prompt()
 	return prompt
 end
 
-local function stats_of(xml)
-	local main = __mainObject__.main
-	take_prompt()
-	loadBuildFromXML(xml)
-	local prompt = take_prompt()
-	if prompt or main.mode ~= "BUILD" then
-		error(plain(prompt or "PoB closed the build"), 0)
-	end
-	local out = main.modes["BUILD"].calcsTab.mainOutput
+local function stats_from(out)
 	return {
 		combined_dps = out.CombinedDPS or 0,
 		life = out.Life or 0,
@@ -50,10 +42,63 @@ local function stats_of(xml)
 	}
 end
 
+local function stats_of(xml)
+	local main = __mainObject__.main
+	take_prompt()
+	loadBuildFromXML(xml)
+	local prompt = take_prompt()
+	if prompt or main.mode ~= "BUILD" then
+		error(plain(prompt or "PoB closed the build"), 0)
+	end
+	return stats_from(main.modes["BUILD"].calcsTab.mainOutput)
+end
+
+-- Same slot filter as ItemsTab:AddItemTooltip; its limited-unique rules are not copied.
+local function slots_for(items_tab, item, weapon_set)
+	local names = {}
+	for name, slot in pairs(items_tab.slots) do
+		if items_tab:IsItemValidForSlot(item, name) and not slot.inactive
+			and (not slot.weaponSet or slot.weaponSet == weapon_set)
+			and (slot.weaponSet or slot.shown()) then
+			names[#names + 1] = name
+		end
+	end
+	table.sort(names)
+	return names
+end
+
+-- calcFunc with repSlotName/repItem is PoB's what-if calculator: the loaded build is never edited.
+local function trial_of(xml, raw)
+	local before = stats_of(xml)
+	local item = new("Item"):Item(raw)
+	if not item.base then
+		error("PoB could not read the item", 0)
+	end
+	local build = __mainObject__.main.modes["BUILD"]
+	local items_tab = build.itemsTab
+	items_tab:UpdateSockets()
+	local calc = build.calcsTab:GetMiscCalculator()
+	local weapon_set = build.calcsTab.mainEnv.weaponSet or items_tab.activeItemSet.weaponSet
+	local slots = {}
+	for _, name in ipairs(slots_for(items_tab, item, weapon_set)) do
+		local current = items_tab.items[items_tab.slots[name].selItemId]
+		slots[#slots + 1] = {
+			slot = name,
+			replacing = current and current.name or dkjson.null,
+			stats = stats_from(calc({ repSlotName = name, repItem = item })),
+		}
+	end
+	return { before = before, slots = slots }
+end
+
 local function handle(line)
 	local request = dkjson.decode(line)
 	if type(request) ~= "table" or type(request.xml) ~= "string" then
 		return { error = "request needs an xml string" }
+	end
+	if type(request.item) == "string" then
+		local ok, result = pcall(trial_of, request.xml, request.item)
+		return ok and { trial = result } or { error = tostring(result) }
 	end
 	local ok, result = pcall(stats_of, request.xml)
 	if not ok then

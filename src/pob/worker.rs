@@ -1,13 +1,18 @@
-use super::{BuildStats, PobError, PobPaths, PobProcess};
-use crate::build::BuildXml;
+use super::{BuildStats, ItemTrial, PobError, PobPaths, PobProcess};
+use crate::build::{BuildXml, ItemText};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
-type CalcReply = Result<BuildStats, PobError>;
-
-struct Job {
-    xml: BuildXml,
-    reply: Sender<CalcReply>,
+enum Job {
+    Calc {
+        xml: BuildXml,
+        reply: Sender<Result<BuildStats, PobError>>,
+    },
+    Trial {
+        xml: BuildXml,
+        item: ItemText,
+        reply: Sender<Result<ItemTrial, PobError>>,
+    },
 }
 
 #[derive(Debug)]
@@ -22,28 +27,56 @@ impl PobWorker {
         thread::spawn(move || {
             let mut process = None;
             for job in inbox {
-                let _ = job.reply.send(run_job(&paths, &mut process, &job.xml));
+                run_job(&paths, &mut process, job);
             }
         });
         Self { jobs }
     }
 
     /// The answer arrives on the returned channel; a dead worker sends PobError::WorkerGone.
-    pub fn calc(&self, xml: BuildXml) -> Receiver<CalcReply> {
+    pub fn calc(&self, xml: BuildXml) -> Receiver<Result<BuildStats, PobError>> {
         let (reply, answer) = mpsc::channel();
-        if let Err(failed) = self.jobs.send(Job { xml, reply }) {
-            let _ = failed.0.reply.send(Err(PobError::WorkerGone));
+        if let Err(failed) = self.jobs.send(Job::Calc { xml, reply })
+            && let Job::Calc { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
+        }
+        answer
+    }
+
+    /// Like calc, for PobProcess::try_item.
+    pub fn try_item(&self, xml: BuildXml, item: ItemText) -> Receiver<Result<ItemTrial, PobError>> {
+        let (reply, answer) = mpsc::channel();
+        if let Err(failed) = self.jobs.send(Job::Trial { xml, item, reply })
+            && let Job::Trial { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
         }
         answer
     }
 }
 
-fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, xml: &BuildXml) -> CalcReply {
+fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
+    match job {
+        Job::Calc { xml, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.calc(&xml)));
+        }
+        Job::Trial { xml, item, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.try_item(&xml, &item)));
+        }
+    }
+}
+
+fn with_pob<T>(
+    paths: &PobPaths,
+    process: &mut Option<PobProcess>,
+    ask: impl FnOnce(&mut PobProcess) -> Result<T, PobError>,
+) -> Result<T, PobError> {
     let running = match process {
         Some(running) => running,
         None => process.insert(PobProcess::start(paths)?),
     };
-    let result = running.calc(xml);
+    let result = ask(running);
     if result.is_err() {
         *process = None;
     }
@@ -52,8 +85,12 @@ fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, xml: &BuildXml) -
 
 impl std::fmt::Debug for Job {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Job")
-            .field("xml_len", &self.xml.as_str().len())
+        let (kind, xml) = match self {
+            Job::Calc { xml, .. } => ("Calc", xml),
+            Job::Trial { xml, .. } => ("Trial", xml),
+        };
+        f.debug_struct(kind)
+            .field("xml_len", &xml.as_str().len())
             .finish()
     }
 }
