@@ -105,14 +105,9 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
         });
     }
     if let Some(max_level) = request.max_level {
-        filters["req_filters"] = level_filter(max_level);
+        filters["req_filters"] = json!({ "filters": { "lvl": { "max": max_level } } });
     }
     filters
-}
-
-/// Only items the character can wear: required level at most max_level.
-fn level_filter(max_level: u8) -> Value {
-    json!({ "filters": { "lvl": { "max": max_level } } })
 }
 
 /// Each mod weighs 1/target value, so a listing that matches the target on a mod scores 1 for it.
