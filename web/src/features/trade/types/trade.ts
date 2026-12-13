@@ -90,7 +90,7 @@ export type SearchReply = ({ kind: "done" } & TradeReport) | ({ kind: "lower_bas
 export type TradeResult =
   | { kind: "empty" }
   | { kind: "done"; report: TradeReport }
-  | { kind: "lowerBase"; offer: LowerBaseOffer }
+  | { kind: "lowerBase"; offer: LowerBaseOffer; form: TradeForm }
   | { kind: "failed"; message: string };
 
 export interface Gain {

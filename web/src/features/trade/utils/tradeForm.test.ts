@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { isCurrency, isSellers, isSlot, toBudget } from "./tradeForm";
+import type { TradeForm } from "../types/trade";
+import { isCurrency, isSellers, isSlot, toBudget, withBase } from "./tradeForm";
 
 test("max '50' in exalted is a budget of 50 exalted", () => {
   expect(toBudget("50", "exalted")).toEqual({ max: 50, currency: "exalted" });
@@ -11,6 +12,30 @@ test("a blank max is no budget", () => {
 
 test("max 'abc' is no budget", () => {
   expect(toBudget("abc", "chaos")).toBeNull();
+});
+
+function bootsForm(baseOverride: string | null): TradeForm {
+  return {
+    current_code: "mine",
+    target_code: "theirs",
+    slot: "Boots",
+    league: "Standard",
+    budget: { max: 5, currency: "exalted" },
+    currency: "exalted",
+    sellers: "instant_buyout",
+    keep_move_speed: true,
+    same_base: false,
+    base_override: baseOverride,
+    resist_penalty: null,
+  };
+}
+
+test("withBase on a Boots form with base 'Stone Greaves' keeps every field and sets base_override 'Stone Greaves'", () => {
+  expect(withBase(bootsForm(null), "Stone Greaves")).toEqual(bootsForm("Stone Greaves"));
+});
+
+test("withBase on a form whose base_override is 'Iron Greaves' replaces it with 'Stone Greaves'", () => {
+  expect(withBase(bootsForm("Iron Greaves"), "Stone Greaves").base_override).toBe("Stone Greaves");
 });
 
 test("'Ring 1' is a slot", () => {

@@ -14,10 +14,10 @@ export function TradeSearch(): React.ReactNode {
   const { fields, set, form } = useTradeForm(leagues);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, submit, isPending] = useActionState(
-    (_previous: TradeResult, baseOverride: string | null) => runSearch({ ...form, base_override: baseOverride }, setProgress),
+    (_previous: TradeResult, search: TradeForm) => runSearch(search, setProgress),
     EMPTY,
   );
-  const searchBase = (base: string | null): void => startTransition(() => submit(base));
+  const runForm = (search: TradeForm): void => startTransition(() => submit(search));
   if (list.kind === "failed") {
     return <p className="down">Could not load the trade leagues: {list.message}</p>;
   }
@@ -27,7 +27,7 @@ export function TradeSearch(): React.ReactNode {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          searchBase(null);
+          runForm(form);
         }}
       >
         <label htmlFor="current">Your build's PoB code (saved)</label>
@@ -40,7 +40,7 @@ export function TradeSearch(): React.ReactNode {
         </button>
       </form>
       <hr />
-      <TradeResultView result={result} isPending={isPending} progress={progress} onSearchBase={searchBase} />
+      <TradeResultView result={result} isPending={isPending} progress={progress} onSearch={runForm} />
     </>
   );
 }
@@ -49,7 +49,7 @@ async function runSearch(form: TradeForm, onProgress: (progress: Progress | null
   onProgress(null);
   try {
     const reply = await searchAndScore(form, onProgress);
-    return reply.kind === "done" ? { kind: "done", report: reply } : { kind: "lowerBase", offer: reply };
+    return reply.kind === "done" ? { kind: "done", report: reply } : { kind: "lowerBase", offer: reply, form };
   } catch (error) {
     return { kind: "failed", message: error instanceof Error ? error.message : String(error) };
   }

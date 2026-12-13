@@ -1,4 +1,9 @@
-import { CURRENCIES, SELLERS, SLOTS, type Budget, type Currency, type Sellers, type Slot } from "../types/trade";
+import { CURRENCIES, SELLERS, SLOTS, type Budget, type Currency, type Sellers, type Slot, type TradeForm } from "../types/trade";
+
+/** The form that produced a lower-base offer, now searching that lower base. */
+export function withBase(form: TradeForm, base: string): TradeForm {
+  return { ...form, base_override: base };
+}
 
 export function isSlot(value: string): value is Slot {
   return SLOTS.some((slot) => slot === value);
