@@ -1,15 +1,10 @@
-import type { Board, Labels } from "../types/trade";
+import type { Board } from "../types/trade";
+import { PICKS } from "../utils/pickBadges";
 import { formatAmount, formatAttributeFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { HideoutButton } from "./HideoutButton";
+import { ListingMods } from "./ListingMods";
 
-const PICKS: { label: keyof Labels; title: string }[] = [
-  { label: "best_dps", title: "Best DPS" },
-  { label: "best_ehp", title: "Best EHP" },
-  { label: "cheapest_dps", title: "Cheapest DPS" },
-  { label: "cheapest_ehp", title: "Cheapest EHP" },
-];
-
-/** Up to four cards: Best DPS, Best EHP, Cheapest DPS, Cheapest EHP; a listing with two labels shows both. */
+/** Up to four cards with the item's mods: Best DPS, Best EHP, Cheapest DPS, Cheapest EHP; a listing with two labels shows both. */
 export function PickCards({ board, queryId }: { board: Board; queryId: string }): React.ReactNode {
   return (
     <div className="picks">
@@ -22,7 +17,7 @@ export function PickCards({ board, queryId }: { board: Board; queryId: string })
         return (
           <section key={label} className="pick">
             <h3>{title}</h3>
-            <strong>{upgrade.listing.name}</strong>
+            <strong>{upgrade.listing.name}</strong> {upgrade.listing.base}
             <p className="up">{formatGain(upgrade.gain)}</p>
             <p>{formatAmount(upgrade.price, board.currency)}</p>
             {upgrade.attribute_flags.map((flag) => (
@@ -34,6 +29,7 @@ export function PickCards({ board, queryId }: { board: Board; queryId: string })
             {upgrade.listing.hideout_token !== null && (
               <HideoutButton key={upgrade.listing.id} listingId={upgrade.listing.id} queryId={queryId} />
             )}
+            <ListingMods listing={upgrade.listing} />
           </section>
         );
       })}

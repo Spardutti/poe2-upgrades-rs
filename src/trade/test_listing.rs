@@ -7,6 +7,7 @@ pub(crate) fn listing(id: &str) -> Listing {
         rarity: "Rare".to_owned(),
         name: "Dusk Finger".to_owned(),
         base: "Topaz Ring".to_owned(),
+        properties: Vec::new(),
         enchants: Vec::new(),
         runes: Vec::new(),
         implicits: Vec::new(),

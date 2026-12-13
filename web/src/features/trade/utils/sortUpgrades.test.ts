@@ -2,13 +2,14 @@ import { expect, test } from "vitest";
 import type { ScoredListing } from "../types/trade";
 import { sortUpgrades } from "./sortUpgrades";
 
-function upgrade(id: string, dps: number, ehp: number, price: number | null): ScoredListing {
+function upgrade(id: string, dps: number, ehp: number, price: number | null, res = 0): ScoredListing {
   return {
     listing: {
       id,
       rarity: "Rare",
       name: id,
       base: "Gelid Staff",
+      properties: [],
       enchants: [],
       runes: [],
       implicits: [],
@@ -17,7 +18,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null): Sc
       seller: "seller#0001",
       hideout_token: null,
     },
-    gain: { dps_pct: dps, ehp_pct: ehp },
+    gain: { dps_pct: dps, ehp_pct: ehp, res_points: res },
     flags: [],
     attribute_flags: [],
     slower: null,
@@ -56,4 +57,9 @@ test("the input array is left in its order", () => {
   const list = [upgrade("a", 1, 0, 1), upgrade("b", 9, 0, 1)];
   sortUpgrades(list, "gain");
   expect(ids(list)).toEqual(["a", "b"]);
+});
+
+test("gain: dps 0 with ehp 10, and dps 0 with ehp 5 and res 20, come back the res 20 one first", () => {
+  const list = [upgrade("a", 0, 10, 1), upgrade("b", 0, 5, 1, 20)];
+  expect(ids(sortUpgrades(list, "gain"))).toEqual(["b", "a"]);
 });

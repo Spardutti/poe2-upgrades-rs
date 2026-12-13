@@ -5,6 +5,7 @@ mod attributes;
 mod gain;
 mod labels;
 mod outcome;
+mod res_points;
 mod resist;
 mod verdict;
 

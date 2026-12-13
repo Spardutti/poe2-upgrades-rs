@@ -22,12 +22,14 @@ pub struct Unscored {
     pub message: String,
 }
 
-/// Upgrades in search order, labels indexing into them, how many were hidden, and what PoB could not score.
+/// Upgrades in search order, labels indexing into them, upgrades that lose resistance, how many were hidden, and what PoB could not score.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Board {
     pub currency: Currency,
     pub upgrades: Vec<ScoredListing>,
     pub labels: Labels,
+    /// Upgrades that drop a resist off its cap or lose resist points overall; never labelled.
+    pub loses_res: Vec<ScoredListing>,
     pub hidden: usize,
     pub cant_score: Vec<Unscored>,
 }
@@ -52,6 +54,7 @@ pub fn build_board(
         currency,
         upgrades: Vec::new(),
         labels: Labels::default(),
+        loses_res: Vec::new(),
         hidden: 0,
         cant_score: Vec::new(),
     };
@@ -67,7 +70,12 @@ pub fn build_board(
                     .price
                     .as_ref()
                     .and_then(|price| rates?.convert(price, currency));
-                board.upgrades.push(ScoredListing {
+                let group = if loses_res(&gain, &flags) {
+                    &mut board.loses_res
+                } else {
+                    &mut board.upgrades
+                };
+                group.push(ScoredListing {
                     listing,
                     gain,
                     flags,
@@ -82,6 +90,13 @@ pub fn build_board(
     }
     board.labels = labels_for(&board.upgrades);
     board
+}
+
+fn loses_res(gain: &Gain, flags: &[ResistFlag]) -> bool {
+    gain.res_points < 0.0
+        || flags
+            .iter()
+            .any(|flag| matches!(flag, ResistFlag::DropsBelowCap(_)))
 }
 
 fn labels_for(upgrades: &[ScoredListing]) -> Labels {
@@ -99,3 +114,7 @@ fn labels_for(upgrades: &[ScoredListing]) -> Labels {
 #[cfg(test)]
 #[path = "board_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "board_res_tests.rs"]
+mod res_tests;

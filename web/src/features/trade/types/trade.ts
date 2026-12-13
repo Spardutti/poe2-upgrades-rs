@@ -41,6 +41,8 @@ export interface Listing {
   rarity: string;
   name: string;
   base: string;
+  /** The item's own stat lines, like "Energy Shield: 47". */
+  properties: string[];
   enchants: string[];
   runes: string[];
   implicits: string[];
@@ -91,6 +93,7 @@ export type TradeResult =
 export interface Gain {
   dps_pct: number;
   ehp_pct: number;
+  res_points: number;
 }
 
 export type Element = "Fire" | "Cold" | "Lightning" | "Chaos";
@@ -137,6 +140,8 @@ export interface Board {
   currency: Currency;
   upgrades: ScoredListing[];
   labels: Labels;
+  /** Upgrades that lose resistance; never labelled. */
+  loses_res: ScoredListing[];
   hidden: number;
   cant_score: Unscored[];
 }

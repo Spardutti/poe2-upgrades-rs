@@ -7,12 +7,12 @@ const SORT_TEXT = {
 
 export function BoardSummary({ report }: { report: TradeReport }): React.ReactNode {
   const { board } = report;
-  const checked = board.upgrades.length + board.hidden + board.cant_score.length;
+  const checked = board.upgrades.length + board.loses_res.length + board.hidden + board.cant_score.length;
   return (
     <>
       <p>
         Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat your build,{" "}
-        {board.hidden} hidden as not upgrades.
+        {board.loses_res.length} lose resistance, {board.hidden} hidden as not upgrades.
       </p>
       {report.skipped_mods.length > 0 && <p className="same">Not searched: {report.skipped_mods.join(", ")}</p>}
       {report.wait_secs !== null && (

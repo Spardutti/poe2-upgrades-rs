@@ -8,13 +8,20 @@ interface UpgradeRowProps {
   upgrade: ScoredListing;
   currency: Currency;
   queryId: string;
+  /** Pick card titles this listing won. */
+  badges: string[];
 }
 
 /** "+2.3% DPS, +0.0% EHP — 1 exalted", resist and attribute warnings in red, then the listing's mods. */
-export function UpgradeRow({ upgrade, currency, queryId }: UpgradeRowProps): React.ReactNode {
+export function UpgradeRow({ upgrade, currency, queryId, badges }: UpgradeRowProps): React.ReactNode {
   const { listing } = upgrade;
   return (
     <li>
+      {badges.map((title) => (
+        <span key={title} className="badge">
+          {title}
+        </span>
+      ))}
       <span className="up">{formatGain(upgrade.gain)}</span> — <strong>{listing.name}</strong> {listing.base},{" "}
       {formatAmount(upgrade.price, currency)}{" "}
       <span className="same">

@@ -45,6 +45,22 @@ fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
 }
 
 #[test]
+fn fire_7_to_20_on_a_shown_listing_carries_13_res_points() {
+    let mut trial = trial("Weapon 1", 1586.0);
+    (trial.before.fire_res, trial.before.missing_fire_res) = (7.0, 68.0);
+    (
+        trial.slots[0].stats.fire_res,
+        trial.slots[0].stats.missing_fire_res,
+    ) = (20.0, 55.0);
+
+    let Score::Upgrade { gain, .. } = score_of(Ok(trial), "Weapon 1") else {
+        panic!("expected an upgrade");
+    };
+
+    assert_eq!(gain.res_points, 13.0);
+}
+
+#[test]
 fn weapon_1_trial_with_dps_1551_to_1087_is_not_upgrade_dps_loss_too_big() {
     assert_eq!(
         score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1"),

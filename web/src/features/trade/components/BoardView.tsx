@@ -1,10 +1,11 @@
 import type { TradeReport } from "../types/trade";
 import { BoardSummary } from "./BoardSummary";
 import { CantScoreList } from "./CantScoreList";
+import { LosesResList } from "./LosesResList";
 import { PickCards } from "./PickCards";
 import { UpgradeList } from "./UpgradeList";
 
-/** The summary, the pick cards and the upgrades, then what PoB could not score. */
+/** The summary, the pick cards and the upgrades, then those that lose resistance, then what PoB could not score. */
 export function BoardView({ report }: { report: TradeReport }): React.ReactNode {
   const { board } = report;
   return (
@@ -18,6 +19,7 @@ export function BoardView({ report }: { report: TradeReport }): React.ReactNode 
           <UpgradeList board={board} queryId={report.query_id} />
         </>
       )}
+      <LosesResList board={board} queryId={report.query_id} />
       <CantScoreList unscored={board.cant_score} />
     </section>
   );

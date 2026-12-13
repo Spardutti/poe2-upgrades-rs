@@ -112,6 +112,15 @@ th {
   min-width: 10rem;
 }
 
+.badge {
+  border: 1px solid #8fdc8f;
+  border-radius: 0.25rem;
+  color: #8fdc8f;
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+  padding: 0 0.3rem;
+}
+
 .pick h3 {
   margin: 0 0 0.25rem;
   font-size: 0.9rem;
