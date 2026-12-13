@@ -52,3 +52,18 @@ fn similar_on_energy_shield_robe_sends_no_type_and_es_min_1_ar_max_0_ev_max_0() 
 fn similar_on_ring_without_sub_type_sends_no_type_and_no_equipment_filters() {
     assert_eq!(similar_filters(None), (Value::Null, Value::Null));
 }
+
+#[test]
+fn similar_on_unique_energy_shield_robe_sends_no_equipment_filters() {
+    let mut target = ring(&FIRE_AND_LIFE);
+    target.rarity = Rarity::Unique;
+    target.sub_type = Some("Energy Shield".to_owned());
+    let request = SearchRequest {
+        base: BaseMode::Similar,
+        ..request(target)
+    };
+    let body = build_query(&request, &stats(), Sort::Likeness)
+        .unwrap()
+        .body;
+    assert_eq!(body["query"]["filters"]["equipment_filters"], Value::Null);
+}

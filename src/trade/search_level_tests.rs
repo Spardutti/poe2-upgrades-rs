@@ -43,7 +43,10 @@ fn any_base_needing_45_at_level_33_still_searches() {
 
 #[test]
 fn same_base_needing_33_at_level_33_searches() {
-    assert_eq!(refusal(&pinned(Rarity::Rare, BaseMode::Exact, 33)), (None, 1));
+    assert_eq!(
+        refusal(&pinned(Rarity::Rare, BaseMode::Exact, 33)),
+        (None, 1)
+    );
 }
 
 fn lower_offered(rarity: Rarity) -> Option<BaseChoice> {
@@ -86,5 +89,8 @@ fn unique_needing_45_at_level_33_carries_no_lower_base() {
 
 #[test]
 fn similar_rare_needing_45_at_level_33_searches_without_a_lower_base_offer() {
-    assert_eq!(refusal(&pinned(Rarity::Rare, BaseMode::Similar, 45)), (None, 1));
+    assert_eq!(
+        refusal(&pinned(Rarity::Rare, BaseMode::Similar, 45)),
+        (None, 1)
+    );
 }

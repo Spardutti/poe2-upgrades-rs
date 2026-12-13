@@ -1,6 +1,8 @@
 use super::lower_base::lower_base;
 use super::query::{Query, build_query};
-use super::{BaseMode, Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
+use super::{
+    BaseMode, Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError,
+};
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 

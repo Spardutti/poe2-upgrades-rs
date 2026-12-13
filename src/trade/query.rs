@@ -122,6 +122,7 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
         filters["req_filters"] = json!({ "filters": { "lvl": { "max": max_level } } });
     }
     if request.base == BaseMode::Similar
+        && request.target.rarity != Rarity::Unique
         && let Some(defences) = request.target.sub_type.as_deref().and_then(defence_filters)
     {
         filters["equipment_filters"] = json!({ "filters": defences });
