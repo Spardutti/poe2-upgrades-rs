@@ -24,7 +24,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn trims_item_text_to_rarity_line_through_last_line() {
+    fn trims_surrounding_whitespace_from_item_text() {
         let item = parse_item_text("  Rarity: Rare\nGale Loop\n").unwrap();
 
         assert_eq!(item.as_str(), "Rarity: Rare\nGale Loop");

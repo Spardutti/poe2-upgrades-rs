@@ -53,7 +53,7 @@ local function stats_of(xml)
 	return stats_from(main.modes["BUILD"].calcsTab.mainOutput)
 end
 
--- Same slot rule as ItemsTab:AddItemTooltip, so we try the slots PoB's own tooltip compares.
+-- Same slot filter as ItemsTab:AddItemTooltip; its limited-unique rules are not copied.
 local function slots_for(items_tab, item, weapon_set)
 	local names = {}
 	for name, slot in pairs(items_tab.slots) do

@@ -36,7 +36,7 @@ impl PobProcess {
             Reply::Ready => Ok(process),
             Reply::Error(message) => Err(PobError::Pob(message)),
             Reply::Stats(_) | Reply::Trial(_) => {
-                Err(PobError::Pob("sent stats before it was ready".to_owned()))
+                Err(PobError::Pob("answered before it was ready".to_owned()))
             }
         }
     }

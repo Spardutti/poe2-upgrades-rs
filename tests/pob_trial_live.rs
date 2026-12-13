@@ -87,3 +87,16 @@ fn text_that_is_not_an_item_is_a_pob_error() {
         "got {result:?}"
     );
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn the_ring_already_in_ring_2_changes_nothing_there() {
+    let mut pob = PobProcess::start(&PobPaths::in_project(root())).unwrap();
+    let kraken = fs::read_to_string(root().join("tests/fixtures/kraken_loop.txt")).unwrap();
+
+    let trial = pob
+        .try_item(&fixture_build(), &parse_item_text(&kraken).unwrap())
+        .unwrap();
+
+    assert_eq!(trial.slots[1].stats, trial.before);
+}
