@@ -15,7 +15,7 @@ export function HideoutButton({ listingId, queryId }: { listingId: string; query
   }, { kind: "idle" });
   return (
     <form action={go} className="hideout">
-      <button type="submit" disabled={isPending}>
+      <button type="submit" disabled={isPending || travel.kind === "sent"}>
         {isPending ? "Travelling…" : "Visit hideout"}
       </button>
       {travel.kind === "sent" && <span className="up"> Sent — check the game</span>}

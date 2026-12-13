@@ -77,13 +77,13 @@ fn trial_leaves_the_build_as_it_was() {
 
 #[test]
 #[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
-fn text_that_is_not_an_item_is_a_pob_error() {
+fn text_that_is_not_an_item_is_an_unreadable_item() {
     let mut pob = PobProcess::start(&PobPaths::in_project(root())).unwrap();
 
     let result = pob.try_item(&fixture_build(), &parse_item_text("hello").unwrap());
 
     assert!(
-        matches!(&result, Err(PobError::Pob(m)) if m == "PoB could not read the item"),
+        matches!(&result, Err(PobError::UnreadableItem)),
         "got {result:?}"
     );
 }

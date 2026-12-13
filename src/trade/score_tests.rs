@@ -65,13 +65,11 @@ fn ring_trial_without_a_ring_1_entry_is_cant_score_does_not_fit_ring_1() {
 }
 
 #[test]
-fn pob_could_not_read_the_item_is_cant_score_with_that_message() {
-    let error = PobError::Pob("PoB could not read the item".to_owned());
-
+fn unreadable_item_is_cant_score_with_the_unknown_base_message() {
     assert_eq!(
-        score_of(Err(error), "Weapon 1"),
+        score_of(Err(PobError::UnreadableItem), "Weapon 1"),
         Score::CantScore {
-            message: "PoB could not calculate the build: PoB could not read the item".to_owned()
+            message: "PoB does not know this item's base yet".to_owned()
         }
     );
 }

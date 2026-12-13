@@ -100,7 +100,11 @@ fn with_pob<T>(
         None => process.insert(PobProcess::start(paths)?),
     };
     let result = ask(running);
-    if result.is_err() {
+    // Parsing an unreadable item leaves PoB's state unchanged, so the process stays usable.
+    if result
+        .as_ref()
+        .is_err_and(|error| !matches!(error, PobError::UnreadableItem))
+    {
         *process = None;
     }
     result
