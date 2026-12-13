@@ -1,10 +1,11 @@
-use super::stat_index::ModKind;
-use super::{Listing, StatIndex};
+use super::Listing;
 use crate::pob::SlotItem;
 use serde::Serialize;
 use serde_json::{Value, json};
 
 const SPEED_SUFFIX: &str = "% increased Movement Speed";
+/// The trade site's total over every source: explicit, rune, corruption, fractured and the rest.
+const TOTAL_SPEED: &str = "pseudo.pseudo_increased_movement_speed";
 
 /// A listing with less "increased Movement Speed" than the boots you wear.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -14,7 +15,13 @@ pub struct SpeedDrop {
 }
 
 pub fn item_move_speed(item: &SlotItem) -> f64 {
-    sum_speed(item.implicits.iter().chain(&item.explicits))
+    sum_speed(
+        item.enchants
+            .iter()
+            .chain(&item.runes)
+            .chain(&item.implicits)
+            .chain(&item.explicits),
+    )
 }
 
 pub(crate) fn listing_move_speed(listing: &Listing) -> f64 {
@@ -36,18 +43,8 @@ pub(crate) fn speed_drop(listing: &Listing, yours: f64) -> Option<SpeedDrop> {
     })
 }
 
-/// A stat group asking for at least min speed; None when the site has no such stat.
-pub(crate) fn speed_group(stats: &StatIndex, min: f64) -> Option<Value> {
-    let ids = stats.find(ModKind::Explicit, &speed_line(min))?;
-    let filters: Vec<Value> = ids
-        .iter()
-        .map(|id| json!({ "id": id, "value": { "min": min } }))
-        .collect();
-    Some(json!({ "type": "count", "value": { "min": 1 }, "filters": filters }))
-}
-
-pub(crate) fn speed_line(speed: f64) -> String {
-    format!("{speed}{SPEED_SUFFIX}")
+pub(crate) fn speed_group(min: f64) -> Value {
+    json!({ "type": "and", "filters": [{ "id": TOTAL_SPEED, "value": { "min": min } }] })
 }
 
 fn sum_speed<'a>(lines: impl Iterator<Item = &'a String>) -> f64 {

@@ -66,6 +66,8 @@ fn request(rarity: Rarity) -> SearchRequest {
             base: "Sapphire Ring".to_owned(),
             base_level: 0,
             item_type: "Ring".to_owned(),
+            enchants: Vec::new(),
+            runes: Vec::new(),
             implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
         },
