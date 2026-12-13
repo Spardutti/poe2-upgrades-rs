@@ -1,7 +1,12 @@
 use crate::pob::BuildStats;
+use serde::Serialize;
+
+mod outcome;
+
+pub use outcome::{Outcome, SlotChanges, trial_outcome};
 
 /// The sidebar numbers the window compares.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub enum Stat {
     CombinedDps,
     Life,
@@ -11,7 +16,7 @@ pub enum Stat {
     ChaosRes,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct StatChange {
     pub stat: Stat,
     pub before: f64,

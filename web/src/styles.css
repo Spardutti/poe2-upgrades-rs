@@ -1,0 +1,77 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #1b1b1b;
+  color: #d0d0d0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+textarea {
+  width: 100%;
+  font-family: monospace;
+  background: #0f0f0f;
+  color: inherit;
+}
+
+button {
+  align-self: flex-start;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+tbody tr:nth-child(odd) {
+  background: #262626;
+}
+
+td,
+th {
+  padding: 0.2rem 0.8rem;
+  text-align: left;
+}
+
+.up {
+  color: #8fdc8f;
+}
+
+.down {
+  color: #f08080;
+}
+
+.same {
+  color: #909090;
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #909090;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
