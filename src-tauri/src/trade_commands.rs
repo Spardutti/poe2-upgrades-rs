@@ -1,5 +1,5 @@
 use crate::login_commands::session_of;
-use crate::trade_form::{TradeForm, boots_speed, read_form};
+use crate::trade_form::{TradeForm, boots_speed, check_budget, read_form};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     Board, League, LowerBaseOffer, Progress, Rates, ScoreJob, SearchOutcome, SearchReply,
@@ -69,6 +69,7 @@ pub async fn search_trade(
     worker: State<'_, PobWorker>,
     state: State<'_, TradeState>,
 ) -> Result<SearchReply, String> {
+    check_budget(&form)?;
     let client = state.client.with_session(session_of(&app));
     let rates = ninja_rates(&client, &form.league).await;
     let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;

@@ -2,6 +2,9 @@ use super::rates::currency_id;
 use super::{Budget, Currency, Price, Rates};
 use serde_json::{Value, json};
 
+/// poe.ninja's rates differ a little from the trade site's, so a listing at exactly the max stays in.
+const RATE_MARGIN: f64 = 1.02;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PriceCap {
     Exact(Budget),
@@ -19,7 +22,9 @@ pub fn price_cap(budget: Budget, rates: Option<&Rates>) -> PriceCap {
     };
     rates
         .and_then(|rates| rates.convert(&price, Currency::Exalted))
-        .map_or(PriceCap::Exact(budget), PriceCap::ExaltedEquivalent)
+        .map_or(PriceCap::Exact(budget), |max| {
+            PriceCap::ExaltedEquivalent(max * RATE_MARGIN)
+        })
 }
 
 /// The trade_filters.price value; the exalted-equivalent option is the one with no option id.
@@ -50,13 +55,13 @@ mod tests {
     }
 
     #[test]
-    fn max_1_divine_at_0_010765_per_exalted_is_exalted_equivalent_92_89() {
+    fn max_1_divine_at_0_010765_per_exalted_is_92_89_plus_2_percent_94_75() {
         let cap = price_cap(budget(1.0, Currency::Divine), Some(&rates()));
 
         let PriceCap::ExaltedEquivalent(max) = cap else {
             panic!("got {cap:?}");
         };
-        assert!((max - 92.89).abs() < 0.01, "got {max}");
+        assert!((max - 94.75).abs() < 0.01, "got {max}");
     }
 
     #[test]
