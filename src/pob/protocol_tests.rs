@@ -164,3 +164,13 @@ fn trial_request_for_endgame_build_sends_resist_penalty_7() {
         "{\"xml\":\"x\",\"item\":\"Rarity: Rare\",\"resist_penalty\":7}\n"
     );
 }
+
+#[test]
+fn slot_request_leaves_out_the_resist_penalty() {
+    let xml = BuildXml::for_test("x").with_resist_penalty(Some(ResistPenalty::Act3));
+
+    assert_eq!(
+        encode_slot_item_request(&xml, "Boots"),
+        "{\"xml\":\"x\",\"slot\":\"Boots\"}\n"
+    );
+}

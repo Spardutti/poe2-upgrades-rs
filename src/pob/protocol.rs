@@ -52,7 +52,7 @@ pub(crate) fn encode_slot_item_request(xml: &BuildXml, slot: &str) -> String {
         xml: xml.as_str(),
         item: None,
         slot: Some(slot),
-        resist_penalty: pob_penalty(xml),
+        resist_penalty: None,
     };
     request.to_line()
 }

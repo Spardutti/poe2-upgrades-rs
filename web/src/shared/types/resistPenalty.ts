@@ -1,4 +1,3 @@
-/** Matches the Rust ResistPenalty; null means keep the penalty saved in the build. */
 export type ResistPenalty = "Act1" | "Act2" | "Act3" | "Act4" | "Act5" | "Act6" | "Endgame";
 
 export const RESIST_PENALTIES = [

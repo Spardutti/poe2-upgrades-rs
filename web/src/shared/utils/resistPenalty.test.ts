@@ -1,14 +1,10 @@
 import { expect, test } from "vitest";
 import { parseResistPenalty } from "./resistPenalty";
 
-test('parseResistPenalty("Act3") is "Act3"', () => {
-  expect(parseResistPenalty("Act3")).toBe("Act3");
-});
-
-test('parseResistPenalty("") is null', () => {
-  expect(parseResistPenalty("")).toBeNull();
-});
-
-test('parseResistPenalty("Act7") is null', () => {
-  expect(parseResistPenalty("Act7")).toBeNull();
+test.each([
+  { saved: "Act3", expected: "Act3" },
+  { saved: "", expected: null },
+  { saved: "Act7", expected: null },
+])('parseResistPenalty("$saved") is $expected', ({ saved, expected }) => {
+  expect(parseResistPenalty(saved)).toBe(expected);
 });
