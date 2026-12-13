@@ -1,4 +1,5 @@
 import { useActionState, useState } from "react";
+import { useSavedCode } from "../../../shared/hooks/useSavedCode";
 import { calculate } from "../api/calculate";
 import type { ScreenResult } from "../types/outcome";
 import { ResultView } from "./ResultView";
@@ -8,7 +9,7 @@ const EMPTY: ScreenResult = { kind: "empty" };
 /** A form (code box, item box, Calculate) on useActionState, then the spinner, the result or the error. */
 export function UpgradeScreen(): React.ReactNode {
   // Controlled boxes: React clears uncontrolled fields after a form action, losing the pasted code.
-  const [code, setCode] = useState("");
+  const [code, setCode] = useSavedCode("my-build");
   const [item, setItem] = useState("");
   const [result, submit, isPending] = useActionState(
     () => runCalculation(code, item),
@@ -17,7 +18,7 @@ export function UpgradeScreen(): React.ReactNode {
   return (
     <main>
       <form action={submit}>
-        <label htmlFor="code">Paste your PoB code</label>
+        <label htmlFor="code">Your build's PoB code (saved)</label>
         <textarea id="code" rows={4} value={code} onChange={(event) => setCode(event.target.value)} />
         <label htmlFor="item">Item to try (Ctrl+C in game), or leave empty</label>
         <textarea id="item" rows={6} value={item} onChange={(event) => setItem(event.target.value)} />

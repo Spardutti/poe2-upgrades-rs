@@ -1,4 +1,4 @@
-use super::{BuildStats, ItemTrial, PobError, PobPaths, PobProcess};
+use super::{BuildStats, ItemTrial, PobError, PobPaths, PobProcess, SlotItem};
 use crate::build::{BuildXml, ItemText};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
@@ -16,7 +16,7 @@ enum Job {
     SlotItem {
         xml: BuildXml,
         slot: String,
-        reply: Sender<Result<Option<ItemText>, PobError>>,
+        reply: Sender<Result<Option<SlotItem>, PobError>>,
     },
 }
 
@@ -65,7 +65,7 @@ impl PobWorker {
         &self,
         xml: BuildXml,
         slot: String,
-    ) -> Receiver<Result<Option<ItemText>, PobError>> {
+    ) -> Receiver<Result<Option<SlotItem>, PobError>> {
         let (reply, answer) = mpsc::channel();
         if let Err(failed) = self.jobs.send(Job::SlotItem { xml, slot, reply })
             && let Job::SlotItem { reply, .. } = failed.0

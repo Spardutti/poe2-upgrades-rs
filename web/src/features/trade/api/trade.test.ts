@@ -1,0 +1,29 @@
+import { beforeEach, expect, test, vi } from "vitest";
+
+const invoke = vi.fn();
+vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: class {} }));
+
+beforeEach(() => {
+  vi.resetModules();
+  invoke.mockReset();
+});
+
+test("a failed league load is tried again on the next call", async () => {
+  invoke.mockRejectedValueOnce("site down").mockResolvedValueOnce([{ id: "Standard", text: "Standard" }]);
+  const { loadLeagues } = await import("./trade");
+
+  await loadLeagues();
+  const second = await loadLeagues();
+
+  expect(second).toEqual({ kind: "ready", leagues: [{ id: "Standard", text: "Standard" }] });
+});
+
+test("a loaded league list is fetched once", async () => {
+  invoke.mockResolvedValue([{ id: "Standard", text: "Standard" }]);
+  const { loadLeagues } = await import("./trade");
+
+  await loadLeagues();
+  await loadLeagues();
+
+  expect(invoke).toHaveBeenCalledTimes(1);
+});

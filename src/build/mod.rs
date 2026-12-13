@@ -11,7 +11,7 @@ pub use item::{ItemText, parse_item_text};
 pub use request::{Request, read_request};
 
 /// The XML text of a build, as PoB saves it.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BuildXml(String);
 
 impl BuildXml {

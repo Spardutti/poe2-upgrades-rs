@@ -1,0 +1,115 @@
+export const SLOTS = [
+  "Weapon 1",
+  "Weapon 2",
+  "Helmet",
+  "Body Armour",
+  "Gloves",
+  "Boots",
+  "Amulet",
+  "Ring 1",
+  "Ring 2",
+  "Belt",
+] as const;
+export type Slot = (typeof SLOTS)[number];
+
+export const CURRENCIES = ["exalted", "divine", "chaos"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export interface Budget {
+  max: number;
+  currency: Currency;
+}
+
+export interface League {
+  id: string;
+  text: string;
+}
+
+export type LeagueList = { kind: "ready"; leagues: League[] } | { kind: "failed"; message: string };
+
+export interface Price {
+  amount: number;
+  currency: string;
+}
+
+/** Mirrors the Rust `trade::Listing`. */
+export interface Listing {
+  id: string;
+  rarity: string;
+  name: string;
+  base: string;
+  enchants: string[];
+  runes: string[];
+  implicits: string[];
+  explicits: string[];
+  price: Price | null;
+  seller: string;
+}
+
+export interface TradeForm {
+  current_code: string;
+  target_code: string;
+  slot: Slot;
+  league: string;
+  budget: Budget | null;
+  currency: Currency;
+}
+
+export type TradeResult =
+  | { kind: "empty" }
+  | { kind: "done"; report: TradeReport }
+  | { kind: "failed"; message: string };
+
+export interface Gain {
+  dps_pct: number;
+  ehp_pct: number;
+}
+
+export type Element = "Fire" | "Cold" | "Lightning" | "Chaos";
+
+export type ResistFlag = { LowersUncapped: Element } | { DropsBelowCap: Element };
+
+/** Indexes into Board.upgrades. */
+export interface Labels {
+  best_dps: number | null;
+  best_ehp: number | null;
+  cheapest_dps: number | null;
+  cheapest_ehp: number | null;
+}
+
+export interface ScoredListing {
+  listing: Listing;
+  gain: Gain;
+  flags: ResistFlag[];
+  price: number | null;
+}
+
+export interface Unscored {
+  listing: Listing;
+  message: string;
+}
+
+/** Mirrors the Rust `trade::Board`. */
+export interface Board {
+  currency: Currency;
+  upgrades: ScoredListing[];
+  labels: Labels;
+  hidden: number;
+  cant_score: Unscored[];
+}
+
+/** Mirrors the Rust `trade::TradeReport`. */
+export interface TradeReport {
+  total: number;
+  sort: "likeness" | "price";
+  skipped_mods: string[];
+  wait_secs: number | null;
+  board: Board;
+}
+
+export interface Progress {
+  scored: number;
+  total: number;
+}
+
+export type UpgradeSort = "gain" | "gain-per-price";

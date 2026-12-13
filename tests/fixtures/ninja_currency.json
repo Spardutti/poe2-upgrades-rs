@@ -1,0 +1,28 @@
+{
+ "core": {
+  "rates": {
+   "exalted": 92.89,
+   "chaos": 20.55
+  },
+  "primary": "divine",
+  "secondary": "chaos"
+ },
+ "lines": [
+  {
+   "id": "alch",
+   "primaryValue": 0.01062
+  },
+  {
+   "id": "exalted",
+   "primaryValue": 0.01077
+  },
+  {
+   "id": "chaos",
+   "primaryValue": 0.04866
+  },
+  {
+   "id": "divine",
+   "primaryValue": 1
+  }
+ ]
+}

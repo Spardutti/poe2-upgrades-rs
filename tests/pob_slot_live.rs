@@ -24,7 +24,10 @@ fn fixture_build_ring_1_holds_apocalypse_twirl() {
         .unwrap()
         .unwrap();
 
-    assert!(item.as_str().lines().any(|line| line == "Apocalypse Twirl"));
+    assert_eq!(
+        (item.name.as_str(), item.item_type.as_str()),
+        ("Apocalypse Twirl", "Ring")
+    );
 }
 
 #[test]

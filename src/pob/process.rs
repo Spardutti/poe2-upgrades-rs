@@ -1,8 +1,8 @@
 use super::protocol::{
     Reply, encode_request, encode_slot_item_request, encode_trial_request, parse_reply,
 };
-use super::{BuildStats, ItemTrial, PobError, PobPaths};
-use crate::build::{BuildXml, ItemText, parse_item_text};
+use super::{BuildStats, ItemTrial, PobError, PobPaths, SlotItem};
+use crate::build::{BuildXml, ItemText};
 use std::io::{BufRead, BufReader, Write};
 use std::path::absolute;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -58,10 +58,10 @@ impl PobProcess {
         }
     }
 
-    /// The text of the item the build wears in slot, e.g. "Ring 1"; None when the slot is empty.
-    pub fn slot_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<ItemText>, PobError> {
+    /// The item the build wears in slot, e.g. "Ring 1"; None when the slot is empty.
+    pub fn slot_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<SlotItem>, PobError> {
         match self.ask(&encode_slot_item_request(xml, slot), "the slot item")? {
-            Reply::SlotItem(text) => Ok(text.and_then(|text| parse_item_text(&text).ok())),
+            Reply::SlotItem(item) => Ok(item),
             other => Err(unexpected(other)),
         }
     }

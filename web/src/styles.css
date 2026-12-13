@@ -75,3 +75,44 @@ th {
     transform: rotate(360deg);
   }
 }
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem 0;
+}
+
+.tabs button[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.login button {
+  margin-left: 0.5rem;
+}
+
+.listings > li {
+  margin-bottom: 0.5rem;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pick {
+  border: 1px solid #3a3a3a;
+  padding: 0.5rem;
+  min-width: 10rem;
+}
+
+.pick h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+}
