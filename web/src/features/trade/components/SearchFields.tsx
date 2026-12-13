@@ -1,18 +1,14 @@
 import type { TradeFieldSetters, TradeFields } from "../hooks/useTradeForm";
-import { CURRENCIES, SLOTS, type League, type Sellers } from "../types/trade";
-import { isCurrency, isSellers, isSlot } from "../utils/tradeForm";
+import { CURRENCIES, SLOTS, type League } from "../types/trade";
+import { isCurrency, isSlot } from "../utils/tradeForm";
 import { LeagueSelect } from "./LeagueSelect";
+import { SellersSelect } from "./SellersSelect";
 
 interface SearchFieldsProps {
   leagues: League[];
   values: Pick<TradeFields, "slot" | "league" | "max" | "currency" | "sellers">;
   on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency" | "sellers">;
 }
-
-const SELLER_LABELS: Record<Sellers, string> = {
-  instant_buyout: "Instant buyout only",
-  all: "All sellers",
-};
 
 /** Slot, league, max spend, the currency prices are shown in, and which sellers to search. */
 export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.ReactNode {
@@ -43,13 +39,7 @@ export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.
       </div>
       <div className="row">
         <label htmlFor="sellers">Sellers</label>
-        <select id="sellers" value={values.sellers} onChange={(event) => isSellers(event.target.value) && on.sellers(event.target.value)}>
-          {Object.entries(SELLER_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <SellersSelect value={values.sellers} onChange={on.sellers} />
       </div>
     </>
   );
