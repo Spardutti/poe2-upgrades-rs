@@ -1,6 +1,8 @@
-use super::protocol::{Reply, encode_request, encode_trial_request, parse_reply};
+use super::protocol::{
+    Reply, encode_request, encode_slot_item_request, encode_trial_request, parse_reply,
+};
 use super::{BuildStats, ItemTrial, PobError, PobPaths};
-use crate::build::{BuildXml, ItemText};
+use crate::build::{BuildXml, ItemText, parse_item_text};
 use std::io::{BufRead, BufReader, Write};
 use std::path::absolute;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -35,7 +37,7 @@ impl PobProcess {
         match process.next_reply("startup", STARTUP_TIMEOUT)? {
             Reply::Ready => Ok(process),
             Reply::Error(message) => Err(PobError::Pob(message)),
-            Reply::Stats(_) | Reply::Trial(_) => {
+            Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) => {
                 Err(PobError::Pob("answered before it was ready".to_owned()))
             }
         }
@@ -52,6 +54,14 @@ impl PobProcess {
     pub fn try_item(&mut self, xml: &BuildXml, item: &ItemText) -> Result<ItemTrial, PobError> {
         match self.ask(&encode_trial_request(xml, item), "the item trial")? {
             Reply::Trial(trial) => Ok(trial),
+            other => Err(unexpected(other)),
+        }
+    }
+
+    /// The text of the item the build wears in slot, e.g. "Ring 1"; None when the slot is empty.
+    pub fn slot_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<ItemText>, PobError> {
+        match self.ask(&encode_slot_item_request(xml, slot), "the slot item")? {
+            Reply::SlotItem(text) => Ok(text.and_then(|text| parse_item_text(&text).ok())),
             other => Err(unexpected(other)),
         }
     }
@@ -85,7 +95,7 @@ fn unexpected(reply: Reply) -> PobError {
     match reply {
         Reply::Error(message) => PobError::Pob(message),
         Reply::Ready => PobError::Pob("said ready twice".to_owned()),
-        Reply::Stats(_) | Reply::Trial(_) => {
+        Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) => {
             PobError::Pob("answered a different request".to_owned())
         }
     }

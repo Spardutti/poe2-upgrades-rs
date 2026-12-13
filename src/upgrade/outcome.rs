@@ -45,6 +45,13 @@ mod tests {
             cold_res: -6.0,
             lightning_res: -24.0,
             chaos_res: 0.0,
+            total_ehp: 5000.0,
+            spirit_unreserved: 30.0,
+            missing_fire_res: 68.0,
+            missing_cold_res: 81.0,
+            missing_lightning_res: 99.0,
+            missing_chaos_res: 75.0,
+            chaos_immune: false,
         }
     }
 
