@@ -100,17 +100,10 @@ fn with_pob<T>(
         None => process.insert(PobProcess::start(paths)?),
     };
     let result = ask(running);
-    if let Err(error) = &result
-        && pob_is_broken(error)
-    {
+    if result.is_err() {
         *process = None;
     }
     result
-}
-
-/// PobError::Pob is bad input to a healthy PoB, so only the other errors restart it.
-fn pob_is_broken(error: &PobError) -> bool {
-    !matches!(error, PobError::Pob(_))
 }
 
 impl std::fmt::Debug for Job {
@@ -123,20 +116,5 @@ impl std::fmt::Debug for Job {
         f.debug_struct(kind)
             .field("xml_len", &xml.as_str().len())
             .finish()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pob_rejecting_an_item_keeps_pob_running() {
-        assert!(!pob_is_broken(&PobError::Pob("bad item".to_owned())));
-    }
-
-    #[test]
-    fn pob_exiting_restarts_pob() {
-        assert!(pob_is_broken(&PobError::Exited));
     }
 }
