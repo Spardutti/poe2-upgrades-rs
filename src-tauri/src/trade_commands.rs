@@ -2,8 +2,8 @@ use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Budget, Currency, League, Progress, ScoreJob, SearchRequest, Session, StatIndex, TradeClient,
-    TradeReport, build_board, run_search, score_listings,
+    Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, Session, StatIndex,
+    TradeClient, TradeReport, build_board, run_search, score_listings,
 };
 use serde::Deserialize;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -56,6 +56,7 @@ pub struct TradeForm {
     pub league: String,
     pub budget: Option<Budget>,
     pub currency: Currency,
+    pub sellers: Sellers,
 }
 
 /// Opens pathofexile.com/login in its own window; closing it emits LOGIN_CLOSED_EVENT.
@@ -152,6 +153,7 @@ async fn read_form(
         league: form.league.clone(),
         target,
         budget: form.budget,
+        sellers: form.sellers,
     };
     Ok((current, request))
 }

@@ -65,6 +65,7 @@ fn request(rarity: Rarity) -> SearchRequest {
             explicits: vec!["+30% to Fire Resistance".to_owned()],
         },
         budget: None,
+        sellers: Sellers::All,
     }
 }
 
