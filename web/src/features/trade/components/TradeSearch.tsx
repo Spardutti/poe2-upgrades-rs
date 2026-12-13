@@ -1,13 +1,14 @@
 import { startTransition, use, useActionState, useState } from "react";
 import { loadLeagues, searchAndScore } from "../api/trade";
 import { useTradeForm } from "../hooks/useTradeForm";
-import { type RanWith, resultFor } from "../../../shared/utils/penaltyResult";
+import { type RanWith, resultFor } from "../../../shared/utils/ranWith";
 import type { Progress, TradeForm, TradeResult } from "../types/trade";
+import { searchKey } from "../utils/tradeForm";
 import { SearchFields } from "./SearchFields";
 import { TradeResultView } from "./TradeResultView";
 
 const EMPTY: TradeResult = { kind: "empty" };
-const NOT_RUN: RanWith<TradeResult> = { penalty: null, result: EMPTY };
+const NOT_RUN: RanWith<TradeResult> = { inputs: null, result: EMPTY };
 
 /** The search form on useActionState; suspends until the league list loads. */
 export function TradeSearch(): React.ReactNode {
@@ -17,12 +18,12 @@ export function TradeSearch(): React.ReactNode {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ran, submit, isPending] = useActionState(
     async (_previous: RanWith<TradeResult>, search: TradeForm): Promise<RanWith<TradeResult>> => ({
-      penalty: search.resist_penalty,
+      inputs: searchKey(search),
       result: await runSearch(search, setProgress),
     }),
     NOT_RUN,
   );
-  const result = resultFor(ran, form.resist_penalty, EMPTY);
+  const result = resultFor(ran, searchKey(form), EMPTY);
   const runForm = (search: TradeForm): void => startTransition(() => submit(search));
   if (list.kind === "failed") {
     return <p className="down">Could not load the trade leagues: {list.message}</p>;

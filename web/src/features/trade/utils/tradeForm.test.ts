@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { TradeForm } from "../types/trade";
-import { isCurrency, isSellers, isSlot, toBudget, withBase } from "./tradeForm";
+import { isCurrency, isSellers, isSlot, searchKey, toBudget, withBase } from "./tradeForm";
 
 test("max '50' in exalted is a budget of 50 exalted", () => {
   expect(toBudget("50", "exalted")).toEqual({ max: 50, currency: "exalted" });
@@ -60,4 +60,12 @@ test("'online' is not a sellers choice", () => {
 
 test("'alch' is not a currency", () => {
   expect(isCurrency("alch")).toBe(false);
+});
+
+test("searchKey of a form with base_override 'Iron Greaves' equals searchKey of the same form with base_override null", () => {
+  expect(searchKey(bootsForm("Iron Greaves"))).toBe(searchKey(bootsForm(null)));
+});
+
+test("searchKey changes when slot goes from 'Boots' to 'Gloves'", () => {
+  expect(searchKey({ ...bootsForm(null), slot: "Gloves" })).not.toBe(searchKey(bootsForm(null)));
 });

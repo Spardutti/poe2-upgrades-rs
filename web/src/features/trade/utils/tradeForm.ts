@@ -5,6 +5,10 @@ export function withBase(form: TradeForm, base: string): TradeForm {
   return { ...form, base_override: base };
 }
 
+export function searchKey(form: TradeForm): string {
+  return JSON.stringify({ ...form, base_override: null });
+}
+
 export function isSlot(value: string): value is Slot {
   return SLOTS.some((slot) => slot === value);
 }
