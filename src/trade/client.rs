@@ -11,7 +11,7 @@ const NINJA: &str = "https://poe.ninja";
 const USER_AGENT: &str = "poe2-upgrades/0.1";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
-/// The two trade calls a search makes; a test double stands in for the site.
+/// The trade-site calls; a test double stands in for the site.
 pub trait TradeApi {
     fn search(&self, league: &str, body: &serde_json::Value) -> Result<SearchIds, TradeError>;
     fn fetch(&self, ids: &[String], query_id: &str) -> Result<Vec<Listing>, TradeError>;

@@ -66,18 +66,39 @@ fn listing_with_token_tok_sends_whisper_tok() {
 }
 
 #[test]
-fn sold_listing_gives_no_hideout_and_sends_no_whisper() {
+fn sold_listing_gives_no_hideout() {
     let site = FakeSite::new(Vec::new());
 
     let result = visit_hideout(&site, "abc", "q1");
 
     assert!(matches!(result, Err(TradeError::NoHideout)));
+}
+
+#[test]
+fn sold_listing_sends_no_whisper() {
+    let site = FakeSite::new(Vec::new());
+
+    let _ = visit_hideout(&site, "abc", "q1");
+
     assert!(site.whispers.borrow().is_empty());
 }
 
 #[test]
 fn listing_without_token_gives_no_hideout() {
     let site = FakeSite::new(vec![listing("abc")]);
+
+    let result = visit_hideout(&site, "abc", "q1");
+
+    assert!(matches!(result, Err(TradeError::NoHideout)));
+}
+
+#[test]
+fn refetch_returning_another_listing_gives_no_hideout() {
+    let other = Listing {
+        hideout_token: Some("tok".to_owned()),
+        ..listing("other")
+    };
+    let site = FakeSite::new(vec![other]);
 
     let result = visit_hideout(&site, "abc", "q1");
 

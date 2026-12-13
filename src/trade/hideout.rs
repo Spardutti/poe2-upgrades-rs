@@ -9,7 +9,7 @@ pub fn visit_hideout(
     let token = api
         .fetch(&[listing_id.to_owned()], query_id)?
         .into_iter()
-        .next()
+        .find(|listing| listing.id == listing_id)
         .and_then(|listing| listing.hideout_token)
         .ok_or(TradeError::NoHideout)?;
     api.whisper(&token)
