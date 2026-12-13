@@ -1,10 +1,24 @@
 {
-  "text": [],
+  "text": [
+    {
+      "id": "condvar-notify-all",
+      "files": "\\.rs$",
+      "pattern": "\\.notify_one\\(\\)",
+      "message": "A woken waiter that returns early strands the rest; use notify_all() so every waiter checks again.",
+      "bad": "self.pacer.turn_freed.notify_one();",
+      "good": "self.pacer.turn_freed.notify_all();"
+    }
+  ],
   "lessons": [
     {
       "id": "comment-budget",
       "files": "\\.(rs|lua|sh)$",
       "message": "Keep comments under 5% of the file's lines: no file headers, no doc comment on a field or function whose name already says it (src/pob/stats.rs and lua/bridge.lua broke this)."
+    },
+    {
+      "id": "claim-before-unlock",
+      "files": "^src/trade/pacing.*\\.rs$",
+      "message": "Claim the turn while you hold the lock; reading the pace, unlocking, then acting lets two callers act on the same value (src/trade/pacing.rs broke this)."
     }
   ]
 }
