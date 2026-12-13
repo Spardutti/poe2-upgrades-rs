@@ -1,4 +1,4 @@
-import { use, useActionState, useState } from "react";
+import { startTransition, use, useActionState, useState } from "react";
 import { loadLeagues, searchAndScore } from "../api/trade";
 import { useTradeForm } from "../hooks/useTradeForm";
 import type { Progress, TradeForm, TradeResult } from "../types/trade";
@@ -13,7 +13,12 @@ export function TradeSearch(): React.ReactNode {
   const leagues = list.kind === "ready" ? list.leagues : [];
   const { fields, set, form } = useTradeForm(leagues);
   const [progress, setProgress] = useState<Progress | null>(null);
-  const [result, submit, isPending] = useActionState(() => runSearch(form, setProgress), EMPTY);
+  const [result, submit, isPending] = useActionState(
+    (_previous: TradeResult, payload: FormData | string) =>
+      runSearch({ ...form, base_override: typeof payload === "string" ? payload : null }, setProgress),
+    EMPTY,
+  );
+  const searchBase = (base: string): void => startTransition(() => submit(base));
   if (list.kind === "failed") {
     return <p className="down">Could not load the trade leagues: {list.message}</p>;
   }
@@ -30,7 +35,7 @@ export function TradeSearch(): React.ReactNode {
         </button>
       </form>
       <hr />
-      <TradeResultView result={result} isPending={isPending} progress={progress} />
+      <TradeResultView result={result} isPending={isPending} progress={progress} onSearchBase={searchBase} />
     </>
   );
 }
@@ -38,7 +43,8 @@ export function TradeSearch(): React.ReactNode {
 async function runSearch(form: TradeForm, onProgress: (progress: Progress | null) => void): Promise<TradeResult> {
   onProgress(null);
   try {
-    return { kind: "done", report: await searchAndScore(form, onProgress) };
+    const reply = await searchAndScore(form, onProgress);
+    return reply.kind === "done" ? { kind: "done", report: reply } : { kind: "lowerBase", offer: reply };
   } catch (error) {
     return { kind: "failed", message: error instanceof Error ? error.message : String(error) };
   }

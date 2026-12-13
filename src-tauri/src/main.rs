@@ -4,6 +4,7 @@
 mod commands;
 mod login_commands;
 mod trade_commands;
+mod trade_form;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
 use std::path::Path;

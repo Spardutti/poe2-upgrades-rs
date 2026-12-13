@@ -51,6 +51,7 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
     sellers,
     keep_move_speed: keepMoveSpeed,
     same_base: sameBase,
+    base_override: null,
   };
   return { fields, set, form };
 }

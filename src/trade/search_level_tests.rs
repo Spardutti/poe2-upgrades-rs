@@ -1,4 +1,5 @@
 use super::*;
+use crate::pob::BaseChoice;
 
 fn pinned(rarity: Rarity, same_base: bool, base_level: u8) -> SearchRequest {
     let mut request = request(rarity);
@@ -43,4 +44,42 @@ fn any_base_needing_45_at_level_33_still_searches() {
 #[test]
 fn same_base_needing_33_at_level_33_searches() {
     assert_eq!(refusal(&pinned(Rarity::Rare, true, 33)), (None, 1));
+}
+
+fn lower_offered(rarity: Rarity) -> Option<BaseChoice> {
+    let mut request = pinned(rarity, true, 45);
+    request.target.same_kind_bases = vec![
+        BaseChoice {
+            name: "Iron Greaves".to_owned(),
+            level: 11,
+        },
+        BaseChoice {
+            name: "Stone Greaves".to_owned(),
+            level: 33,
+        },
+        BaseChoice {
+            name: "Ironclad Greaves".to_owned(),
+            level: 45,
+        },
+    ];
+    match run_search(&FakeSite::new(Vec::new()), &stats(), &request) {
+        Err(TradeError::BaseAboveLevel { lower, .. }) => lower,
+        other => panic!("expected BaseAboveLevel, got {other:?}"),
+    }
+}
+
+#[test]
+fn same_base_rare_needing_45_at_level_33_carries_the_level_33_base() {
+    assert_eq!(
+        lower_offered(Rarity::Rare),
+        Some(BaseChoice {
+            name: "Stone Greaves".to_owned(),
+            level: 33
+        })
+    );
+}
+
+#[test]
+fn unique_needing_45_at_level_33_carries_no_lower_base() {
+    assert_eq!(lower_offered(Rarity::Unique), None);
 }

@@ -62,3 +62,39 @@ fn unknown_slot_name_is_a_pob_error() {
         matches!(result, Err(PobError::Pob(message)) if message == "the build has no slot named Nope")
     );
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_ring_1_lists_ruby_ring_at_level_8() {
+    let item = start()
+        .slot_item(&fixture_build(), "Ring 1")
+        .unwrap()
+        .unwrap();
+
+    let ruby = item
+        .same_kind_bases
+        .iter()
+        .find(|base| base.name == "Ruby Ring");
+    assert_eq!(
+        ruby.map(|base| base.level),
+        Some(8),
+        "{:?}",
+        item.same_kind_bases
+    );
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_ring_1_leaves_out_unbuyable_golden_hoop() {
+    let item = start()
+        .slot_item(&fixture_build(), "Ring 1")
+        .unwrap()
+        .unwrap();
+
+    let names: Vec<&str> = item
+        .same_kind_bases
+        .iter()
+        .map(|base| base.name.as_str())
+        .collect();
+    assert!(!names.contains(&"Golden Hoop"), "{names:?}");
+}

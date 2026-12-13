@@ -1,12 +1,11 @@
-use crate::commands::wait;
 use crate::login_commands::session_of;
-use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
+use crate::trade_form::{TradeForm, boots_speed, read_form};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, StatIndex, TradeClient,
-    TradeReport, build_board, item_move_speed, run_search, score_listings, visit_hideout as travel,
+    Board, League, LowerBaseOffer, Progress, ScoreJob, SearchOutcome, SearchReply, StatIndex,
+    TradeClient, TradeError, TradeReport, build_board, run_search, score_listings,
+    visit_hideout as travel,
 };
-use serde::Deserialize;
 use std::sync::{Arc, Mutex, PoisonError};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -45,19 +44,6 @@ impl TradeState {
     }
 }
 
-#[derive(Debug, Deserialize)]
-pub struct TradeForm {
-    pub current_code: String,
-    pub target_code: String,
-    pub slot: String,
-    pub league: String,
-    pub budget: Option<Budget>,
-    pub currency: Currency,
-    pub sellers: Sellers,
-    pub keep_move_speed: bool,
-    pub same_base: bool,
-}
-
 #[tauri::command]
 pub async fn login_status(app: AppHandle, state: State<'_, TradeState>) -> Result<bool, String> {
     let Some(session) = session_of(&app) else {
@@ -74,7 +60,7 @@ pub async fn trade_leagues(state: State<'_, TradeState>) -> Result<Vec<League>, 
 }
 
 /// Reads the target's item in form.slot with PoB, searches the trade site for lookalikes,
-/// then scores each listing in the current build.
+/// then scores each listing in the current build; a base above your level asks about a lower one.
 #[tauri::command]
 pub async fn search_trade(
     form: TradeForm,
@@ -82,7 +68,7 @@ pub async fn search_trade(
     app: AppHandle,
     worker: State<'_, PobWorker>,
     state: State<'_, TradeState>,
-) -> Result<TradeReport, String> {
+) -> Result<SearchReply, String> {
     let (current, mut request) = read_form(&form, &worker).await?;
     let your_speed = boots_speed(&form, &current, &worker).await?;
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
@@ -90,25 +76,22 @@ pub async fn search_trade(
     let state = state.inner().clone();
     blocking(move || {
         let stats = state.stats()?;
-        let found = run_search(&client, &stats, &request).map_err(|e| e.to_string())?;
+        let mut found = match run_search(&client, &stats, &request) {
+            Ok(found) => found,
+            Err(error) => return offer_or_error(error),
+        };
         let rates = client.ninja_rates(&request.league).ok();
         let job = ScoreJob {
             current: &current,
             slot: &form.slot,
-            listings: found.listings,
+            listings: std::mem::take(&mut found.listings),
             your_speed,
         };
         let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
             let _ = on_progress.send(progress);
         });
-        Ok(TradeReport {
-            query_id: found.query_id,
-            total: found.total,
-            sort: found.sort,
-            skipped_mods: found.skipped_mods,
-            wait_secs: found.wait_secs,
-            board: build_board(scores, rates.as_ref(), form.currency),
-        })
+        let board = build_board(scores, rates.as_ref(), form.currency);
+        Ok(SearchReply::Done(report_of(found, board)))
     })
     .await
 }
@@ -126,48 +109,32 @@ pub async fn visit_hideout(
     blocking(move || travel(&client, &listing_id, &query_id).map_err(|e| e.to_string())).await
 }
 
-/// Both build codes decoded and the target's item read from form.slot; a bad budget fails first.
-async fn read_form(
-    form: &TradeForm,
-    worker: &PobWorker,
-) -> Result<(BuildXml, SearchRequest), String> {
-    if form
-        .budget
-        .is_some_and(|b| !(b.max.is_finite() && b.max > 0.0))
-    {
-        return Err("the max spend must be a number above 0".to_owned());
+fn report_of(found: SearchOutcome, board: Board) -> TradeReport {
+    TradeReport {
+        query_id: found.query_id,
+        total: found.total,
+        sort: found.sort,
+        skipped_mods: found.skipped_mods,
+        wait_secs: found.wait_secs,
+        board,
     }
-    let current = decode_export_code(&form.current_code).map_err(|e| format!("your build: {e}"))?;
-    let xml = decode_export_code(&form.target_code).map_err(|e| format!("target build: {e}"))?;
-    let target = wait(worker.slot_item(xml, form.slot.clone()))
-        .await
-        .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("the target build has nothing in {}", form.slot))?;
-    let request = SearchRequest {
-        league: form.league.clone(),
-        target,
-        budget: form.budget,
-        sellers: form.sellers,
-        max_level: character_level(&current),
-        min_move_speed: None,
-        same_base: form.same_base,
-    };
-    Ok((current, request))
 }
 
-/// Your boots' movement speed when searching boots; empty boots count as 0.
-async fn boots_speed(
-    form: &TradeForm,
-    current: &BuildXml,
-    worker: &PobWorker,
-) -> Result<Option<f64>, String> {
-    if form.slot != "Boots" {
-        return Ok(None);
+fn offer_or_error(error: TradeError) -> Result<SearchReply, String> {
+    match error {
+        TradeError::BaseAboveLevel {
+            base,
+            needs,
+            level,
+            lower: Some(lower),
+        } => Ok(SearchReply::LowerBase(LowerBaseOffer {
+            base,
+            needs,
+            level,
+            lower,
+        })),
+        other => Err(other.to_string()),
     }
-    let boots = wait(worker.slot_item(current.clone(), form.slot.clone()))
-        .await
-        .map_err(|e| format!("your build: {e}"))?;
-    Ok(Some(boots.as_ref().map_or(0.0, item_move_speed)))
 }
 
 async fn blocking<T: Send + 'static>(

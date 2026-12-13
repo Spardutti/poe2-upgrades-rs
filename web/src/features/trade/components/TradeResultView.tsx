@@ -1,15 +1,17 @@
 import { assertNever } from "../../upgrade/utils/assertNever";
 import type { Progress, TradeResult } from "../types/trade";
 import { BoardView } from "./BoardView";
+import { LowerBaseQuestion } from "./LowerBaseQuestion";
 
 interface TradeResultViewProps {
   result: TradeResult;
   isPending: boolean;
   progress: Progress | null;
+  onSearchBase: (base: string) => void;
 }
 
-/** The search, then a "Scored 30 of 100" line while PoB works, then the board or the error. */
-export function TradeResultView({ result, isPending, progress }: TradeResultViewProps): React.ReactNode {
+/** The search, then a "Scored 30 of 100" line while PoB works, then the board, a lower-base question, or the error. */
+export function TradeResultView({ result, isPending, progress, onSearchBase }: TradeResultViewProps): React.ReactNode {
   if (isPending) {
     return (
       <p role="status" className="working">
@@ -27,6 +29,8 @@ export function TradeResultView({ result, isPending, progress }: TradeResultView
       return <p className="down">{result.message}</p>;
     case "done":
       return <BoardView report={result.report} />;
+    case "lowerBase":
+      return <LowerBaseQuestion offer={result.offer} onSearch={onSearchBase} />;
     default:
       return assertNever(result);
   }

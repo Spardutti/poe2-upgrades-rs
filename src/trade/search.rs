@@ -1,3 +1,4 @@
+use super::lower_base::lower_base;
 use super::query::{Query, build_query};
 use super::{Budget, Listing, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -56,6 +57,9 @@ fn check_base_level(request: &SearchRequest) -> Result<(), TradeError> {
             base: target.base.clone(),
             needs: target.base_level,
             level,
+            lower: (target.rarity != Rarity::Unique)
+                .then(|| lower_base(target, level))
+                .flatten(),
         }),
         _ => Ok(()),
     }
