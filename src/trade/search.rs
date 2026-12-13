@@ -18,6 +18,7 @@ pub struct SearchRequest {
 #[derive(Debug, PartialEq, Serialize)]
 pub struct SearchOutcome {
     pub listings: Vec<Listing>,
+    pub query_id: String,
     pub total: u32,
     pub sort: Sort,
     pub skipped_mods: Vec<String>,
@@ -34,6 +35,7 @@ pub fn run_search(
     let (listings, wait_secs) = fetch_all(api, &found)?;
     Ok(SearchOutcome {
         listings,
+        query_id: found.query_id,
         total: found.total,
         sort,
         skipped_mods: query.skipped,

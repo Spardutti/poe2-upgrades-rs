@@ -27,3 +27,12 @@ test("a loaded league list is fetched once", async () => {
 
   expect(invoke).toHaveBeenCalledTimes(1);
 });
+
+test('visitHideout("abc", "q1") invokes visit_hideout with { listingId: "abc", queryId: "q1" }', async () => {
+  invoke.mockResolvedValue(undefined);
+  const { visitHideout } = await import("./trade");
+
+  await visitHideout("abc", "q1");
+
+  expect(invoke).toHaveBeenCalledWith("visit_hideout", { listingId: "abc", queryId: "q1" });
+});

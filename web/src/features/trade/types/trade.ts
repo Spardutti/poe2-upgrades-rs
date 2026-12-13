@@ -47,6 +47,8 @@ export interface Listing {
   explicits: string[];
   price: Price | null;
   seller: string;
+  /** Set only on instant-buyout listings fetched while logged in. */
+  hideout_token: string | null;
 }
 
 export interface TradeForm {
@@ -104,6 +106,7 @@ export interface Board {
 
 /** Mirrors the Rust `trade::TradeReport`. */
 export interface TradeReport {
+  query_id: string;
   total: number;
   sort: "likeness" | "price";
   skipped_mods: string[];

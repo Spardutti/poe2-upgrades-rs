@@ -25,6 +25,11 @@ export function loadLeagues(): Promise<LeagueList> {
   return leagues;
 }
 
+/** Rejects with the site's reason, e.g. the listing sold or the login expired. */
+export function visitHideout(listingId: string, queryId: string): Promise<void> {
+  return invoke<void>("visit_hideout", { listingId, queryId });
+}
+
 /** Searches, then scores each listing in the current build; onProgress hears after each listing. */
 export function searchAndScore(form: TradeForm, onProgress: (progress: Progress) => void): Promise<TradeReport> {
   const channel = new Channel<Progress>();

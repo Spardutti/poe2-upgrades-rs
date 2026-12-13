@@ -38,6 +38,10 @@ impl TradeApi for FakeSite {
         }
         Ok(ids.iter().map(|id| listing(id)).collect())
     }
+
+    fn whisper(&self, _token: &str) -> Result<(), TradeError> {
+        unreachable!("a search never travels")
+    }
 }
 
 fn found(count: usize, total: u32) -> Result<SearchIds, TradeError> {

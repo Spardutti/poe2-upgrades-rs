@@ -63,6 +63,23 @@ fn listing_without_price_has_price_none() {
 }
 
 #[test]
+fn entry_with_hideout_token_tok_keeps_tok() {
+    let json = r#"{"result":[{"id":"x","listing":{"account":{"name":"s"},"hideout_token":"tok"},
+        "item":{"rarity":"Rare","name":"Dusk Finger","typeLine":"Topaz Ring","baseType":"Topaz Ring"}}]}"#;
+
+    let listing = &parse_fetch(json).unwrap()[0];
+
+    assert_eq!(listing.hideout_token.as_deref(), Some("tok"));
+}
+
+#[test]
+fn fixture_first_listing_has_no_hideout_token() {
+    let first = &parse_fetch(FIXTURE).unwrap()[0];
+
+    assert_eq!(first.hideout_token, None);
+}
+
+#[test]
 fn null_result_entry_is_dropped() {
     assert_eq!(parse_fetch(r#"{"result":[null]}"#).unwrap(), []);
 }

@@ -4,7 +4,7 @@ import { sortUpgrades } from "../utils/sortUpgrades";
 import { UpgradeRow } from "./UpgradeRow";
 
 /** The sort switch, then one row per upgrade in that order. */
-export function UpgradeList({ board }: { board: Board }): React.ReactNode {
+export function UpgradeList({ board, queryId }: { board: Board; queryId: string }): React.ReactNode {
   const [sort, setSort] = useState<UpgradeSort>("gain");
   return (
     <>
@@ -17,7 +17,7 @@ export function UpgradeList({ board }: { board: Board }): React.ReactNode {
       </div>
       <ol className="listings">
         {sortUpgrades(board.upgrades, sort).map((upgrade) => (
-          <UpgradeRow key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} />
+          <UpgradeRow key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} queryId={queryId} />
         ))}
       </ol>
     </>

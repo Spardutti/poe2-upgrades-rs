@@ -16,4 +16,6 @@ pub enum TradeError {
     UnknownItemType(String),
     #[error("none of the target item's mods match a trade mod")]
     NoSearchableMods,
+    #[error("this listing is sold or no longer instant buyout")]
+    NoHideout,
 }
