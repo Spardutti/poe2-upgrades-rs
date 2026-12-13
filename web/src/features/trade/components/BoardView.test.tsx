@@ -39,7 +39,7 @@ function report(upgrades: ScoredListing[], losesRes: ScoredListing[]): TradeRepo
       upgrades,
       labels: { best_dps: null, best_ehp: null, cheapest_dps: null, cheapest_ehp: null },
       loses_res: losesRes,
-      hidden: 0,
+      hidden: { spirit_short: 0, not_better: 0, ehp_loss_too_big: 0, dps_loss_too_big: 0 },
       cant_score: [],
     },
   };
