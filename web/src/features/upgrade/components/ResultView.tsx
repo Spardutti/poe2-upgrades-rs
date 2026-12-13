@@ -1,4 +1,5 @@
 import type { ScreenResult } from "../types/outcome";
+import { assertNever } from "../utils/assertNever";
 import { StatsTable } from "./StatsTable";
 import { TrialTables } from "./TrialTables";
 
@@ -23,5 +24,7 @@ export function ResultView({ result, isPending }: { result: ScreenResult; isPend
       ) : (
         <TrialTables slots={result.outcome.slots} />
       );
+    default:
+      return assertNever(result);
   }
 }

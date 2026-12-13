@@ -1,4 +1,5 @@
 import type { Stat } from "../types/outcome";
+import { assertNever } from "./assertNever";
 
 export interface StatLook {
   label: string;
@@ -6,7 +7,7 @@ export interface StatLook {
   unit: string;
 }
 
-/** Label, decimals and unit, as the egui screen showed them. */
+/** Label, decimals and unit for each stat row. */
 export function describeStat(stat: Stat): StatLook {
   switch (stat) {
     case "CombinedDps":
@@ -33,8 +34,4 @@ export function formatValue(value: number, look: StatLook): string {
 /** Always signed, so a change of zero reads +0. */
 export function formatChange(change: number, look: StatLook): string {
   return `${change >= 0 ? "+" : ""}${formatValue(change, look)}`;
-}
-
-function assertNever(value: never): never {
-  throw new Error(`Unexpected stat: ${String(value)}`);
 }

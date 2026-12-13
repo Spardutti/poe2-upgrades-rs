@@ -64,7 +64,25 @@ mod tests {
     }
 
     #[test]
-    fn ring_slot_replacing_nothing_keeps_name_and_life_591_to_650() {
+    fn ring_1_replacing_vermillion_ring_keeps_both_names() {
+        let trial = ItemTrial {
+            before: stats(591.0),
+            slots: vec![SlotTrial {
+                replacing: Some("Vermillion Ring".to_owned()),
+                ..slot("Ring 1", 650.0)
+            }],
+        };
+
+        let slots = slots_of(trial_outcome(trial));
+
+        assert_eq!(
+            (slots[0].slot.as_str(), slots[0].replacing.as_deref()),
+            ("Ring 1", Some("Vermillion Ring"))
+        );
+    }
+
+    #[test]
+    fn life_591_before_and_650_in_the_slot_is_a_change_of_59() {
         let trial = ItemTrial {
             before: stats(591.0),
             slots: vec![slot("Ring 1", 650.0)],
@@ -72,14 +90,7 @@ mod tests {
 
         let slots = slots_of(trial_outcome(trial));
 
-        assert_eq!(
-            (
-                slots[0].slot.as_str(),
-                &slots[0].replacing,
-                slots[0].rows[1].change
-            ),
-            ("Ring 1", &None, 59.0)
-        );
+        assert_eq!(slots[0].rows[1].change, 59.0);
     }
 
     #[test]
