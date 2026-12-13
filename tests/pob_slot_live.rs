@@ -1,0 +1,61 @@
+use poe2_upgrades::build::{BuildXml, decode_export_code};
+use poe2_upgrades::pob::{PobError, PobPaths, PobProcess};
+use std::fs;
+use std::path::Path;
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn fixture_build() -> BuildXml {
+    decode_export_code(&fs::read_to_string(root().join("tests/fixtures/build.txt")).unwrap())
+        .unwrap()
+}
+
+fn start() -> PobProcess {
+    PobProcess::start(&PobPaths::in_project(root())).unwrap()
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_ring_1_holds_apocalypse_twirl() {
+    let item = start()
+        .slot_item(&fixture_build(), "Ring 1")
+        .unwrap()
+        .unwrap();
+
+    assert!(item.as_str().lines().any(|line| line == "Apocalypse Twirl"));
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_empty_slot_gives_none() {
+    let item = start().slot_item(&fixture_build(), "Weapon 2").unwrap();
+
+    assert!(item.is_none());
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_reports_ehp_spirit_and_missing_res() {
+    let stats = start().calc(&fixture_build()).unwrap();
+
+    let read = (
+        stats.total_ehp.round(),
+        stats.spirit_unreserved,
+        stats.missing_fire_res,
+        stats.missing_chaos_res,
+        stats.chaos_immune,
+    );
+    assert_eq!(read, (619.0, -59.0, 68.0, 75.0, false));
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn unknown_slot_name_is_a_pob_error() {
+    let result = start().slot_item(&fixture_build(), "Nope");
+
+    assert!(
+        matches!(result, Err(PobError::Pob(message)) if message == "the build has no slot named Nope")
+    );
+}

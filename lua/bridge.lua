@@ -39,6 +39,13 @@ local function stats_from(out)
 		cold_res = out.ColdResist or 0,
 		lightning_res = out.LightningResist or 0,
 		chaos_res = out.ChaosResist or 0,
+		total_ehp = out.TotalEHP or 0,
+		spirit_unreserved = out.SpiritUnreserved or 0,
+		missing_fire_res = out.MissingFireResist or 0,
+		missing_cold_res = out.MissingColdResist or 0,
+		missing_lightning_res = out.MissingLightningResist or 0,
+		missing_chaos_res = out.MissingChaosResist or 0,
+		chaos_immune = out.ChaosInoculation == true,
 	}
 end
 
@@ -91,10 +98,25 @@ local function trial_of(xml, raw)
 	return { before = before, slots = slots }
 end
 
+local function slot_item_of(xml, slot)
+	stats_of(xml)
+	local items_tab = __mainObject__.main.modes["BUILD"].itemsTab
+	local slot_control = items_tab.slots[slot]
+	if not slot_control then
+		error("the build has no slot named " .. slot, 0)
+	end
+	local item = items_tab.items[slot_control.selItemId]
+	return item and item:BuildRaw() or dkjson.null
+end
+
 local function handle(line)
 	local request = dkjson.decode(line)
 	if type(request) ~= "table" or type(request.xml) ~= "string" then
 		return { error = "request needs an xml string" }
+	end
+	if type(request.slot) == "string" then
+		local ok, result = pcall(slot_item_of, request.xml, request.slot)
+		return ok and { slot_item = result } or { error = tostring(result) }
 	end
 	if type(request.item) == "string" then
 		local ok, result = pcall(trial_of, request.xml, request.item)

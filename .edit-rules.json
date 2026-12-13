@@ -1,0 +1,10 @@
+{
+  "text": [],
+  "lessons": [
+    {
+      "id": "comment-budget",
+      "files": "\\.(rs|lua|sh)$",
+      "message": "Keep comments under 5% of the file's lines: no file headers, no doc comment on a field or function whose name already says it (src/pob/stats.rs and lua/bridge.lua broke this)."
+    }
+  ]
+}

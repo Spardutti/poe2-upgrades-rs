@@ -1,9 +1,17 @@
 use crate::pob::BuildStats;
 use serde::Serialize;
 
+mod gain;
+mod labels;
 mod outcome;
+mod resist;
+mod verdict;
 
+pub use gain::Gain;
+pub use labels::{Candidate, Labels, pick_labels};
 pub use outcome::{Outcome, SlotChanges, trial_outcome};
+pub use resist::{Element, ResistFlag};
+pub use verdict::{HideReason, Verdict, judge};
 
 /// The sidebar numbers the window compares.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -60,6 +68,13 @@ mod tests {
             cold_res: -6.0,
             lightning_res: -24.0,
             chaos_res: 0.0,
+            total_ehp: 5000.0,
+            spirit_unreserved: 30.0,
+            missing_fire_res: 68.0,
+            missing_cold_res: 81.0,
+            missing_lightning_res: 99.0,
+            missing_chaos_res: 75.0,
+            chaos_immune: false,
         }
     }
 

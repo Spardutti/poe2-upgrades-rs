@@ -13,6 +13,11 @@ enum Job {
         item: ItemText,
         reply: Sender<Result<ItemTrial, PobError>>,
     },
+    SlotItem {
+        xml: BuildXml,
+        slot: String,
+        reply: Sender<Result<Option<ItemText>, PobError>>,
+    },
 }
 
 #[derive(Debug)]
@@ -54,6 +59,21 @@ impl PobWorker {
         }
         answer
     }
+
+    /// Like calc, for PobProcess::slot_item.
+    pub fn slot_item(
+        &self,
+        xml: BuildXml,
+        slot: String,
+    ) -> Receiver<Result<Option<ItemText>, PobError>> {
+        let (reply, answer) = mpsc::channel();
+        if let Err(failed) = self.jobs.send(Job::SlotItem { xml, slot, reply })
+            && let Job::SlotItem { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
+        }
+        answer
+    }
 }
 
 fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
@@ -63,6 +83,9 @@ fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
         }
         Job::Trial { xml, item, reply } => {
             let _ = reply.send(with_pob(paths, process, |pob| pob.try_item(&xml, &item)));
+        }
+        Job::SlotItem { xml, slot, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.slot_item(&xml, &slot)));
         }
     }
 }
@@ -88,6 +111,7 @@ impl std::fmt::Debug for Job {
         let (kind, xml) = match self {
             Job::Calc { xml, .. } => ("Calc", xml),
             Job::Trial { xml, .. } => ("Trial", xml),
+            Job::SlotItem { xml, .. } => ("SlotItem", xml),
         };
         f.debug_struct(kind)
             .field("xml_len", &xml.as_str().len())
