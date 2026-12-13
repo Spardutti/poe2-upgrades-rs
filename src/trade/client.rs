@@ -24,6 +24,7 @@ pub struct TradeClient {
     session: Option<Session>,
     search_pacer: Arc<Pacer>,
     fetch_pacer: Arc<Pacer>,
+    whisper_pacer: Arc<Pacer>,
 }
 
 impl TradeClient {
@@ -40,6 +41,7 @@ impl TradeClient {
             session: None,
             search_pacer: Arc::default(),
             fetch_pacer: Arc::default(),
+            whisper_pacer: Arc::default(),
         }
     }
 
@@ -137,7 +139,10 @@ impl TradeApi for TradeClient {
         if let Some(session) = &self.session {
             request = request.header("Cookie", session.cookie_header());
         }
-        body_if_ok(request.send(whisper_body(token))?)?;
+        self.whisper_pacer.before_call()?;
+        let reply = request.send(whisper_body(token))?;
+        self.whisper_pacer.after_reply(reply.headers());
+        body_if_ok(reply)?;
         Ok(())
     }
 }
