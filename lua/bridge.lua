@@ -87,7 +87,7 @@ local function trial_of(xml, raw)
 	local before = stats_of(xml)
 	local item = new("Item"):Item(raw)
 	if not item.base then
-		error("PoB could not read the item", 0)
+		return nil
 	end
 	local build = __mainObject__.main.modes["BUILD"]
 	local items_tab = build.itemsTab
@@ -163,6 +163,9 @@ local function handle(line)
 	end
 	if type(request.item) == "string" then
 		local ok, result = pcall(trial_of, request.xml, request.item)
+		if ok and result == nil then
+			return "unreadable_item"
+		end
 		return ok and { trial = result } or { error = tostring(result) }
 	end
 	local ok, result = pcall(stats_of, request.xml)

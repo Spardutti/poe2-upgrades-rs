@@ -100,7 +100,11 @@ fn with_pob<T>(
         None => process.insert(PobProcess::start(paths)?),
     };
     let result = ask(running);
-    if result.is_err() {
+    // An unreadable item fails before PoB touches the build, so PoB is still sound.
+    if result
+        .as_ref()
+        .is_err_and(|error| !matches!(error, PobError::UnreadableItem))
+    {
         *process = None;
     }
     result

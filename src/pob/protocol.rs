@@ -12,6 +12,7 @@ pub(crate) enum Reply {
     Stats(BuildStats),
     Trial(ItemTrial),
     SlotItem(Option<SlotItem>),
+    UnreadableItem,
     Error(String),
 }
 

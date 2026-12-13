@@ -37,7 +37,7 @@ impl PobProcess {
         match process.next_reply("startup", STARTUP_TIMEOUT)? {
             Reply::Ready => Ok(process),
             Reply::Error(message) => Err(PobError::Pob(message)),
-            Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) => {
+            Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) | Reply::UnreadableItem => {
                 Err(PobError::Pob("answered before it was ready".to_owned()))
             }
         }
@@ -54,6 +54,7 @@ impl PobProcess {
     pub fn try_item(&mut self, xml: &BuildXml, item: &ItemText) -> Result<ItemTrial, PobError> {
         match self.ask(&encode_trial_request(xml, item), "the item trial")? {
             Reply::Trial(trial) => Ok(trial),
+            Reply::UnreadableItem => Err(PobError::UnreadableItem),
             other => Err(unexpected(other)),
         }
     }
@@ -95,7 +96,7 @@ fn unexpected(reply: Reply) -> PobError {
     match reply {
         Reply::Error(message) => PobError::Pob(message),
         Reply::Ready => PobError::Pob("said ready twice".to_owned()),
-        Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) => {
+        Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) | Reply::UnreadableItem => {
             PobError::Pob("answered a different request".to_owned())
         }
     }

@@ -18,6 +18,8 @@ pub enum PobError {
     BadReply(#[from] serde_json::Error),
     #[error("PoB could not calculate the build: {0}")]
     Pob(String),
+    #[error("PoB does not know this item's base yet")]
+    UnreadableItem,
     #[error("the PoB worker thread stopped")]
     WorkerGone,
 }

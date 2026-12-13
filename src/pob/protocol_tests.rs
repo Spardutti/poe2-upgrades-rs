@@ -17,6 +17,14 @@ fn parses_ready_reply() {
 }
 
 #[test]
+fn parses_unreadable_item_reply() {
+    assert_eq!(
+        parse_reply("\"unreadable_item\"").unwrap(),
+        Reply::UnreadableItem
+    );
+}
+
+#[test]
 fn parses_stats_reply() {
     let line = r#"{"stats":{"combined_dps":1234.5,"life":3000,"fire_res":75,"cold_res":75,"lightning_res":70,"chaos_res":-10,"total_ehp":9000,"spirit_unreserved":12,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":85,"chaos_immune":false}}"#;
 
