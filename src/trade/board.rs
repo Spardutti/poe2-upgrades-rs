@@ -59,37 +59,45 @@ pub fn build_board(
         cant_score: Vec::new(),
     };
     for (listing, score) in scores {
-        match score {
+        board.place(listing, score, rates);
+    }
+    board.labels = labels_for(&board.upgrades);
+    board
+}
+
+impl Board {
+    /// Upgrades go to upgrades or loses_res with their price in the board's currency; the rest are counted or kept.
+    fn place(&mut self, listing: Listing, score: Score, rates: Option<&Rates>) {
+        let (gain, flags, attribute_flags, slower) = match score {
             Score::Upgrade {
                 gain,
                 flags,
                 attribute_flags,
                 slower,
-            } => {
-                let price = listing
-                    .price
-                    .as_ref()
-                    .and_then(|price| rates?.convert(price, currency));
-                let group = if loses_res(&gain, &flags) {
-                    &mut board.loses_res
-                } else {
-                    &mut board.upgrades
-                };
-                group.push(ScoredListing {
-                    listing,
-                    gain,
-                    flags,
-                    attribute_flags,
-                    slower,
-                    price,
-                });
+            } => (gain, flags, attribute_flags, slower),
+            Score::NotUpgrade { .. } => return self.hidden += 1,
+            Score::CantScore { message } => {
+                return self.cant_score.push(Unscored { listing, message });
             }
-            Score::NotUpgrade { .. } => board.hidden += 1,
-            Score::CantScore { message } => board.cant_score.push(Unscored { listing, message }),
-        }
+        };
+        let price = listing
+            .price
+            .as_ref()
+            .and_then(|price| rates?.convert(price, self.currency));
+        let group = if loses_res(&gain, &flags) {
+            &mut self.loses_res
+        } else {
+            &mut self.upgrades
+        };
+        group.push(ScoredListing {
+            listing,
+            gain,
+            flags,
+            attribute_flags,
+            slower,
+            price,
+        });
     }
-    board.labels = labels_for(&board.upgrades);
-    board
 }
 
 fn loses_res(gain: &Gain, flags: &[ResistFlag]) -> bool {
