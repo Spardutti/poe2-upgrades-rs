@@ -1,5 +1,5 @@
 use super::TradeError;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 use ureq::http::HeaderMap;
@@ -10,17 +10,33 @@ const MAX_PAUSE: Duration = Duration::from_secs(15);
 /// Spaces out calls to one trade endpoint by the limits its last reply announced.
 #[derive(Debug, Default)]
 pub(crate) struct Pacer {
-    next_call: Mutex<Option<Instant>>,
+    state: Mutex<PacerState>,
+    turn_freed: Condvar,
+}
+
+#[derive(Debug, Default)]
+struct PacerState {
+    next_call: Option<Instant>,
+    in_flight: bool,
+}
+
+/// The right to make one call; dropping it without a reply frees the turn and keeps the old pace.
+#[derive(Debug)]
+pub(crate) struct Turn<'a> {
+    pacer: &'a Pacer,
 }
 
 impl Pacer {
-    /// Sleeps until the next call is allowed, or fails when that is more than MAX_PAUSE away.
-    pub fn before_call(&self) -> Result<(), TradeError> {
-        let next = *self
-            .next_call
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let wait = next.map_or(Duration::ZERO, |at| {
+    /// Waits for the call in flight, then sleeps until the next call is allowed.
+    pub fn before_call(&self) -> Result<Turn<'_>, TradeError> {
+        let mut state = self.lock();
+        while state.in_flight {
+            state = self
+                .turn_freed
+                .wait(state)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
+        let wait = state.next_call.map_or(Duration::ZERO, |at| {
             at.saturating_duration_since(Instant::now())
         });
         if wait > MAX_PAUSE {
@@ -28,16 +44,28 @@ impl Pacer {
                 wait_secs: wait.as_secs().max(1),
             });
         }
+        state.in_flight = true;
+        drop(state);
         thread::sleep(wait);
-        Ok(())
+        Ok(Turn { pacer: self })
     }
 
-    pub fn after_reply(&self, headers: &HeaderMap) {
+    fn lock(&self) -> MutexGuard<'_, PacerState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl Turn<'_> {
+    pub fn after_reply(self, headers: &HeaderMap) {
         let wait = wait_from_headers(headers);
-        *self
-            .next_call
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(Instant::now() + wait);
+        self.pacer.lock().next_call = Some(Instant::now() + wait);
+    }
+}
+
+impl Drop for Turn<'_> {
+    fn drop(&mut self) {
+        self.pacer.lock().in_flight = false;
+        self.pacer.turn_freed.notify_all();
     }
 }
 
@@ -134,3 +162,7 @@ mod tests {
         assert_eq!(wait_from_headers(&headers), Duration::from_secs(4));
     }
 }
+
+#[cfg(test)]
+#[path = "pacing_turn_tests.rs"]
+mod turn_tests;
