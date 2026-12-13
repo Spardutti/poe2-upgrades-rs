@@ -21,7 +21,9 @@ pub async fn calculate(
 }
 
 /// Blocks on PoB's answer off the async threads; a dropped sender is PobError::WorkerGone.
-async fn wait<T: Send + 'static>(answer: Receiver<Result<T, PobError>>) -> Result<T, PobError> {
+pub(crate) async fn wait<T: Send + 'static>(
+    answer: Receiver<Result<T, PobError>>,
+) -> Result<T, PobError> {
     tauri::async_runtime::spawn_blocking(move || answer.recv())
         .await
         .map_err(|_| PobError::WorkerGone)?
