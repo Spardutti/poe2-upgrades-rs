@@ -15,71 +15,41 @@ pub enum ResistFlag {
     DropsBelowCap(Element),
 }
 
-struct Resist {
-    element: Element,
-    before: f64,
-    after: f64,
-    missing_before: f64,
-    missing_after: f64,
-}
+const ELEMENTS: [Element; 4] = [
+    Element::Fire,
+    Element::Cold,
+    Element::Lightning,
+    Element::Chaos,
+];
 
 /// A capped resist that falls below cap, or an uncapped one that falls further; chaos is skipped under CI.
 pub(crate) fn resist_flags(before: &BuildStats, after: &BuildStats) -> Vec<ResistFlag> {
-    resists(before, after)
+    ELEMENTS
         .into_iter()
-        .filter_map(|resist| {
-            if resist.missing_before == 0.0 && resist.missing_after > 0.0 {
-                Some(ResistFlag::DropsBelowCap(resist.element))
-            } else if resist.missing_before > 0.0 && resist.after < resist.before {
-                Some(ResistFlag::LowersUncapped(resist.element))
-            } else {
-                None
-            }
-        })
+        .filter(|element| *element != Element::Chaos || !after.chaos_immune)
+        .filter_map(|element| flag(element, resist(before, element), resist(after, element)))
         .collect()
 }
 
-fn resists(before: &BuildStats, after: &BuildStats) -> Vec<Resist> {
-    let resist = |element, before, after, missing_before, missing_after| Resist {
-        element,
-        before,
-        after,
-        missing_before,
-        missing_after,
-    };
-    let mut all = vec![
-        resist(
-            Element::Fire,
-            before.fire_res,
-            after.fire_res,
-            before.missing_fire_res,
-            after.missing_fire_res,
-        ),
-        resist(
-            Element::Cold,
-            before.cold_res,
-            after.cold_res,
-            before.missing_cold_res,
-            after.missing_cold_res,
-        ),
-        resist(
-            Element::Lightning,
-            before.lightning_res,
-            after.lightning_res,
-            before.missing_lightning_res,
-            after.missing_lightning_res,
-        ),
-    ];
-    if !before.chaos_immune {
-        all.push(resist(
-            Element::Chaos,
-            before.chaos_res,
-            after.chaos_res,
-            before.missing_chaos_res,
-            after.missing_chaos_res,
-        ));
+/// The resist, then how far it sits below its cap.
+fn resist(stats: &BuildStats, element: Element) -> (f64, f64) {
+    match element {
+        Element::Fire => (stats.fire_res, stats.missing_fire_res),
+        Element::Cold => (stats.cold_res, stats.missing_cold_res),
+        Element::Lightning => (stats.lightning_res, stats.missing_lightning_res),
+        Element::Chaos => (stats.chaos_res, stats.missing_chaos_res),
     }
-    all
+}
+
+fn flag(element: Element, before: (f64, f64), after: (f64, f64)) -> Option<ResistFlag> {
+    let ((res_before, missing_before), (res_after, missing_after)) = (before, after);
+    if missing_before == 0.0 && missing_after > 0.0 {
+        Some(ResistFlag::DropsBelowCap(element))
+    } else if missing_before > 0.0 && res_after < res_before {
+        Some(ResistFlag::LowersUncapped(element))
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -182,5 +152,23 @@ mod tests {
         };
 
         assert_eq!(resist_flags(&before, &after), []);
+    }
+
+    #[test]
+    fn losing_ci_with_chaos_0_to_minus_20_is_flagged_lowers_uncapped_chaos() {
+        let before = BuildStats {
+            chaos_immune: true,
+            ..stats()
+        };
+        let after = BuildStats {
+            chaos_res: -20.0,
+            missing_chaos_res: 95.0,
+            ..stats()
+        };
+
+        assert_eq!(
+            resist_flags(&before, &after),
+            [ResistFlag::LowersUncapped(Element::Chaos)]
+        );
     }
 }

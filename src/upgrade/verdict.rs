@@ -37,21 +37,27 @@ pub fn judge(before: &BuildStats, after: &BuildStats) -> Verdict {
 }
 
 fn hide_reason(before: &BuildStats, after: &BuildStats, gain: Gain) -> Option<HideReason> {
-    let spirit_worse = after.spirit_unreserved < before.spirit_unreserved;
-    if after.spirit_unreserved < 0.0 && spirit_worse {
+    if spirit_short(before, after) {
         return Some(HideReason::SpiritShort);
     }
-    let Gain { dps_pct, ehp_pct } = gain;
+    bad_trade(gain)
+}
+
+/// Only a swap that makes spirit worse counts; a build already short stays judged on the rest.
+fn spirit_short(before: &BuildStats, after: &BuildStats) -> bool {
+    after.spirit_unreserved < 0.0 && after.spirit_unreserved < before.spirit_unreserved
+}
+
+fn bad_trade(Gain { dps_pct, ehp_pct }: Gain) -> Option<HideReason> {
     if dps_pct == 0.0 && ehp_pct == 0.0 {
-        return Some(HideReason::NotBetter);
+        Some(HideReason::NotBetter)
+    } else if ehp_pct < 0.0 && dps_pct < -ehp_pct * DPS_PER_EHP_LOST {
+        Some(HideReason::EhpLossTooBig)
+    } else if dps_pct < 0.0 && ehp_pct < -dps_pct * EHP_PER_DPS_LOST {
+        Some(HideReason::DpsLossTooBig)
+    } else {
+        None
     }
-    if ehp_pct < 0.0 && dps_pct < -ehp_pct * DPS_PER_EHP_LOST {
-        return Some(HideReason::EhpLossTooBig);
-    }
-    if dps_pct < 0.0 && ehp_pct < -dps_pct * EHP_PER_DPS_LOST {
-        return Some(HideReason::DpsLossTooBig);
-    }
-    None
 }
 
 #[cfg(test)]

@@ -11,14 +11,11 @@ pub struct BuildStats {
     pub lightning_res: f64,
     pub chaos_res: f64,
     pub total_ehp: f64,
-    /// Below 0 means the build's skills reserve more spirit than it has.
     pub spirit_unreserved: f64,
-    /// 0 means the resist is at its cap.
     pub missing_fire_res: f64,
     pub missing_cold_res: f64,
     pub missing_lightning_res: f64,
     pub missing_chaos_res: f64,
-    /// Chaos Inoculation: chaos damage cannot hurt, so chaos resist does not matter.
     pub chaos_immune: bool,
 }
 
