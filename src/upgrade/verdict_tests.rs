@@ -99,7 +99,7 @@ fn ehp_plus_9_with_dps_minus_1_is_hidden_as_dps_loss_too_big() {
 }
 
 #[test]
-fn dps_and_ehp_both_down_is_hidden_as_ehp_loss_too_big() {
+fn dps_minus_1_with_ehp_minus_1_tie_is_hidden_as_ehp_loss_too_big() {
     assert_eq!(
         judge(&stats(), &with(990.0, 4950.0)),
         hidden(HideReason::EhpLossTooBig)
@@ -136,6 +136,22 @@ fn dps_minus_10_with_ehp_minus_1_is_hidden_as_dps_loss_too_big() {
 fn dps_minus_1_with_ehp_minus_10_is_hidden_as_ehp_loss_too_big() {
     assert_eq!(
         judge(&stats(), &with(990.0, 4500.0)),
+        hidden(HideReason::EhpLossTooBig)
+    );
+}
+
+#[test]
+fn dps_minus_2_with_ehp_minus_1_is_hidden_as_dps_loss_too_big() {
+    assert_eq!(
+        judge(&stats(), &with(980.0, 4950.0)),
+        hidden(HideReason::DpsLossTooBig)
+    );
+}
+
+#[test]
+fn dps_flat_with_ehp_minus_1_is_hidden_as_ehp_loss_too_big() {
+    assert_eq!(
+        judge(&stats(), &with(1000.0, 4950.0)),
         hidden(HideReason::EhpLossTooBig)
     );
 }
