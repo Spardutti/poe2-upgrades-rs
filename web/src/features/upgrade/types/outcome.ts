@@ -29,5 +29,6 @@ export type Outcome =
 
 export type ScreenResult =
   | { kind: "empty" }
+  | { kind: "stale" }
   | { kind: "done"; outcome: Outcome }
   | { kind: "failed"; message: string };

@@ -8,6 +8,7 @@ import type { ScreenResult } from "../types/outcome";
 import { ResultView } from "./ResultView";
 
 const EMPTY: ScreenResult = { kind: "empty" };
+const STALE: ScreenResult = { kind: "stale" };
 const NOT_RUN: RanWith<ScreenResult> = { inputs: null, result: EMPTY };
 
 /** A form (code box, item box, Calculate) on useActionState, then the spinner, the result or the error. */
@@ -21,7 +22,7 @@ export function UpgradeScreen(): React.ReactNode {
     async (): Promise<RanWith<ScreenResult>> => ({ inputs, result: await runCalculation(code, item, penalty) }),
     NOT_RUN,
   );
-  const result = resultFor(ran, inputs, EMPTY);
+  const result = resultFor(ran, inputs, { empty: EMPTY, stale: STALE });
   return (
     <main>
       <form action={submit}>
