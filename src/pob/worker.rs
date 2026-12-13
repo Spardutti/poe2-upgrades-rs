@@ -100,7 +100,7 @@ fn with_pob<T>(
         None => process.insert(PobProcess::start(paths)?),
     };
     let result = ask(running);
-    // An unreadable item fails before PoB touches the build, so PoB is still sound.
+    // Parsing an unreadable item leaves PoB's state unchanged, so the process stays usable.
     if result
         .as_ref()
         .is_err_and(|error| !matches!(error, PobError::UnreadableItem))
