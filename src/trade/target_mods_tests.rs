@@ -105,3 +105,11 @@ fn plus_2_fire_spell_levels_counts_as_skill_levels() {
 fn spell_damage_is_not_skill_levels() {
     assert!(!is_skill_levels("100% increased Spell Damage"));
 }
+
+#[test]
+fn cast_speed_30_for_4_seconds_has_value_30() {
+    assert_eq!(
+        line_value("30% increased Cast Speed if you've Killed Recently for 4 seconds"),
+        Some(30.0)
+    );
+}

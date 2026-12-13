@@ -61,14 +61,18 @@ fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
     }
 }
 
-/// The mean of the line's numbers, as the trade site scores a range: "Adds 5 to 10" -> 7.5.
+/// The stat's value as the trade site scores it: the first number, or the mean of "Adds 5 to 10".
 fn line_value(line: &str) -> Option<f64> {
     let numbers: Vec<f64> = line
         .split(|c: char| !(c.is_ascii_digit() || c == '.'))
         .filter_map(|part| part.parse().ok())
         .filter(|n: &f64| *n > 0.0)
         .collect();
-    (!numbers.is_empty()).then(|| numbers.iter().sum::<f64>() / numbers.len() as f64)
+    match numbers.as_slice() {
+        [low, high, ..] if line.starts_with("Adds ") => Some((low + high) / 2.0),
+        [first, ..] => Some(*first),
+        [] => None,
+    }
 }
 
 /// "+3 to Level of all Spell Skills", "+2 to Level of all Fire Spell Skills".

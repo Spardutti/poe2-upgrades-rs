@@ -13,11 +13,14 @@ export function loginStatus(): Promise<boolean> {
   return invoke<boolean>("login_status");
 }
 
-/** One request per app run; never rejects, a failure comes back as kind "failed". */
+/** One request per app run once it works; never rejects, a failure comes back as kind "failed" and is retried next call. */
 export function loadLeagues(): Promise<LeagueList> {
   leagues ??= invoke<League[]>("trade_leagues").then(
     (list): LeagueList => ({ kind: "ready", leagues: list }),
-    (error: unknown): LeagueList => ({ kind: "failed", message: String(error) }),
+    (error: unknown): LeagueList => {
+      leagues = null;
+      return { kind: "failed", message: String(error) };
+    },
   );
   return leagues;
 }
