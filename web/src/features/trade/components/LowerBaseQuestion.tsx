@@ -5,7 +5,7 @@ interface LowerBaseQuestionProps {
   onSearch: (base: string) => void;
 }
 
-/** "Stone Greaves needs level 45 and you are level 33. Search Stone Greaves (level 33) instead?" with a yes button. */
+/** "Ironclad Greaves needs level 45 and you are level 33. Search Stone Greaves (level 33) instead?" with a yes button. */
 export function LowerBaseQuestion({ offer, onSearch }: LowerBaseQuestionProps): React.ReactNode {
   const { base, needs, level, lower } = offer;
   return (

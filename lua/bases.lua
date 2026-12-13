@@ -9,7 +9,8 @@ return function(item)
 	local bases, seen = setmetatable({}, { __jsontype = "array" }), {}
 	local own = item.base
 	for _, base in pairs(own and data.itemBases or {}) do
-		if not base.hidden and not seen[base.name] and same_kind(base, own) then
+		local for_sale = not (base.tags and base.tags.not_for_sale)
+		if for_sale and not base.hidden and not seen[base.name] and same_kind(base, own) then
 			seen[base.name] = true
 			bases[#bases + 1] = { name = base.name, level = base.req and base.req.level or 0 }
 		end

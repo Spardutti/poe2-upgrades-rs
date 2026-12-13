@@ -26,6 +26,8 @@ pub enum TradeError {
     },
     #[error("{0} is not a base of the same kind")]
     NotSameKind(String),
+    #[error("a unique always keeps its own base")]
+    UniqueKeepsBase,
     #[error("this listing is sold or no longer instant buyout")]
     NoHideout,
 }

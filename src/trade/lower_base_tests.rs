@@ -1,5 +1,4 @@
 use super::*;
-use crate::pob::Rarity;
 
 fn base(name: &str, level: u8) -> BaseChoice {
     BaseChoice {
@@ -87,6 +86,32 @@ fn swap_to_a_ring_on_boots_fails_not_same_kind() {
         (error.to_string(), target.base.as_str()),
         (
             "Ruby Ring is not a base of the same kind".to_owned(),
+            "Ironclad Greaves"
+        )
+    );
+}
+
+#[test]
+fn swapping_the_base_drops_the_old_base_implicit() {
+    let mut target = boots(&GREAVES);
+    target.implicits = vec!["+25% to Cold Resistance".to_owned()];
+
+    swap_base(&mut target, "Iron Greaves").unwrap();
+
+    assert_eq!(target.implicits, Vec::<String>::new());
+}
+
+#[test]
+fn swapping_a_unique_base_fails_and_keeps_it() {
+    let mut target = boots(&GREAVES);
+    target.rarity = Rarity::Unique;
+
+    let error = swap_base(&mut target, "Iron Greaves").unwrap_err();
+
+    assert_eq!(
+        (error.to_string(), target.base.as_str()),
+        (
+            "a unique always keeps its own base".to_owned(),
             "Ironclad Greaves"
         )
     );

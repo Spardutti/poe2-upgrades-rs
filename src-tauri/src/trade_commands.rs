@@ -2,8 +2,9 @@ use crate::login_commands::session_of;
 use crate::trade_form::{TradeForm, boots_speed, read_form};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    League, LowerBaseOffer, Progress, ScoreJob, SearchReply, StatIndex, TradeClient, TradeError,
-    TradeReport, build_board, run_search, score_listings, visit_hideout as travel,
+    Board, League, LowerBaseOffer, Progress, ScoreJob, SearchOutcome, SearchReply, StatIndex,
+    TradeClient, TradeError, TradeReport, build_board, run_search, score_listings,
+    visit_hideout as travel,
 };
 use std::sync::{Arc, Mutex, PoisonError};
 use tauri::ipc::Channel;
@@ -75,7 +76,7 @@ pub async fn search_trade(
     let state = state.inner().clone();
     blocking(move || {
         let stats = state.stats()?;
-        let found = match run_search(&client, &stats, &request) {
+        let mut found = match run_search(&client, &stats, &request) {
             Ok(found) => found,
             Err(error) => return offer_or_error(error),
         };
@@ -83,20 +84,14 @@ pub async fn search_trade(
         let job = ScoreJob {
             current: &current,
             slot: &form.slot,
-            listings: found.listings,
+            listings: std::mem::take(&mut found.listings),
             your_speed,
         };
         let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
             let _ = on_progress.send(progress);
         });
-        Ok(SearchReply::Done(TradeReport {
-            query_id: found.query_id,
-            total: found.total,
-            sort: found.sort,
-            skipped_mods: found.skipped_mods,
-            wait_secs: found.wait_secs,
-            board: build_board(scores, rates.as_ref(), form.currency),
-        }))
+        let board = build_board(scores, rates.as_ref(), form.currency);
+        Ok(SearchReply::Done(report_of(found, board)))
     })
     .await
 }
@@ -112,6 +107,17 @@ pub async fn visit_hideout(
     let session = session_of(&app).ok_or("log in to pathofexile.com first")?;
     let client = state.client.with_session(Some(session));
     blocking(move || travel(&client, &listing_id, &query_id).map_err(|e| e.to_string())).await
+}
+
+fn report_of(found: SearchOutcome, board: Board) -> TradeReport {
+    TradeReport {
+        query_id: found.query_id,
+        total: found.total,
+        sort: found.sort,
+        skipped_mods: found.skipped_mods,
+        wait_secs: found.wait_secs,
+        board,
+    }
 }
 
 fn offer_or_error(error: TradeError) -> Result<SearchReply, String> {

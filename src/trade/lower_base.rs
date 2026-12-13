@@ -1,5 +1,5 @@
 use super::{TradeError, TradeReport};
-use crate::pob::{BaseChoice, SlotItem};
+use crate::pob::{BaseChoice, Rarity, SlotItem};
 use serde::Serialize;
 
 /// The scored board, or a question about searching a lower base.
@@ -29,8 +29,11 @@ pub(crate) fn lower_base(target: &SlotItem, level: u8) -> Option<BaseChoice> {
         .cloned()
 }
 
-/// Only a name from the target's own same_kind_bases is accepted.
+/// Only a name from the target's own same_kind_bases is accepted; the old base's implicits go.
 pub fn swap_base(target: &mut SlotItem, name: &str) -> Result<(), TradeError> {
+    if target.rarity == Rarity::Unique {
+        return Err(TradeError::UniqueKeepsBase);
+    }
     let base = target
         .same_kind_bases
         .iter()
@@ -38,6 +41,7 @@ pub fn swap_base(target: &mut SlotItem, name: &str) -> Result<(), TradeError> {
         .ok_or_else(|| TradeError::NotSameKind(name.to_owned()))?;
     target.base_level = base.level;
     target.base = base.name.clone();
+    target.implicits.clear();
     Ok(())
 }
 

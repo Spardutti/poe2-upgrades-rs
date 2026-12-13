@@ -82,3 +82,19 @@ fn fixture_build_ring_1_lists_ruby_ring_at_level_8() {
         item.same_kind_bases
     );
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_ring_1_leaves_out_unbuyable_golden_hoop() {
+    let item = start()
+        .slot_item(&fixture_build(), "Ring 1")
+        .unwrap()
+        .unwrap();
+
+    let names: Vec<&str> = item
+        .same_kind_bases
+        .iter()
+        .map(|base| base.name.as_str())
+        .collect();
+    assert!(!names.contains(&"Golden Hoop"), "{names:?}");
+}
