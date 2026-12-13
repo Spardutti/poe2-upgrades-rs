@@ -1,7 +1,9 @@
 use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
-use poe2_upgrades::trade::{Budget, Currency, SearchRequest, Sellers, item_move_speed, swap_base};
+use poe2_upgrades::trade::{
+    Budget, Currency, Rates, SearchRequest, Sellers, item_move_speed, price_cap, swap_base,
+};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -19,17 +21,22 @@ pub struct TradeForm {
     pub base_override: Option<String>,
 }
 
-/// Both build codes decoded and the target's item read from form.slot; a bad budget fails first.
-pub async fn read_form(
-    form: &TradeForm,
-    worker: &PobWorker,
-) -> Result<(BuildXml, SearchRequest), String> {
+pub fn check_budget(form: &TradeForm) -> Result<(), String> {
     if form
         .budget
         .is_some_and(|b| !(b.max.is_finite() && b.max > 0.0))
     {
         return Err("the max spend must be a number above 0".to_owned());
     }
+    Ok(())
+}
+
+/// Both build codes decoded and the target's item read from form.slot.
+pub async fn read_form(
+    form: &TradeForm,
+    worker: &PobWorker,
+    rates: Option<&Rates>,
+) -> Result<(BuildXml, SearchRequest), String> {
     let current = decode_export_code(&form.current_code).map_err(|e| format!("your build: {e}"))?;
     let xml = decode_export_code(&form.target_code).map_err(|e| format!("target build: {e}"))?;
     let mut target = wait(worker.slot_item(xml, form.slot.clone()))
@@ -42,7 +49,7 @@ pub async fn read_form(
     let request = SearchRequest {
         league: form.league.clone(),
         target,
-        budget: form.budget,
+        budget: form.budget.map(|budget| price_cap(budget, rates)),
         sellers: form.sellers,
         max_level: character_level(&current),
         min_move_speed: None,

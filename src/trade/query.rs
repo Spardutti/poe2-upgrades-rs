@@ -1,5 +1,6 @@
 use super::category::trade_category;
 use super::move_speed::speed_group;
+use super::price_cap::price_filter;
 use super::target_mods::{TargetMods, read_target_mods};
 use super::{SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -14,7 +15,7 @@ pub enum Currency {
     Chaos,
 }
 
-/// The most the user will pay; the trade site converts other currencies itself.
+/// The most the user will pay, in one currency.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 pub struct Budget {
     pub max: f64,
@@ -113,10 +114,8 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
     let mut filters = json!({
         "type_filters": { "filters": { "category": { "option": category } } }
     });
-    if let Some(budget) = request.budget {
-        filters["trade_filters"] = json!({
-            "filters": { "price": { "max": budget.max, "option": budget.currency } }
-        });
+    if let Some(cap) = request.budget {
+        filters["trade_filters"] = json!({ "filters": { "price": price_filter(cap) } });
     }
     if let Some(max_level) = request.max_level {
         filters["req_filters"] = json!({ "filters": { "lvl": { "max": max_level } } });
