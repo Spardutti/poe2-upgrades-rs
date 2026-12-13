@@ -1,4 +1,4 @@
-use poe2_upgrades::build::{Request, read_request};
+use poe2_upgrades::build::{Request, ResistPenalty, read_request};
 use poe2_upgrades::pob::{PobError, PobWorker};
 use poe2_upgrades::upgrade::{Outcome, trial_outcome};
 use std::sync::mpsc::Receiver;
@@ -9,13 +9,17 @@ use tauri::State;
 pub async fn calculate(
     code: String,
     item: String,
+    resist_penalty: Option<ResistPenalty>,
     worker: State<'_, PobWorker>,
 ) -> Result<Outcome, String> {
     let outcome = match read_request(&code, &item).map_err(|error| error.to_string())? {
-        Request::Calc(xml) => wait(worker.calc(xml))
+        Request::Calc(xml) => wait(worker.calc(xml.with_resist_penalty(resist_penalty)))
             .await
             .map(|stats| Outcome::Stats { stats }),
-        Request::Trial(xml, item) => wait(worker.try_item(xml, item)).await.map(trial_outcome),
+        Request::Trial(xml, item) => {
+            let xml = xml.with_resist_penalty(resist_penalty);
+            wait(worker.try_item(xml, item)).await.map(trial_outcome)
+        }
     };
     outcome.map_err(|error| error.to_string())
 }

@@ -1,4 +1,4 @@
-export type SavedCodeKey = "my-build" | "target-build";
+export type SavedCodeKey = "my-build" | "target-build" | "resist-penalty";
 
 export interface CodeStore {
   read: (key: SavedCodeKey) => string;

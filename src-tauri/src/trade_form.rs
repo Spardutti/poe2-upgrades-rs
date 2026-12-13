@@ -1,5 +1,5 @@
 use crate::commands::wait;
-use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
+use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     Budget, Currency, Rates, SearchRequest, Sellers, item_move_speed, price_cap, swap_base,
@@ -19,6 +19,7 @@ pub struct TradeForm {
     pub same_base: bool,
     /// A lower base the user agreed to search in place of the target's own.
     pub base_override: Option<String>,
+    pub resist_penalty: Option<ResistPenalty>,
 }
 
 pub fn check_budget(form: &TradeForm) -> Result<(), String> {
@@ -37,7 +38,9 @@ pub async fn read_form(
     worker: &PobWorker,
     rates: Option<&Rates>,
 ) -> Result<(BuildXml, SearchRequest), String> {
-    let current = decode_export_code(&form.current_code).map_err(|e| format!("your build: {e}"))?;
+    let current = decode_export_code(&form.current_code)
+        .map_err(|e| format!("your build: {e}"))?
+        .with_resist_penalty(form.resist_penalty);
     let xml = decode_export_code(&form.target_code).map_err(|e| format!("target build: {e}"))?;
     let mut target = wait(worker.slot_item(xml, form.slot.clone()))
         .await

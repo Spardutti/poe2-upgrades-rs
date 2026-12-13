@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useResistPenalty } from "../../../shared/hooks/useResistPenalty";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
 import type { Currency, League, Sellers, Slot, TradeForm } from "../types/trade";
 import { toBudget } from "../utils/tradeForm";
@@ -38,6 +39,7 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
   const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
   const [sameBase, setSameBase] = useState(true);
+  const [resistPenalty] = useResistPenalty();
   const league = chosenLeague || (leagues[0]?.id ?? "");
   const fields = { current, target, slot, league, max, currency, sellers, keepMoveSpeed, sameBase };
   const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, sameBase: setSameBase };
@@ -52,6 +54,7 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
     keep_move_speed: keepMoveSpeed,
     same_base: sameBase,
     base_override: null,
+    resist_penalty: resistPenalty,
   };
   return { fields, set, form };
 }

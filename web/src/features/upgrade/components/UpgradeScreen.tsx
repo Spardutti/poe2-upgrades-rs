@@ -1,5 +1,7 @@
 import { useActionState, useState } from "react";
+import { useResistPenalty } from "../../../shared/hooks/useResistPenalty";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
+import type { ResistPenalty } from "../../../shared/types/resistPenalty";
 import { calculate } from "../api/calculate";
 import type { ScreenResult } from "../types/outcome";
 import { ResultView } from "./ResultView";
@@ -11,8 +13,9 @@ export function UpgradeScreen(): React.ReactNode {
   // Controlled boxes: React clears uncontrolled fields after a form action, losing the pasted code.
   const [code, setCode] = useSavedCode("my-build");
   const [item, setItem] = useState("");
+  const [penalty] = useResistPenalty();
   const [result, submit, isPending] = useActionState(
-    () => runCalculation(code, item),
+    () => runCalculation(code, item, penalty),
     EMPTY,
   );
   return (
@@ -32,9 +35,9 @@ export function UpgradeScreen(): React.ReactNode {
   );
 }
 
-async function runCalculation(code: string, item: string): Promise<ScreenResult> {
+async function runCalculation(code: string, item: string, penalty: ResistPenalty | null): Promise<ScreenResult> {
   try {
-    return { kind: "done", outcome: await calculate(code, item) };
+    return { kind: "done", outcome: await calculate(code, item, penalty) };
   } catch (error) {
     return { kind: "failed", message: error instanceof Error ? error.message : String(error) };
   }

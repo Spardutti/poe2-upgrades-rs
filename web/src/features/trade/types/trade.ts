@@ -1,3 +1,5 @@
+import type { ResistPenalty } from "../../../shared/types/resistPenalty";
+
 export const SLOTS = [
   "Weapon 1",
   "Weapon 2",
@@ -66,6 +68,7 @@ export interface TradeForm {
   same_base: boolean;
   /** A lower base the user agreed to search in place of the target's own. */
   base_override: string | null;
+  resist_penalty: ResistPenalty | null;
 }
 
 export interface BaseChoice {

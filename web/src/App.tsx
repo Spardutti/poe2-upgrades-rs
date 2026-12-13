@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { TradeScreen } from "./features/trade/components/TradeScreen";
 import { UpgradeScreen } from "./features/upgrade/components/UpgradeScreen";
+import { ResistPenaltySelect } from "./shared/components/ResistPenaltySelect";
 
 type Tab = "upgrade" | "trade";
 
@@ -16,6 +17,7 @@ export function App(): React.ReactNode {
         <button type="button" aria-pressed={tab === "trade"} onClick={() => setTab("trade")}>
           Trade
         </button>
+        <ResistPenaltySelect />
       </nav>
       <div hidden={tab !== "upgrade"}>
         <UpgradeScreen />

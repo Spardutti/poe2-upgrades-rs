@@ -1,5 +1,5 @@
 use super::*;
-use crate::build::parse_item_text;
+use crate::build::{ResistPenalty, parse_item_text};
 use crate::pob::{BaseChoice, Rarity};
 
 const STATS: &str = r#"{"combined_dps":1,"life":2,"fire_res":3,"cold_res":4,"lightning_res":5,"chaos_res":6,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false}"#;
@@ -141,5 +141,26 @@ fn parses_slot_item_reply_with_null_as_none() {
     assert_eq!(
         parse_reply(r#"{"slot_item":null}"#).unwrap(),
         Reply::SlotItem(None)
+    );
+}
+
+#[test]
+fn calc_request_for_act3_build_sends_resist_penalty_3() {
+    let xml = BuildXml::for_test("x").with_resist_penalty(Some(ResistPenalty::Act3));
+
+    assert_eq!(
+        encode_request(&xml),
+        "{\"xml\":\"x\",\"resist_penalty\":3}\n"
+    );
+}
+
+#[test]
+fn trial_request_for_endgame_build_sends_resist_penalty_7() {
+    let xml = BuildXml::for_test("x").with_resist_penalty(Some(ResistPenalty::Endgame));
+    let item = parse_item_text("Rarity: Rare").unwrap();
+
+    assert_eq!(
+        encode_trial_request(&xml, &item),
+        "{\"xml\":\"x\",\"item\":\"Rarity: Rare\",\"resist_penalty\":7}\n"
     );
 }
