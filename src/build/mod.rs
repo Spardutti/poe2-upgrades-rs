@@ -5,9 +5,11 @@ use std::io::Read;
 use thiserror::Error;
 
 mod item;
+mod level;
 mod request;
 
 pub use item::{ItemText, parse_item_text};
+pub use level::character_level;
 pub use request::{Request, read_request};
 
 /// The XML text of a build, as PoB saves it.

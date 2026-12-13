@@ -70,6 +70,7 @@ fn request(rarity: Rarity) -> SearchRequest {
         },
         budget: None,
         sellers: Sellers::All,
+        max_level: None,
     }
 }
 

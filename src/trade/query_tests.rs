@@ -38,6 +38,7 @@ fn request(target: SlotItem) -> SearchRequest {
         target,
         budget: None,
         sellers: Sellers::All,
+        max_level: None,
     }
 }
 
@@ -50,6 +51,9 @@ mod errors;
 
 #[path = "query_sellers_tests.rs"]
 mod sellers;
+
+#[path = "query_level_tests.rs"]
+mod level;
 
 const FIRE_AND_LIFE: [&str; 2] = ["+30% to Fire Resistance", "+40 to maximum Life"];
 

@@ -1,6 +1,6 @@
 use crate::commands::wait;
 use crate::login_commands::session_of;
-use poe2_upgrades::build::{BuildXml, decode_export_code};
+use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, StatIndex, TradeClient,
@@ -143,6 +143,7 @@ async fn read_form(
         target,
         budget: form.budget,
         sellers: form.sellers,
+        max_level: character_level(&current),
     };
     Ok((current, request))
 }
