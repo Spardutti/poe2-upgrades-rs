@@ -24,6 +24,7 @@ fn item(item_type: &str, explicits: &[&str]) -> SlotItem {
         rarity: Rarity::Rare,
         name: "Sorrow Roar".to_owned(),
         base: "Gelid Staff".to_owned(),
+        base_level: 0,
         item_type: item_type.to_owned(),
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),

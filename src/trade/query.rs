@@ -1,4 +1,5 @@
 use super::category::trade_category;
+use super::move_speed::{speed_group, speed_line};
 use super::target_mods::{TargetMods, read_target_mods};
 use super::{SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -64,10 +65,14 @@ pub(crate) fn build_query(
         "status": { "option": request.sellers.status_option() },
         "filters": filters(category, request),
     });
+    let speed = speed_groups(request, stats);
     if target.rarity == Rarity::Unique {
-        return Ok(unique_query(query, target));
+        return Ok(unique_query(query, target, speed));
     }
-    let mods = read_target_mods(target, stats);
+    if request.same_base {
+        query["type"] = json!(target.base);
+    }
+    let mut mods = read_target_mods(target, stats);
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
@@ -77,8 +82,10 @@ pub(crate) fn build_query(
     };
     let groups: Vec<Value> = std::iter::once(group)
         .chain(required_groups(&mods))
+        .chain(speed.groups)
         .collect();
     query["stats"] = json!(groups);
+    mods.skipped.extend(speed.skipped);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
         skipped: mods.skipped,
@@ -86,13 +93,37 @@ pub(crate) fn build_query(
 }
 
 /// A unique searched by its name and base, cheapest first.
-fn unique_query(mut query: Value, target: &SlotItem) -> Query {
+fn unique_query(mut query: Value, target: &SlotItem, speed: SpeedGroups) -> Query {
     query["name"] = json!(target.name);
     query["type"] = json!(target.base);
+    if !speed.groups.is_empty() {
+        query["stats"] = json!(speed.groups);
+    }
     Query {
         body: json!({ "query": query, "sort": { "price": "asc" } }),
-        skipped: Vec::new(),
+        skipped: speed.skipped,
     }
+}
+
+struct SpeedGroups {
+    groups: Vec<Value>,
+    skipped: Vec<String>,
+}
+
+/// The minimum speed group when asked for; a speed the site cannot search for is skipped.
+fn speed_groups(request: &SearchRequest, stats: &StatIndex) -> SpeedGroups {
+    let mut speed = SpeedGroups {
+        groups: Vec::new(),
+        skipped: Vec::new(),
+    };
+    let Some(min) = request.min_move_speed else {
+        return speed;
+    };
+    match speed_group(stats, min) {
+        Some(group) => speed.groups.push(group),
+        None => speed.skipped.push(speed_line(min)),
+    }
+    speed
 }
 
 fn filters(category: &str, request: &SearchRequest) -> Value {

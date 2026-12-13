@@ -11,6 +11,8 @@ export interface TradeFields {
   max: string;
   currency: Currency;
   sellers: Sellers;
+  keepMoveSpeed: boolean;
+  sameBase: boolean;
 }
 
 export interface TradeFieldSetters {
@@ -21,6 +23,8 @@ export interface TradeFieldSetters {
   max: (max: string) => void;
   currency: (currency: Currency) => void;
   sellers: (sellers: Sellers) => void;
+  keepMoveSpeed: (keep: boolean) => void;
+  sameBase: (same: boolean) => void;
 }
 
 /** The Trade form's fields, both codes saved; league falls back to the first one listed. */
@@ -32,9 +36,11 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
   const [max, setMax] = useState("");
   const [currency, setCurrency] = useState<Currency>("exalted");
   const [sellers, setSellers] = useState<Sellers>("all");
+  const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
+  const [sameBase, setSameBase] = useState(true);
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { current, target, slot, league, max, currency, sellers };
-  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers };
+  const fields = { current, target, slot, league, max, currency, sellers, keepMoveSpeed, sameBase };
+  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, sameBase: setSameBase };
   const form: TradeForm = {
     current_code: current,
     target_code: target,
@@ -43,6 +49,8 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
     budget: toBudget(max, currency),
     currency,
     sellers,
+    keep_move_speed: keepMoveSpeed,
+    same_base: sameBase,
   };
   return { fields, set, form };
 }

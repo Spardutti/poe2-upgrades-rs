@@ -1,3 +1,4 @@
+use super::move_speed::SpeedDrop;
 use super::rates::Rates;
 use super::score::Score;
 use super::{Currency, Listing, Sort};
@@ -11,6 +12,7 @@ pub struct ScoredListing {
     pub gain: Gain,
     pub flags: Vec<ResistFlag>,
     pub attribute_flags: Vec<AttributeFlag>,
+    pub slower: Option<SpeedDrop>,
     pub price: Option<f64>,
 }
 
@@ -59,6 +61,7 @@ pub fn build_board(
                 gain,
                 flags,
                 attribute_flags,
+                slower,
             } => {
                 let price = listing
                     .price
@@ -69,6 +72,7 @@ pub fn build_board(
                     gain,
                     flags,
                     attribute_flags,
+                    slower,
                     price,
                 });
             }
@@ -86,6 +90,7 @@ fn labels_for(upgrades: &[ScoredListing]) -> Labels {
         .map(|upgrade| Candidate {
             gain: upgrade.gain,
             price: upgrade.price,
+            slower: upgrade.slower.is_some(),
         })
         .collect();
     pick_labels(&candidates)

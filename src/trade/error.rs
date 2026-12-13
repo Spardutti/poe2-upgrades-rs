@@ -16,6 +16,8 @@ pub enum TradeError {
     UnknownItemType(String),
     #[error("none of the target item's mods match a trade mod")]
     NoSearchableMods,
+    #[error("{base} needs level {needs} and you are level {level}, so no listing can fit")]
+    BaseAboveLevel { base: String, needs: u8, level: u8 },
     #[error("this listing is sold or no longer instant buyout")]
     NoHideout,
 }

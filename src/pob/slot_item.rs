@@ -17,6 +17,8 @@ pub struct SlotItem {
     pub rarity: Rarity,
     pub name: String,
     pub base: String,
+    /// The level the base itself asks for, before any mod raises it.
+    pub base_level: u8,
     pub item_type: String,
     pub implicits: Vec<String>,
     pub explicits: Vec<String>,

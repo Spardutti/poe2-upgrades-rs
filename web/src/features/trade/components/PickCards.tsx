@@ -1,5 +1,5 @@
 import type { Board, Labels } from "../types/trade";
-import { formatAmount, formatAttributeFlag, formatGain } from "../utils/upgradeText";
+import { formatAmount, formatAttributeFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { HideoutButton } from "./HideoutButton";
 
 const PICKS: { label: keyof Labels; title: string }[] = [
@@ -30,6 +30,7 @@ export function PickCards({ board, queryId }: { board: Board; queryId: string })
                 Warning: {formatAttributeFlag(flag)}
               </p>
             ))}
+            {upgrade.slower && <p className="down">Warning: {formatSpeedDrop(upgrade.slower)}</p>}
             {upgrade.listing.hideout_token !== null && (
               <HideoutButton key={upgrade.listing.id} listingId={upgrade.listing.id} queryId={queryId} />
             )}

@@ -116,12 +116,13 @@ fn slot_item_request_carries_xml_and_slot() {
 
 #[test]
 fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
-    let line = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","item_type":"Ring","implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"]}}"#;
+    let line = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"]}}"#;
 
     let expected = SlotItem {
         rarity: Rarity::Rare,
         name: "Gale Loop".to_owned(),
         base: "Sapphire Ring".to_owned(),
+        base_level: 12,
         item_type: "Ring".to_owned(),
         implicits: vec!["+25% to Cold Resistance".to_owned()],
         explicits: vec!["+30% to Fire Resistance".to_owned()],

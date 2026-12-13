@@ -1,6 +1,6 @@
 import type { Currency, ScoredListing } from "../types/trade";
 import { formatPrice } from "../utils/formatPrice";
-import { formatAmount, formatAttributeFlag, formatFlag, formatGain } from "../utils/upgradeText";
+import { formatAmount, formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 
@@ -30,6 +30,7 @@ export function UpgradeRow({ upgrade, currency, queryId }: UpgradeRowProps): Rea
           Warning: {formatAttributeFlag(flag)}
         </p>
       ))}
+      {upgrade.slower && <p className="down">Warning: {formatSpeedDrop(upgrade.slower)}</p>}
       {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={queryId} />}
       <ListingMods listing={listing} />
     </li>
