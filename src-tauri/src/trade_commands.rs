@@ -2,8 +2,8 @@ use crate::login_commands::session_of;
 use crate::trade_form::{TradeForm, boots_speed, read_form};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Board, League, LowerBaseOffer, Progress, ScoreJob, SearchOutcome, SearchReply, StatIndex,
-    TradeClient, TradeError, TradeReport, build_board, run_search, score_listings,
+    Board, League, LowerBaseOffer, Progress, Rates, ScoreJob, SearchOutcome, SearchReply,
+    StatIndex, TradeClient, TradeError, TradeReport, build_board, run_search, score_listings,
     visit_hideout as travel,
 };
 use std::sync::{Arc, Mutex, PoisonError};
@@ -69,10 +69,11 @@ pub async fn search_trade(
     worker: State<'_, PobWorker>,
     state: State<'_, TradeState>,
 ) -> Result<SearchReply, String> {
-    let (current, mut request) = read_form(&form, &worker).await?;
+    let client = state.client.with_session(session_of(&app));
+    let rates = ninja_rates(&client, &form.league).await;
+    let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;
     let your_speed = boots_speed(&form, &current, &worker).await?;
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
-    let client = state.client.with_session(session_of(&app));
     let state = state.inner().clone();
     blocking(move || {
         let stats = state.stats()?;
@@ -80,7 +81,6 @@ pub async fn search_trade(
             Ok(found) => found,
             Err(error) => return offer_or_error(error),
         };
-        let rates = client.ninja_rates(&request.league).ok();
         let job = ScoreJob {
             current: &current,
             slot: &form.slot,
@@ -107,6 +107,15 @@ pub async fn visit_hideout(
     let session = session_of(&app).ok_or("log in to pathofexile.com first")?;
     let client = state.client.with_session(Some(session));
     blocking(move || travel(&client, &listing_id, &query_id).map_err(|e| e.to_string())).await
+}
+
+/// None when poe.ninja fails; prices then stay unconverted.
+async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
+    let (client, league) = (client.clone(), league.to_owned());
+    blocking(move || Ok(client.ninja_rates(&league).ok()))
+        .await
+        .ok()
+        .flatten()
 }
 
 fn report_of(found: SearchOutcome, board: Board) -> TradeReport {

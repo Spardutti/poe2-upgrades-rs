@@ -1,7 +1,9 @@
 use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
-use poe2_upgrades::trade::{Budget, Currency, SearchRequest, Sellers, item_move_speed, swap_base};
+use poe2_upgrades::trade::{
+    Budget, Currency, Rates, SearchRequest, Sellers, item_move_speed, price_cap, swap_base,
+};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -23,6 +25,7 @@ pub struct TradeForm {
 pub async fn read_form(
     form: &TradeForm,
     worker: &PobWorker,
+    rates: Option<&Rates>,
 ) -> Result<(BuildXml, SearchRequest), String> {
     if form
         .budget
@@ -42,7 +45,7 @@ pub async fn read_form(
     let request = SearchRequest {
         league: form.league.clone(),
         target,
-        budget: form.budget,
+        budget: form.budget.map(|budget| price_cap(budget, rates)),
         sellers: form.sellers,
         max_level: character_level(&current),
         min_move_speed: None,

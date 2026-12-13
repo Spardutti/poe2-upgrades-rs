@@ -42,7 +42,7 @@ impl Rates {
     }
 }
 
-fn currency_id(currency: Currency) -> &'static str {
+pub(super) fn currency_id(currency: Currency) -> &'static str {
     match currency {
         Currency::Exalted => "exalted",
         Currency::Divine => "divine",

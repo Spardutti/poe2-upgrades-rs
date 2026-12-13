@@ -1,6 +1,6 @@
 use super::lower_base::lower_base;
 use super::query::{Query, build_query};
-use super::{Budget, Listing, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
+use super::{Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 
@@ -11,7 +11,7 @@ const FETCH_BATCH: usize = 10;
 pub struct SearchRequest {
     pub league: String,
     pub target: SlotItem,
-    pub budget: Option<Budget>,
+    pub budget: Option<PriceCap>,
     pub sellers: Sellers,
     pub max_level: Option<u8>,
     pub min_move_speed: Option<f64>,
