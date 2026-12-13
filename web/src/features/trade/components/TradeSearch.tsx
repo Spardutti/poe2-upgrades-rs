@@ -8,6 +8,7 @@ import { SearchFields } from "./SearchFields";
 import { TradeResultView } from "./TradeResultView";
 
 const EMPTY: TradeResult = { kind: "empty" };
+const STALE: TradeResult = { kind: "stale" };
 const NOT_RUN: RanWith<TradeResult> = { inputs: null, result: EMPTY };
 
 /** The search form on useActionState; suspends until the league list loads. */
@@ -23,7 +24,7 @@ export function TradeSearch(): React.ReactNode {
     }),
     NOT_RUN,
   );
-  const result = resultFor(ran, searchKey(form), EMPTY);
+  const result = resultFor(ran, searchKey(form), { empty: EMPTY, stale: STALE });
   const runForm = (search: TradeForm): void => startTransition(() => submit(search));
   if (list.kind === "failed") {
     return <p className="down">Could not load the trade leagues: {list.message}</p>;
