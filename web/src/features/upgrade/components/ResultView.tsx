@@ -17,7 +17,7 @@ export function ResultView({ result, isPending }: { result: ScreenResult; isPend
     case "empty":
       return null;
     case "stale":
-      return <p className="same">Inputs changed, run again.</p>;
+      return <p role="status" className="same">Inputs changed, run again.</p>;
     case "failed":
       return <p className="down">{result.message}</p>;
     case "done":
