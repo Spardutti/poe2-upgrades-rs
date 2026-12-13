@@ -46,6 +46,21 @@ mod tests {
     }
 
     #[test]
+    fn serializes_with_the_four_keys_the_web_side_reads() {
+        let json = serde_json::to_value(HiddenCounts::default()).unwrap();
+
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "spirit_short": 0,
+                "not_better": 0,
+                "ehp_loss_too_big": 0,
+                "dps_loss_too_big": 0,
+            })
+        );
+    }
+
+    #[test]
     fn spirit_short_and_dps_loss_once_each_give_1_0_0_1() {
         let mut counts = HiddenCounts::default();
 
