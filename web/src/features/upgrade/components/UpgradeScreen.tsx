@@ -2,11 +2,13 @@ import { useActionState, useState } from "react";
 import { useResistPenalty } from "../../../shared/hooks/useResistPenalty";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
+import { type RanWith, resultFor } from "../../../shared/utils/penaltyResult";
 import { calculate } from "../api/calculate";
 import type { ScreenResult } from "../types/outcome";
 import { ResultView } from "./ResultView";
 
 const EMPTY: ScreenResult = { kind: "empty" };
+const NOT_RUN: RanWith<ScreenResult> = { penalty: null, result: EMPTY };
 
 /** A form (code box, item box, Calculate) on useActionState, then the spinner, the result or the error. */
 export function UpgradeScreen(): React.ReactNode {
@@ -14,10 +16,11 @@ export function UpgradeScreen(): React.ReactNode {
   const [code, setCode] = useSavedCode("my-build");
   const [item, setItem] = useState("");
   const [penalty] = useResistPenalty();
-  const [result, submit, isPending] = useActionState(
-    () => runCalculation(code, item, penalty),
-    EMPTY,
+  const [ran, submit, isPending] = useActionState(
+    async (): Promise<RanWith<ScreenResult>> => ({ penalty, result: await runCalculation(code, item, penalty) }),
+    NOT_RUN,
   );
+  const result = resultFor(ran, penalty, EMPTY);
   return (
     <main>
       <form action={submit}>
