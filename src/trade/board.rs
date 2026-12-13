@@ -1,3 +1,4 @@
+use super::hidden::HiddenCounts;
 use super::move_speed::SpeedDrop;
 use super::rates::Rates;
 use super::score::Score;
@@ -22,7 +23,7 @@ pub struct Unscored {
     pub message: String,
 }
 
-/// Upgrades in search order, labels indexing into them, upgrades that lose resistance, how many were hidden, and what PoB could not score.
+/// Upgrades in search order, labels indexing into them, upgrades that lose resistance, how many were hidden for each reason, and what PoB could not score.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Board {
     pub currency: Currency,
@@ -30,7 +31,7 @@ pub struct Board {
     pub labels: Labels,
     /// Upgrades that drop a resist off its cap or lose resist points overall; never labelled.
     pub loses_res: Vec<ScoredListing>,
-    pub hidden: usize,
+    pub hidden: HiddenCounts,
     pub cant_score: Vec<Unscored>,
 }
 
@@ -55,7 +56,7 @@ pub fn build_board(
         upgrades: Vec::new(),
         labels: Labels::default(),
         loses_res: Vec::new(),
-        hidden: 0,
+        hidden: HiddenCounts::default(),
         cant_score: Vec::new(),
     };
     for (listing, score) in scores {
@@ -75,7 +76,7 @@ impl Board {
                 attribute_flags,
                 slower,
             } => (gain, flags, attribute_flags, slower),
-            Score::NotUpgrade { .. } => return self.hidden += 1,
+            Score::NotUpgrade { reason } => return self.hidden.add(reason),
             Score::CantScore { message } => {
                 return self.cant_score.push(Unscored { listing, message });
             }

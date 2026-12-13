@@ -52,7 +52,11 @@ fn two_upgrades_one_not_upgrade_one_cant_score_gives_2_1_1() {
     let board = build_board(scores, None, Currency::Exalted);
 
     assert_eq!(
-        (board.upgrades.len(), board.hidden, board.cant_score.len()),
+        (
+            board.upgrades.len(),
+            board.hidden.not_better,
+            board.cant_score.len()
+        ),
         (2, 1, 1)
     );
 }

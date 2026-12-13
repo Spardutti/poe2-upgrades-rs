@@ -135,6 +135,14 @@ export interface Unscored {
   message: string;
 }
 
+/** Mirrors the Rust `trade::HiddenCounts`. */
+export interface HiddenCounts {
+  spirit_short: number;
+  not_better: number;
+  ehp_loss_too_big: number;
+  dps_loss_too_big: number;
+}
+
 /** Mirrors the Rust `trade::Board`. */
 export interface Board {
   currency: Currency;
@@ -142,7 +150,7 @@ export interface Board {
   labels: Labels;
   /** Upgrades that lose resistance; never labelled. */
   loses_res: ScoredListing[];
-  hidden: number;
+  hidden: HiddenCounts;
   cant_score: Unscored[];
 }
 
