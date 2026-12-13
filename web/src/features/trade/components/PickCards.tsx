@@ -1,5 +1,6 @@
 import type { Board, Labels } from "../types/trade";
 import { formatAmount, formatGain } from "../utils/upgradeText";
+import { HideoutButton } from "./HideoutButton";
 
 const PICKS: { label: keyof Labels; title: string }[] = [
   { label: "best_dps", title: "Best DPS" },
@@ -9,7 +10,7 @@ const PICKS: { label: keyof Labels; title: string }[] = [
 ];
 
 /** Up to four cards: Best DPS, Best EHP, Cheapest DPS, Cheapest EHP; a listing with two labels shows both. */
-export function PickCards({ board }: { board: Board }): React.ReactNode {
+export function PickCards({ board, queryId }: { board: Board; queryId: string }): React.ReactNode {
   return (
     <div className="picks">
       {PICKS.map(({ label, title }) => {
@@ -24,6 +25,9 @@ export function PickCards({ board }: { board: Board }): React.ReactNode {
             <strong>{upgrade.listing.name}</strong>
             <p className="up">{formatGain(upgrade.gain)}</p>
             <p>{formatAmount(upgrade.price, board.currency)}</p>
+            {upgrade.listing.hideout_token !== null && (
+              <HideoutButton listingId={upgrade.listing.id} queryId={queryId} />
+            )}
           </section>
         );
       })}
