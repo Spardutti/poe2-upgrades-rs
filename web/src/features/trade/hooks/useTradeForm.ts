@@ -31,11 +31,11 @@ export interface TradeFieldSetters {
 export function useTradeForm(leagues: League[]): { fields: TradeFields; set: TradeFieldSetters; form: TradeForm } {
   const [current, setCurrent] = useSavedCode("my-build");
   const [target, setTarget] = useSavedCode("target-build");
-  const [slot, setSlot] = useState<Slot>("Ring 1");
+  const [slot, setSlot] = useState<Slot>("Weapon 1");
   const [chosenLeague, setLeague] = useState("");
   const [max, setMax] = useState("");
   const [currency, setCurrency] = useState<Currency>("exalted");
-  const [sellers, setSellers] = useState<Sellers>("all");
+  const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
   const [sameBase, setSameBase] = useState(true);
   const league = chosenLeague || (leagues[0]?.id ?? "");
