@@ -1,6 +1,6 @@
 import type { Currency, ScoredListing } from "../types/trade";
 import { formatPrice } from "../utils/formatPrice";
-import { formatAmount, formatFlag, formatGain } from "../utils/upgradeText";
+import { formatAmount, formatAttributeFlag, formatFlag, formatGain } from "../utils/upgradeText";
 import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 
@@ -23,6 +23,11 @@ export function UpgradeRow({ upgrade, currency, queryId }: UpgradeRowProps): Rea
       {upgrade.flags.map((flag) => (
         <p key={JSON.stringify(flag)} className="down">
           Warning: {formatFlag(flag)}
+        </p>
+      ))}
+      {upgrade.attribute_flags.map((flag) => (
+        <p key={flag.attribute} className="down">
+          Warning: {formatAttributeFlag(flag)}
         </p>
       ))}
       {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={queryId} />}

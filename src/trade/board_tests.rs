@@ -10,6 +10,7 @@ fn upgrade(dps_pct: f64) -> Score {
             ehp_pct: 0.0,
         },
         flags: Vec::new(),
+        attribute_flags: Vec::new(),
     }
 }
 

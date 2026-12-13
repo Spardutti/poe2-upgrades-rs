@@ -1,7 +1,7 @@
 use super::rates::Rates;
 use super::score::Score;
 use super::{Currency, Listing, Sort};
-use crate::upgrade::{Candidate, Gain, Labels, ResistFlag, pick_labels};
+use crate::upgrade::{AttributeFlag, Candidate, Gain, Labels, ResistFlag, pick_labels};
 use serde::Serialize;
 
 /// An upgrade with its price in the board's currency; None when the rate or the price is unknown.
@@ -10,6 +10,7 @@ pub struct ScoredListing {
     pub listing: Listing,
     pub gain: Gain,
     pub flags: Vec<ResistFlag>,
+    pub attribute_flags: Vec<AttributeFlag>,
     pub price: Option<f64>,
 }
 
@@ -54,7 +55,11 @@ pub fn build_board(
     };
     for (listing, score) in scores {
         match score {
-            Score::Upgrade { gain, flags } => {
+            Score::Upgrade {
+                gain,
+                flags,
+                attribute_flags,
+            } => {
                 let price = listing
                     .price
                     .as_ref()
@@ -63,6 +68,7 @@ pub fn build_board(
                     listing,
                     gain,
                     flags,
+                    attribute_flags,
                     price,
                 });
             }

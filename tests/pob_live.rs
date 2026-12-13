@@ -26,3 +26,24 @@ fn real_pob_calculates_fixture_build() {
         stats.combined_dps
     );
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn real_pob_reports_fixture_build_attributes() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let code = std::fs::read_to_string(root.join("tests/fixtures/build.txt")).unwrap();
+    let xml = decode_export_code(&code).unwrap();
+    let mut pob = PobProcess::start(&PobPaths::in_project(root)).unwrap();
+
+    let attributes = pob.calc(&xml).unwrap().attributes;
+
+    let expected = poe2_upgrades::pob::Attributes {
+        str: 28,
+        dex: 21,
+        int: 68,
+        req_str: 5,
+        req_dex: 14,
+        req_int: 65,
+    };
+    assert_eq!(attributes, expected);
+}
