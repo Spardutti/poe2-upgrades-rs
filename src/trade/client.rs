@@ -109,9 +109,9 @@ impl TradeApi for TradeClient {
         if let Some(session) = &self.session {
             request = request.header("Cookie", session.cookie_header());
         }
-        self.search_pacer.before_call()?;
+        let turn = self.search_pacer.before_call()?;
         let reply = request.send(body.to_string())?;
-        self.search_pacer.after_reply(reply.headers());
+        turn.after_reply(reply.headers());
         parse_search(&body_if_ok(reply)?)
     }
 
@@ -123,9 +123,9 @@ impl TradeApi for TradeClient {
             ids.join(","),
             encode(query_id)
         );
-        self.fetch_pacer.before_call()?;
+        let turn = self.fetch_pacer.before_call()?;
         let reply = self.get(&path)?;
-        self.fetch_pacer.after_reply(reply.headers());
+        turn.after_reply(reply.headers());
         parse_fetch(&body_if_ok(reply)?)
     }
 
@@ -139,9 +139,9 @@ impl TradeApi for TradeClient {
         if let Some(session) = &self.session {
             request = request.header("Cookie", session.cookie_header());
         }
-        self.whisper_pacer.before_call()?;
+        let turn = self.whisper_pacer.before_call()?;
         let reply = request.send(whisper_body(token))?;
-        self.whisper_pacer.after_reply(reply.headers());
+        turn.after_reply(reply.headers());
         body_if_ok(reply)?;
         Ok(())
     }
