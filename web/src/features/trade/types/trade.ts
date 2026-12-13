@@ -15,6 +15,9 @@ export type Slot = (typeof SLOTS)[number];
 export const CURRENCIES = ["exalted", "divine", "chaos"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
+export const SELLERS = ["instant_buyout", "all"] as const;
+export type Sellers = (typeof SELLERS)[number];
+
 export interface Budget {
   max: number;
   currency: Currency;
@@ -53,6 +56,7 @@ export interface TradeForm {
   league: string;
   budget: Budget | null;
   currency: Currency;
+  sellers: Sellers;
 }
 
 export type TradeResult =

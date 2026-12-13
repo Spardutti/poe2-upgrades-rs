@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isCurrency, isSlot, toBudget } from "./tradeForm";
+import { isCurrency, isSellers, isSlot, toBudget } from "./tradeForm";
 
 test("max '50' in exalted is a budget of 50 exalted", () => {
   expect(toBudget("50", "exalted")).toEqual({ max: 50, currency: "exalted" });
@@ -23,6 +23,14 @@ test("'Ring 3' is not a slot", () => {
 
 test("'divine' is a currency", () => {
   expect(isCurrency("divine")).toBe(true);
+});
+
+test("'instant_buyout' is a sellers choice", () => {
+  expect(isSellers("instant_buyout")).toBe(true);
+});
+
+test("'online' is not a sellers choice", () => {
+  expect(isSellers("online")).toBe(false);
 });
 
 test("'alch' is not a currency", () => {

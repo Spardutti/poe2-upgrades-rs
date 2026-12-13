@@ -20,6 +20,23 @@ pub struct Budget {
     pub currency: Currency,
 }
 
+/// Who may sell: instant buyout only, or instant buyout plus in-person sellers who are online.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Sellers {
+    InstantBuyout,
+    All,
+}
+
+impl Sellers {
+    fn status_option(self) -> &'static str {
+        match self {
+            Self::InstantBuyout => "securable",
+            Self::All => "available",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Sort {
@@ -44,7 +61,7 @@ pub(crate) fn build_query(
     let category = trade_category(&target.item_type)
         .ok_or_else(|| TradeError::UnknownItemType(target.item_type.clone()))?;
     let mut query = json!({
-        "status": { "option": "online" },
+        "status": { "option": request.sellers.status_option() },
         "filters": filters(category, request),
     });
     if target.rarity == Rarity::Unique {

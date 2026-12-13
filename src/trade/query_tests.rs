@@ -37,6 +37,7 @@ fn request(target: SlotItem) -> SearchRequest {
         league: "Standard".to_owned(),
         target,
         budget: None,
+        sellers: Sellers::All,
     }
 }
 
@@ -46,6 +47,9 @@ fn body(target: SlotItem, sort: Sort) -> Value {
 
 #[path = "query_error_tests.rs"]
 mod errors;
+
+#[path = "query_sellers_tests.rs"]
+mod sellers;
 
 const FIRE_AND_LIFE: [&str; 2] = ["+30% to Fire Resistance", "+40 to maximum Life"];
 
@@ -163,16 +167,12 @@ fn no_budget_leaves_out_trade_filters() {
 }
 
 #[test]
-fn ring_category_is_accessory_ring_and_status_online() {
+fn ring_category_is_accessory_ring() {
     let body = body(ring(&FIRE_AND_LIFE), Sort::Price);
 
-    let query = &body["query"];
     assert_eq!(
-        (
-            &query["filters"]["type_filters"]["filters"]["category"]["option"],
-            &query["status"]["option"]
-        ),
-        (&json!("accessory.ring"), &json!("online"))
+        body["query"]["filters"]["type_filters"]["filters"]["category"]["option"],
+        json!("accessory.ring")
     );
 }
 

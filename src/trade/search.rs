@@ -1,5 +1,5 @@
 use super::query::{Query, build_query};
-use super::{Budget, Listing, SearchIds, Sort, StatIndex, TradeApi, TradeError};
+use super::{Budget, Listing, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 
@@ -11,6 +11,7 @@ pub struct SearchRequest {
     pub league: String,
     pub target: SlotItem,
     pub budget: Option<Budget>,
+    pub sellers: Sellers,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

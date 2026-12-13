@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
-import type { Currency, League, Slot, TradeForm } from "../types/trade";
+import type { Currency, League, Sellers, Slot, TradeForm } from "../types/trade";
 import { toBudget } from "../utils/tradeForm";
 
 export interface TradeFields {
@@ -10,6 +10,7 @@ export interface TradeFields {
   league: string;
   max: string;
   currency: Currency;
+  sellers: Sellers;
 }
 
 export interface TradeFieldSetters {
@@ -19,6 +20,7 @@ export interface TradeFieldSetters {
   league: (league: string) => void;
   max: (max: string) => void;
   currency: (currency: Currency) => void;
+  sellers: (sellers: Sellers) => void;
 }
 
 /** The Trade form's fields, both codes saved; league falls back to the first one listed. */
@@ -29,9 +31,10 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
   const [chosenLeague, setLeague] = useState("");
   const [max, setMax] = useState("");
   const [currency, setCurrency] = useState<Currency>("exalted");
+  const [sellers, setSellers] = useState<Sellers>("all");
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { current, target, slot, league, max, currency };
-  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency };
+  const fields = { current, target, slot, league, max, currency, sellers };
+  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers };
   const form: TradeForm = {
     current_code: current,
     target_code: target,
@@ -39,6 +42,7 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
     league,
     budget: toBudget(max, currency),
     currency,
+    sellers,
   };
   return { fields, set, form };
 }
