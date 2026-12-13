@@ -15,7 +15,7 @@ export function BoardView({ report }: { report: TradeReport }): React.ReactNode 
       ) : (
         <>
           <PickCards board={board} />
-          <UpgradeList board={board} />
+          <UpgradeList board={board} queryId={report.query_id} />
         </>
       )}
       <CantScoreList unscored={board.cant_score} />

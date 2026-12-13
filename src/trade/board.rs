@@ -32,6 +32,7 @@ pub struct Board {
 /// What the Trade tab shows after a search.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct TradeReport {
+    pub query_id: String,
     pub total: u32,
     pub sort: Sort,
     pub skipped_mods: Vec<String>,

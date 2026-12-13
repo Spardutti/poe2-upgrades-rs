@@ -16,5 +16,6 @@ pub(crate) fn listing(id: &str) -> Listing {
             currency: "alch".to_owned(),
         }),
         seller: "seller#0001".to_owned(),
+        hideout_token: None,
     }
 }

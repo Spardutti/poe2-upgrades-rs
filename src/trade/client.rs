@@ -11,10 +11,11 @@ const NINJA: &str = "https://poe.ninja";
 const USER_AGENT: &str = "poe2-upgrades/0.1";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
-/// The two trade calls a search makes; a test double stands in for the site.
+/// The trade-site calls; a test double stands in for the site.
 pub trait TradeApi {
     fn search(&self, league: &str, body: &serde_json::Value) -> Result<SearchIds, TradeError>;
     fn fetch(&self, ids: &[String], query_id: &str) -> Result<Vec<Listing>, TradeError>;
+    fn whisper(&self, token: &str) -> Result<(), TradeError>;
 }
 
 #[derive(Debug, Clone)]
@@ -125,6 +126,24 @@ impl TradeApi for TradeClient {
         self.fetch_pacer.after_reply(reply.headers());
         parse_fetch(&body_if_ok(reply)?)
     }
+
+    /// The site's own page sends X-Requested-With; without it travel is refused with 403.
+    fn whisper(&self, token: &str) -> Result<(), TradeError> {
+        let mut request = self
+            .agent
+            .post(format!("{SITE}/api/trade2/whisper"))
+            .header("Content-Type", "application/json")
+            .header("X-Requested-With", "XMLHttpRequest");
+        if let Some(session) = &self.session {
+            request = request.header("Cookie", session.cookie_header());
+        }
+        body_if_ok(request.send(whisper_body(token))?)?;
+        Ok(())
+    }
+}
+
+pub(crate) fn whisper_body(token: &str) -> String {
+    serde_json::json!({ "token": token }).to_string()
 }
 
 fn body_if_ok(mut reply: Response<ureq::Body>) -> Result<String, TradeError> {
@@ -155,19 +174,5 @@ fn encode(text: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn league_conquerors_of_wraeclast_encodes_its_spaces() {
-        assert_eq!(
-            encode("Conquerors of Wraeclast"),
-            "Conquerors%20of%20Wraeclast"
-        );
-    }
-
-    #[test]
-    fn a_slash_in_a_league_name_is_encoded() {
-        assert_eq!(encode("a/b"), "a%2Fb");
-    }
-}
+#[path = "client_tests.rs"]
+mod tests;

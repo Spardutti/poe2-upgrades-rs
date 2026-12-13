@@ -19,6 +19,7 @@ pub struct Listing {
     pub explicits: Vec<String>,
     pub price: Option<Price>,
     pub seller: String,
+    pub hideout_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -37,6 +38,8 @@ struct Entry {
 struct ListingInfo {
     price: Option<Price>,
     account: Account,
+    #[serde(default)]
+    hideout_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -90,6 +93,7 @@ fn listing(entry: Entry) -> Listing {
         explicits: lines(item.explicit_mods),
         price: entry.listing.price,
         seller: entry.listing.account.name,
+        hideout_token: entry.listing.hideout_token,
     }
 }
 

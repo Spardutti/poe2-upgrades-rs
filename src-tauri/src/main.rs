@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod login_commands;
 mod trade_commands;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
@@ -18,10 +19,11 @@ fn main() -> Result<(), tauri::Error> {
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
             commands::calculate,
-            trade_commands::open_login,
+            login_commands::open_login,
             trade_commands::login_status,
             trade_commands::trade_leagues,
             trade_commands::search_trade,
+            trade_commands::visit_hideout,
         ])
         .run(tauri::generate_context!())
 }

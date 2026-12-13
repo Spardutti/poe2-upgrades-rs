@@ -1,18 +1,15 @@
 use crate::commands::wait;
+use crate::login_commands::session_of;
 use poe2_upgrades::build::{BuildXml, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, Session, StatIndex,
-    TradeClient, TradeReport, build_board, run_search, score_listings,
+    Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, StatIndex, TradeClient,
+    TradeReport, build_board, run_search, score_listings, visit_hideout as travel,
 };
 use serde::Deserialize;
 use std::sync::{Arc, Mutex, PoisonError};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
-
-pub const LOGIN_CLOSED_EVENT: &str = "login-window-closed";
-const SITE: &str = "https://www.pathofexile.com";
-const LOGIN_WINDOW: &str = "login";
+use tauri::{AppHandle, Manager, State};
 
 /// The shared trade client and the mod list, downloaded at start and again on demand if that failed.
 #[derive(Debug, Clone)]
@@ -59,28 +56,6 @@ pub struct TradeForm {
     pub sellers: Sellers,
 }
 
-/// Opens pathofexile.com/login in its own window; closing it emits LOGIN_CLOSED_EVENT.
-#[tauri::command]
-pub async fn open_login(app: AppHandle) -> Result<(), String> {
-    if let Some(window) = app.get_webview_window(LOGIN_WINDOW) {
-        return window.set_focus().map_err(|e| e.to_string());
-    }
-    let url = format!("{SITE}/login")
-        .parse()
-        .map_err(|_| "bad login url")?;
-    let window = WebviewWindowBuilder::new(&app, LOGIN_WINDOW, WebviewUrl::External(url))
-        .title("Log in to pathofexile.com")
-        .inner_size(900.0, 800.0)
-        .build()
-        .map_err(|e| e.to_string())?;
-    window.on_window_event(move |event| {
-        if matches!(event, WindowEvent::Destroyed) {
-            let _ = app.emit(LOGIN_CLOSED_EVENT, ());
-        }
-    });
-    Ok(())
-}
-
 #[tauri::command]
 pub async fn login_status(app: AppHandle, state: State<'_, TradeState>) -> Result<bool, String> {
     let Some(session) = session_of(&app) else {
@@ -122,6 +97,7 @@ pub async fn search_trade(
             let _ = on_progress.send(progress);
         });
         Ok(TradeReport {
+            query_id: found.query_id,
             total: found.total,
             sort: found.sort,
             skipped_mods: found.skipped_mods,
@@ -130,6 +106,19 @@ pub async fn search_trade(
         })
     })
     .await
+}
+
+/// Sends the player to the seller's hideout; fails when logged out.
+#[tauri::command]
+pub async fn visit_hideout(
+    listing_id: String,
+    query_id: String,
+    app: AppHandle,
+    state: State<'_, TradeState>,
+) -> Result<(), String> {
+    let session = session_of(&app).ok_or("log in to pathofexile.com first")?;
+    let client = state.client.with_session(Some(session));
+    blocking(move || travel(&client, &listing_id, &query_id).map_err(|e| e.to_string())).await
 }
 
 /// Both build codes decoded and the target's item read from form.slot; a bad budget fails first.
@@ -156,16 +145,6 @@ async fn read_form(
         sellers: form.sellers,
     };
     Ok((current, request))
-}
-
-/// The POESESSID the app's webviews hold for pathofexile.com, if any.
-fn session_of(app: &AppHandle) -> Option<Session> {
-    let window = app.get_webview_window("main")?;
-    let cookies = window.cookies_for_url(SITE.parse().ok()?).ok()?;
-    cookies
-        .iter()
-        .find(|cookie| cookie.name() == "POESESSID")
-        .and_then(|cookie| Session::new(cookie.value()))
 }
 
 async fn blocking<T: Send + 'static>(

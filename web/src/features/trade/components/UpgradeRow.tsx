@@ -1,10 +1,17 @@
 import type { Currency, ScoredListing } from "../types/trade";
 import { formatPrice } from "../utils/formatPrice";
 import { formatAmount, formatFlag, formatGain } from "../utils/upgradeText";
+import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 
+interface UpgradeRowProps {
+  upgrade: ScoredListing;
+  currency: Currency;
+  queryId: string;
+}
+
 /** "+2.3% DPS, +0.0% EHP — 1 exalted", resist flags in red, then the listing's mods. */
-export function UpgradeRow({ upgrade, currency }: { upgrade: ScoredListing; currency: Currency }): React.ReactNode {
+export function UpgradeRow({ upgrade, currency, queryId }: UpgradeRowProps): React.ReactNode {
   const { listing } = upgrade;
   return (
     <li>
@@ -18,6 +25,7 @@ export function UpgradeRow({ upgrade, currency }: { upgrade: ScoredListing; curr
           Warning: {formatFlag(flag)}
         </p>
       ))}
+      {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={queryId} />}
       <ListingMods listing={listing} />
     </li>
   );

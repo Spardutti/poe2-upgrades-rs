@@ -15,6 +15,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null): Sc
       explicits: [],
       price: null,
       seller: "seller#0001",
+      hideout_token: null,
     },
     gain: { dps_pct: dps, ehp_pct: ehp },
     flags: [],
