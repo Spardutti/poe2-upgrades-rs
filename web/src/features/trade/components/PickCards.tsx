@@ -31,7 +31,7 @@ export function PickCards({ board, queryId }: { board: Board; queryId: string })
               </p>
             ))}
             {upgrade.listing.hideout_token !== null && (
-              <HideoutButton listingId={upgrade.listing.id} queryId={queryId} />
+              <HideoutButton key={upgrade.listing.id} listingId={upgrade.listing.id} queryId={queryId} />
             )}
           </section>
         );
