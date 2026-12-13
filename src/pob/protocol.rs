@@ -3,7 +3,7 @@ use crate::build::{BuildXml, ItemText};
 use serde::{Deserialize, Serialize};
 
 /// The numbers PoB shows in its sidebar for the build's main skill.
-#[derive(Debug, PartialEq, Deserialize)]
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct BuildStats {
     pub combined_dps: f64,
