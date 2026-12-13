@@ -106,3 +106,44 @@ fn a_name_with_0_fills_in_the_value() {
 fn a_line_without_values_is_dropped() {
     assert_eq!(property(r#"{"name":"Helmet","values":[]}"#), None);
 }
+
+fn mods_item(mods: &str) -> Listing {
+    let json = format!(
+        r#"{{"result":[{{"id":"x","listing":{{"account":{{"name":"s"}}}},
+        "item":{{"rarity":"Rare","name":"Gale Stride","typeLine":"Leather Boots","baseType":"Leather Boots",{mods}}}}}]}}"#
+    );
+    parse_fetch(&json).unwrap().remove(0)
+}
+
+#[test]
+fn fractured_30_speed_then_explicit_life_reads_explicits_speed_then_life() {
+    let listing = mods_item(
+        r#""fracturedMods":[{"description":"30% increased Movement Speed"}],
+        "explicitMods":[{"description":"+80 to maximum [Life]"}]"#,
+    );
+
+    assert_eq!(
+        listing.explicits,
+        ["30% increased Movement Speed", "+80 to maximum Life"]
+    );
+}
+
+#[test]
+fn explicit_life_then_desecrated_20_fire_reads_explicits_life_then_fire() {
+    let listing = mods_item(
+        r#""explicitMods":[{"description":"+80 to maximum Life"}],
+        "desecratedMods":[{"description":"+20% to [Resistances|Fire Resistance]"}]"#,
+    );
+
+    assert_eq!(
+        listing.explicits,
+        ["+80 to maximum Life", "+20% to Fire Resistance"]
+    );
+}
+
+#[test]
+fn boots_with_only_fractured_30_speed_read_listing_move_speed_30() {
+    let listing = mods_item(r#""fracturedMods":[{"description":"30% increased Movement Speed"}]"#);
+
+    assert_eq!(crate::trade::move_speed::listing_move_speed(&listing), 30.0);
+}
