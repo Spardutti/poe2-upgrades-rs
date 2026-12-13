@@ -6,6 +6,8 @@ use serde::Serialize;
 pub struct Candidate {
     pub gain: Gain,
     pub price: Option<f64>,
+    /// Slower than your boots: never Best, may still be Cheapest.
+    pub slower: bool,
 }
 
 /// Index into the candidates for each label; None when no candidate gains that stat.
@@ -17,16 +19,20 @@ pub struct Labels {
     pub cheapest_ehp: Option<usize>,
 }
 
-/// Best = biggest gain; Cheapest = most gain per price, skipping unknown or zero prices; ties keep the first.
+/// Best = biggest gain from a listing that is not slower; Cheapest = most gain per price, skipping unknown or zero prices; ties keep the first.
 pub fn pick_labels(candidates: &[Candidate]) -> Labels {
     let dps = |c: &Candidate| c.gain.dps_pct;
     let ehp = |c: &Candidate| c.gain.ehp_pct;
     Labels {
-        best_dps: top(candidates, |c| Some(dps(c)).filter(|g| *g > 0.0)),
-        best_ehp: top(candidates, |c| Some(ehp(c)).filter(|g| *g > 0.0)),
+        best_dps: top(candidates, |c| best_gain(c, dps(c))),
+        best_ehp: top(candidates, |c| best_gain(c, ehp(c))),
         cheapest_dps: top(candidates, |c| per_price(dps(c), c.price)),
         cheapest_ehp: top(candidates, |c| per_price(ehp(c), c.price)),
     }
+}
+
+fn best_gain(candidate: &Candidate, gain: f64) -> Option<f64> {
+    (!candidate.slower && gain > 0.0).then_some(gain)
 }
 
 fn per_price(gain: f64, price: Option<f64>) -> Option<f64> {
@@ -55,6 +61,7 @@ mod tests {
         Candidate {
             gain: Gain { dps_pct, ehp_pct },
             price,
+            slower: false,
         }
     }
 
@@ -107,6 +114,41 @@ mod tests {
         let list = [listing(50.0, 0.0, Some(0.0)), listing(5.0, 0.0, Some(10.0))];
 
         assert_eq!(pick_labels(&list).cheapest_dps, Some(1));
+    }
+
+    fn slower(candidate: Candidate) -> Candidate {
+        Candidate {
+            slower: true,
+            ..candidate
+        }
+    }
+
+    #[test]
+    fn slower_dps_20_and_kept_speed_dps_10_give_best_dps_to_index_1() {
+        let list = [
+            slower(listing(20.0, 0.0, Some(1.0))),
+            listing(10.0, 0.0, Some(1.0)),
+        ];
+
+        assert_eq!(pick_labels(&list).best_dps, Some(1));
+    }
+
+    #[test]
+    fn only_slower_candidates_leave_best_ehp_none() {
+        assert_eq!(
+            pick_labels(&[slower(listing(0.0, 20.0, Some(1.0)))]).best_ehp,
+            None
+        );
+    }
+
+    #[test]
+    fn slower_dps_10_for_1_still_wins_cheapest_dps() {
+        let list = [
+            slower(listing(10.0, 0.0, Some(1.0))),
+            listing(10.0, 0.0, Some(5.0)),
+        ];
+
+        assert_eq!(pick_labels(&list).cheapest_dps, Some(0));
     }
 
     #[test]

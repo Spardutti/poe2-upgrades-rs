@@ -146,7 +146,10 @@ local function slot_item_of(xml, slot)
 		rarity = item.rarity,
 		name = item.title or item.name,
 		base = item.baseName,
+		base_level = item.base and item.base.req and item.base.req.level or 0,
 		item_type = item_type_of(item),
+		enchants = rolled_lines(item.enchantModLines),
+		runes = rolled_lines(item.runeModLines),
 		implicits = rolled_lines(item.implicitModLines),
 		explicits = rolled_lines(item.explicitModLines),
 	}

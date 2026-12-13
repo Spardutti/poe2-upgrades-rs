@@ -20,6 +20,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null): Sc
     gain: { dps_pct: dps, ehp_pct: ehp },
     flags: [],
     attribute_flags: [],
+    slower: null,
     price,
   };
 }

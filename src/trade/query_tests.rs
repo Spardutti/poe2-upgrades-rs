@@ -26,7 +26,10 @@ fn ring(explicits: &[&str]) -> SlotItem {
         rarity: Rarity::Rare,
         name: "Gale Loop".to_owned(),
         base: "Sapphire Ring".to_owned(),
+        base_level: 0,
         item_type: "Ring".to_owned(),
+        enchants: Vec::new(),
+        runes: Vec::new(),
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
     }
@@ -39,6 +42,8 @@ fn request(target: SlotItem) -> SearchRequest {
         budget: None,
         sellers: Sellers::All,
         max_level: None,
+        min_move_speed: None,
+        same_base: false,
     }
 }
 
@@ -54,6 +59,15 @@ mod sellers;
 
 #[path = "query_level_tests.rs"]
 mod level;
+
+#[path = "query_speed_tests.rs"]
+mod speed;
+
+#[path = "query_base_tests.rs"]
+mod base;
+
+#[path = "query_budget_tests.rs"]
+mod budget;
 
 const FIRE_AND_LIFE: [&str; 2] = ["+30% to Fire Resistance", "+40 to maximum Life"];
 
@@ -145,29 +159,6 @@ fn unique_apocalypse_twirl_searches_by_name_and_base_sorted_by_price() {
             &json!({ "price": "asc" })
         )
     );
-}
-
-#[test]
-fn budget_50_exalted_becomes_price_max_50_option_exalted() {
-    let mut request = request(ring(&FIRE_AND_LIFE));
-    request.budget = Some(Budget {
-        max: 50.0,
-        currency: Currency::Exalted,
-    });
-
-    let body = build_query(&request, &stats(), Sort::Price).unwrap().body;
-
-    assert_eq!(
-        body["query"]["filters"]["trade_filters"]["filters"]["price"],
-        json!({ "max": 50.0, "option": "exalted" })
-    );
-}
-
-#[test]
-fn no_budget_leaves_out_trade_filters() {
-    let body = body(ring(&FIRE_AND_LIFE), Sort::Price);
-
-    assert_eq!(body["query"]["filters"]["trade_filters"], Value::Null);
 }
 
 #[test]

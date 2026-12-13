@@ -4,7 +4,7 @@ use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     Budget, Currency, League, Progress, ScoreJob, SearchRequest, Sellers, StatIndex, TradeClient,
-    TradeReport, build_board, run_search, score_listings, visit_hideout as travel,
+    TradeReport, build_board, item_move_speed, run_search, score_listings, visit_hideout as travel,
 };
 use serde::Deserialize;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -54,6 +54,8 @@ pub struct TradeForm {
     pub budget: Option<Budget>,
     pub currency: Currency,
     pub sellers: Sellers,
+    pub keep_move_speed: bool,
+    pub same_base: bool,
 }
 
 #[tauri::command]
@@ -81,7 +83,9 @@ pub async fn search_trade(
     worker: State<'_, PobWorker>,
     state: State<'_, TradeState>,
 ) -> Result<TradeReport, String> {
-    let (current, request) = read_form(&form, &worker).await?;
+    let (current, mut request) = read_form(&form, &worker).await?;
+    let your_speed = boots_speed(&form, &current, &worker).await?;
+    request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
     let client = state.client.with_session(session_of(&app));
     let state = state.inner().clone();
     blocking(move || {
@@ -92,6 +96,7 @@ pub async fn search_trade(
             current: &current,
             slot: &form.slot,
             listings: found.listings,
+            your_speed,
         };
         let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
             let _ = on_progress.send(progress);
@@ -144,8 +149,25 @@ async fn read_form(
         budget: form.budget,
         sellers: form.sellers,
         max_level: character_level(&current),
+        min_move_speed: None,
+        same_base: form.same_base,
     };
     Ok((current, request))
+}
+
+/// Your boots' movement speed when searching boots; empty boots count as 0.
+async fn boots_speed(
+    form: &TradeForm,
+    current: &BuildXml,
+    worker: &PobWorker,
+) -> Result<Option<f64>, String> {
+    if form.slot != "Boots" {
+        return Ok(None);
+    }
+    let boots = wait(worker.slot_item(current.clone(), form.slot.clone()))
+        .await
+        .map_err(|e| format!("your build: {e}"))?;
+    Ok(Some(boots.as_ref().map_or(0.0, item_move_speed)))
 }
 
 async fn blocking<T: Send + 'static>(

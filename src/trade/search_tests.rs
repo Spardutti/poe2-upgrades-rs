@@ -64,13 +64,18 @@ fn request(rarity: Rarity) -> SearchRequest {
             rarity,
             name: "Gale Loop".to_owned(),
             base: "Sapphire Ring".to_owned(),
+            base_level: 0,
             item_type: "Ring".to_owned(),
+            enchants: Vec::new(),
+            runes: Vec::new(),
             implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
         },
         budget: None,
         sellers: Sellers::All,
         max_level: None,
+        min_move_speed: None,
+        same_base: false,
     }
 }
 
@@ -172,3 +177,6 @@ fn total_540_from_the_site_is_kept() {
 
     assert_eq!((outcome.total, outcome.wait_secs), (540, None));
 }
+
+#[path = "search_level_tests.rs"]
+mod level;

@@ -11,6 +11,7 @@ fn upgrade(dps_pct: f64) -> Score {
         },
         flags: Vec::new(),
         attribute_flags: Vec::new(),
+        slower: None,
     }
 }
 
@@ -122,4 +123,44 @@ fn cant_score_keeps_the_message() {
     let board = build_board(scores, None, Currency::Exalted);
 
     assert_eq!(board.cant_score[0].message, "does not fit Ring 1");
+}
+
+const DROP: SpeedDrop = SpeedDrop {
+    listing: 20.0,
+    yours: 25.0,
+};
+
+fn slower_upgrade(dps_pct: f64) -> Score {
+    Score::Upgrade {
+        gain: Gain {
+            dps_pct,
+            ehp_pct: 0.0,
+        },
+        flags: Vec::new(),
+        attribute_flags: Vec::new(),
+        slower: Some(DROP),
+    }
+}
+
+#[test]
+fn slower_upgrade_carries_its_drop_onto_the_board() {
+    let board = build_board(
+        vec![(listing("a"), slower_upgrade(5.0))],
+        None,
+        Currency::Exalted,
+    );
+
+    assert_eq!(board.upgrades[0].slower, Some(DROP));
+}
+
+#[test]
+fn slower_upgrade_at_dps_9_loses_best_dps_to_dps_3() {
+    let scores = vec![
+        (listing("a"), slower_upgrade(9.0)),
+        (listing("b"), upgrade(3.0)),
+    ];
+
+    let board = build_board(scores, None, Currency::Exalted);
+
+    assert_eq!(board.labels.best_dps, Some(1));
 }

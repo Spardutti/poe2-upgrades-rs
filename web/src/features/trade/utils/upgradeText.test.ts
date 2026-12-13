@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatAmount, formatAttributeFlag, formatFlag, formatGain } from "./upgradeText";
+import { formatAmount, formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "./upgradeText";
 
 test("dps 2.2531 and ehp 0 read '+2.3% DPS, +0.0% EHP'", () => {
   expect(formatGain({ dps_pct: 2.2531, ehp_pct: 0 })).toBe("+2.3% DPS, +0.0% EHP");
@@ -31,4 +31,8 @@ test("1 exalted reads '1 exalted' with no trailing .0", () => {
 
 test("null reads 'price unknown'", () => {
   expect(formatAmount(null, "exalted")).toBe("price unknown");
+});
+
+test("speed 20 against your 25 reads '20% movement speed, your boots have 25%'", () => {
+  expect(formatSpeedDrop({ listing: 20, yours: 25 })).toBe("20% movement speed, your boots have 25%");
 });

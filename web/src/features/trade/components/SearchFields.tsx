@@ -6,11 +6,11 @@ import { SellersSelect } from "./SellersSelect";
 
 interface SearchFieldsProps {
   leagues: League[];
-  values: Pick<TradeFields, "slot" | "league" | "max" | "currency" | "sellers">;
-  on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency" | "sellers">;
+  values: Pick<TradeFields, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "sameBase">;
+  on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "sameBase">;
 }
 
-/** Slot, league, max spend, the currency prices are shown in, and which sellers to search. */
+/** Slot, league, max spend, the currency prices are shown in, which sellers to search, the base toggle, and for boots the speed toggle. */
 export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.ReactNode {
   return (
     <>
@@ -41,6 +41,21 @@ export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.
         <label htmlFor="sellers">Sellers</label>
         <SellersSelect value={values.sellers} onChange={on.sellers} />
       </div>
+      <div className="row">
+        <input id="same-base" type="checkbox" checked={values.sameBase} onChange={(event) => on.sameBase(event.target.checked)} />
+        <label htmlFor="same-base">Same base only</label>
+      </div>
+      {values.slot === "Boots" && (
+        <div className="row">
+          <input
+            id="keep-move-speed"
+            type="checkbox"
+            checked={values.keepMoveSpeed}
+            onChange={(event) => on.keepMoveSpeed(event.target.checked)}
+          />
+          <label htmlFor="keep-move-speed">Same or more movement speed</label>
+        </div>
+      )}
     </>
   );
 }

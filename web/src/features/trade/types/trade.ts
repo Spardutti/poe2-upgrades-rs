@@ -59,6 +59,9 @@ export interface TradeForm {
   budget: Budget | null;
   currency: Currency;
   sellers: Sellers;
+  /** Boots only: search for at least your boots' movement speed. */
+  keep_move_speed: boolean;
+  same_base: boolean;
 }
 
 export type TradeResult =
@@ -91,11 +94,17 @@ export interface AttributeFlag {
   has: number;
 }
 
+export interface SpeedDrop {
+  listing: number;
+  yours: number;
+}
+
 export interface ScoredListing {
   listing: Listing;
   gain: Gain;
   flags: ResistFlag[];
   attribute_flags: AttributeFlag[];
+  slower: SpeedDrop | null;
   price: number | null;
 }
 

@@ -1,5 +1,6 @@
 use super::Listing;
 use super::item_text::listing_item_text;
+use super::move_speed::{SpeedDrop, speed_drop};
 use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{ItemTrial, PobError, PobWorker};
 use crate::upgrade::{
@@ -14,6 +15,7 @@ pub enum Score {
         gain: Gain,
         flags: Vec<ResistFlag>,
         attribute_flags: Vec<AttributeFlag>,
+        slower: Option<SpeedDrop>,
     },
     NotUpgrade {
         reason: HideReason,
@@ -34,6 +36,8 @@ pub struct ScoreJob<'a> {
     pub current: &'a BuildXml,
     pub slot: &'a str,
     pub listings: Vec<Listing>,
+    /// Your boots' speed when the slot is Boots; None skips the speed check.
+    pub your_speed: Option<f64>,
 }
 
 /// One PoB trial per listing, in order; progress hears after each one.
@@ -57,7 +61,8 @@ pub fn score_listings(
     };
     let mut scored = Vec::with_capacity(total);
     for listing in job.listings {
-        let score = try_listing(&listing);
+        let mut score = try_listing(&listing);
+        mark_slower(&mut score, &listing, job.your_speed);
         scored.push((listing, score));
         progress(Progress {
             scored: scored.len(),
@@ -65,6 +70,12 @@ pub fn score_listings(
         });
     }
     scored
+}
+
+fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
+    if let Score::Upgrade { slower, .. } = score {
+        *slower = your_speed.and_then(|yours| speed_drop(listing, yours));
+    }
 }
 
 /// judge() on the trial's entry for slot; a PoB error or a listing that does not fit slot is CantScore.
@@ -87,6 +98,7 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
             gain,
             flags,
             attribute_flags: attribute_flags(&trial.before, &fit.stats),
+            slower: None,
         },
         Verdict::Hidden { reason } => Score::NotUpgrade { reason },
     }
