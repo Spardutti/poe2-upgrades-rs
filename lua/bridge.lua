@@ -140,6 +140,7 @@ local function slot_item_of(xml, slot)
 		implicits = rolled_lines(item.implicitModLines),
 		explicits = rolled_lines(item.explicitModLines),
 		same_kind_bases = same_kind_bases(item),
+		sub_type = item.base and item.base.subType or dkjson.null,
 	}
 end
 

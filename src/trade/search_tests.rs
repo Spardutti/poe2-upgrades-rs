@@ -71,12 +71,13 @@ fn request(rarity: Rarity) -> SearchRequest {
             implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
             same_kind_bases: Vec::new(),
+            sub_type: None,
         },
         budget: None,
         sellers: Sellers::All,
         max_level: None,
         min_move_speed: None,
-        same_base: false,
+        base: BaseMode::Any,
     }
 }
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useResistPenalty } from "../../../shared/hooks/useResistPenalty";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
-import type { Currency, League, Sellers, Slot, TradeForm } from "../types/trade";
+import type { BaseMode, Currency, League, Sellers, Slot, TradeForm } from "../types/trade";
 import { toBudget } from "../utils/tradeForm";
 
 export interface TradeFields {
@@ -13,7 +13,7 @@ export interface TradeFields {
   currency: Currency;
   sellers: Sellers;
   keepMoveSpeed: boolean;
-  sameBase: boolean;
+  base: BaseMode;
 }
 
 export interface TradeFieldSetters {
@@ -25,7 +25,7 @@ export interface TradeFieldSetters {
   currency: (currency: Currency) => void;
   sellers: (sellers: Sellers) => void;
   keepMoveSpeed: (keep: boolean) => void;
-  sameBase: (same: boolean) => void;
+  base: (mode: BaseMode) => void;
 }
 
 /** The Trade form's fields, both codes saved; league falls back to the first one listed. */
@@ -38,11 +38,11 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
   const [currency, setCurrency] = useState<Currency>("exalted");
   const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
-  const [sameBase, setSameBase] = useState(true);
+  const [base, setBase] = useState<BaseMode>("similar");
   const [resistPenalty] = useResistPenalty();
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { current, target, slot, league, max, currency, sellers, keepMoveSpeed, sameBase };
-  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, sameBase: setSameBase };
+  const fields = { current, target, slot, league, max, currency, sellers, keepMoveSpeed, base };
+  const set = { current: setCurrent, target: setTarget, slot: setSlot, league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, base: setBase };
   const form: TradeForm = {
     current_code: current,
     target_code: target,
@@ -52,7 +52,7 @@ export function useTradeForm(leagues: League[]): { fields: TradeFields; set: Tra
     currency,
     sellers,
     keep_move_speed: keepMoveSpeed,
-    same_base: sameBase,
+    base,
     base_override: null,
     resist_penalty: resistPenalty,
   };

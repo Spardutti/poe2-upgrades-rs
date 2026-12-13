@@ -2,15 +2,16 @@ import type { TradeFieldSetters, TradeFields } from "../hooks/useTradeForm";
 import { CURRENCIES, SLOTS, type League } from "../types/trade";
 import { isCurrency, isSlot } from "../utils/tradeForm";
 import { LeagueSelect } from "./LeagueSelect";
+import { BaseSelect } from "./BaseSelect";
 import { SellersSelect } from "./SellersSelect";
 
 interface SearchFieldsProps {
   leagues: League[];
-  values: Pick<TradeFields, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "sameBase">;
-  on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "sameBase">;
+  values: Pick<TradeFields, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "base">;
+  on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency" | "sellers" | "keepMoveSpeed" | "base">;
 }
 
-/** Slot, league, max spend, the currency prices are shown in, which sellers to search, the base toggle, and for boots the speed toggle. */
+/** Slot, league, max spend, the currency prices are shown in, which sellers to search, the base choice, and for boots the speed toggle. */
 export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.ReactNode {
   return (
     <>
@@ -42,8 +43,8 @@ export function SearchFields({ leagues, values, on }: SearchFieldsProps): React.
         <SellersSelect value={values.sellers} onChange={on.sellers} />
       </div>
       <div className="row">
-        <input id="same-base" type="checkbox" checked={values.sameBase} onChange={(event) => on.sameBase(event.target.checked)} />
-        <label htmlFor="same-base">Same base only</label>
+        <label htmlFor="base-mode">Bases</label>
+        <BaseSelect value={values.base} onChange={on.base} />
       </div>
       {values.slot === "Boots" && (
         <div className="row">

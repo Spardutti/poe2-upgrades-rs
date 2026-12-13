@@ -1,3 +1,4 @@
+mod base_mode;
 mod board;
 mod category;
 mod client;
@@ -21,6 +22,7 @@ mod target_mods;
 #[cfg(test)]
 mod test_listing;
 
+pub use base_mode::BaseMode;
 pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board};
 pub use client::{TradeApi, TradeClient};
 pub use error::TradeError;

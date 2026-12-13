@@ -20,6 +20,9 @@ export type Currency = (typeof CURRENCIES)[number];
 export const SELLERS = ["instant_buyout", "all"] as const;
 export type Sellers = (typeof SELLERS)[number];
 
+export const BASE_MODES = ["similar", "exact", "any"] as const;
+export type BaseMode = (typeof BASE_MODES)[number];
+
 export interface Budget {
   max: number;
   currency: Currency;
@@ -65,7 +68,7 @@ export interface TradeForm {
   sellers: Sellers;
   /** Boots only: search for at least your boots' movement speed. */
   keep_move_speed: boolean;
-  same_base: boolean;
+  base: BaseMode;
   /** A lower base the user agreed to search in place of the target's own. */
   base_override: string | null;
   resist_penalty: ResistPenalty | null;

@@ -22,6 +22,7 @@ fn boots(bases: &[(&str, u8)]) -> SlotItem {
             .iter()
             .map(|(name, level)| base(name, *level))
             .collect(),
+        sub_type: None,
     }
 }
 

@@ -2,6 +2,7 @@ use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
+    BaseMode,
     Budget, Currency, Rates, SearchRequest, Sellers, item_move_speed, price_cap, swap_base,
 };
 use serde::Deserialize;
@@ -16,7 +17,7 @@ pub struct TradeForm {
     pub currency: Currency,
     pub sellers: Sellers,
     pub keep_move_speed: bool,
-    pub same_base: bool,
+    pub base: BaseMode,
     /// A lower base the user agreed to search in place of the target's own.
     pub base_override: Option<String>,
     pub resist_penalty: Option<ResistPenalty>,
@@ -56,7 +57,7 @@ pub async fn read_form(
         sellers: form.sellers,
         max_level: character_level(&current),
         min_move_speed: None,
-        same_base: form.same_base,
+        base: form.base,
     };
     Ok((current, request))
 }

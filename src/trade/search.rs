@@ -1,6 +1,6 @@
 use super::lower_base::lower_base;
 use super::query::{Query, build_query};
-use super::{Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
+use super::{BaseMode, Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 
@@ -15,7 +15,7 @@ pub struct SearchRequest {
     pub sellers: Sellers,
     pub max_level: Option<u8>,
     pub min_move_speed: Option<f64>,
-    pub same_base: bool,
+    pub base: BaseMode,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.
@@ -51,7 +51,7 @@ pub fn run_search(
 /// A search pinned to a base you are too low for finds nothing, so it fails before reaching the site.
 fn check_base_level(request: &SearchRequest) -> Result<(), TradeError> {
     let target = &request.target;
-    let pins_base = request.same_base || target.rarity == Rarity::Unique;
+    let pins_base = request.base == BaseMode::Exact || target.rarity == Rarity::Unique;
     match request.max_level {
         Some(level) if pins_base && target.base_level > level => Err(TradeError::BaseAboveLevel {
             base: target.base.clone(),
