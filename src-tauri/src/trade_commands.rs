@@ -48,7 +48,6 @@ impl TradeState {
     }
 }
 
-/// What the Trade form sends.
 #[derive(Debug, Deserialize)]
 pub struct TradeForm {
     pub current_code: String,

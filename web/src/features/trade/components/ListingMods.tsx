@@ -1,6 +1,5 @@
 import type { Listing } from "../types/trade";
 
-/** The listing's lines; implicits, runes and enchants in grey above its explicits. */
 export function ListingMods({ listing }: { listing: Listing }): React.ReactNode {
   const quiet = [...listing.enchants, ...listing.runes, ...listing.implicits];
   return (

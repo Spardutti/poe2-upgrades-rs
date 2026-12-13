@@ -8,12 +8,12 @@ pub struct Rates {
     in_divines: HashMap<String, f64>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct NinjaReply {
     lines: Vec<Line>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Line {
     id: String,

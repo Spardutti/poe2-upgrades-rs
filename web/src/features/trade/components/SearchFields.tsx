@@ -1,18 +1,12 @@
-import { CURRENCIES, SLOTS, type Currency, type League, type Slot } from "../types/trade";
+import type { TradeFieldSetters, TradeFields } from "../hooks/useTradeForm";
+import { CURRENCIES, SLOTS, type League } from "../types/trade";
 import { isCurrency, isSlot } from "../utils/tradeForm";
 import { LeagueSelect } from "./LeagueSelect";
 
-interface SearchFieldValues {
-  slot: Slot;
-  league: string;
-  max: string;
-  currency: Currency;
-}
-
 interface SearchFieldsProps {
   leagues: League[];
-  values: SearchFieldValues;
-  on: { slot: (slot: Slot) => void; league: (league: string) => void; max: (max: string) => void; currency: (currency: Currency) => void };
+  values: Pick<TradeFields, "slot" | "league" | "max" | "currency">;
+  on: Pick<TradeFieldSetters, "slot" | "league" | "max" | "currency">;
 }
 
 /** Slot, league, max spend and the currency prices are shown in. */

@@ -21,30 +21,30 @@ pub struct Listing {
     pub seller: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct FetchReply {
     result: Vec<Option<Entry>>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct Entry {
     id: String,
     listing: ListingInfo,
     item: Item,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct ListingInfo {
     price: Option<Price>,
     account: Account,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct Account {
     name: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Item {
     rarity: String,
@@ -61,7 +61,7 @@ struct Item {
     explicit_mods: Vec<Mod>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct Mod {
     description: String,
 }

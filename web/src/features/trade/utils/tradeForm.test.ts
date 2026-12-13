@@ -13,10 +13,18 @@ test("max 'abc' is no budget", () => {
   expect(toBudget("abc", "chaos")).toBeNull();
 });
 
-test("'Ring 1' is a slot and 'Ring 3' is not", () => {
-  expect([isSlot("Ring 1"), isSlot("Ring 3")]).toEqual([true, false]);
+test("'Ring 1' is a slot", () => {
+  expect(isSlot("Ring 1")).toBe(true);
 });
 
-test("'divine' is a currency and 'alch' is not", () => {
-  expect([isCurrency("divine"), isCurrency("alch")]).toEqual([true, false]);
+test("'Ring 3' is not a slot", () => {
+  expect(isSlot("Ring 3")).toBe(false);
+});
+
+test("'divine' is a currency", () => {
+  expect(isCurrency("divine")).toBe(true);
+});
+
+test("'alch' is not a currency", () => {
+  expect(isCurrency("alch")).toBe(false);
 });

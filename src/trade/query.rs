@@ -1,7 +1,7 @@
 use super::category::trade_category;
 use super::target_mods::{TargetMods, read_target_mods};
 use super::{SearchRequest, StatIndex, TradeError};
-use crate::pob::Rarity;
+use crate::pob::{Rarity, SlotItem};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -48,12 +48,7 @@ pub(crate) fn build_query(
         "filters": filters(category, request),
     });
     if target.rarity == Rarity::Unique {
-        query["name"] = json!(target.name);
-        query["type"] = json!(target.base);
-        return Ok(Query {
-            body: json!({ "query": query, "sort": { "price": "asc" } }),
-            skipped: Vec::new(),
-        });
+        return Ok(unique_query(query, target));
     }
     let mods = read_target_mods(target, stats);
     if mods.mods.is_empty() {
@@ -71,6 +66,16 @@ pub(crate) fn build_query(
         body: json!({ "query": query, "sort": order }),
         skipped: mods.skipped,
     })
+}
+
+/// A unique searched by its name and base, cheapest first.
+fn unique_query(mut query: Value, target: &SlotItem) -> Query {
+    query["name"] = json!(target.name);
+    query["type"] = json!(target.base);
+    Query {
+        body: json!({ "query": query, "sort": { "price": "asc" } }),
+        skipped: Vec::new(),
+    }
 }
 
 fn filters(category: &str, request: &SearchRequest) -> Value {
@@ -101,7 +106,12 @@ fn weight_group(mods: &TargetMods) -> Value {
 }
 
 fn count_group(mods: &TargetMods) -> Value {
-    let filters: Vec<Value> = all_ids(mods).map(|id| json!({ "id": id })).collect();
+    let filters: Vec<Value> = mods
+        .mods
+        .iter()
+        .flat_map(|m| m.ids.iter())
+        .map(|id| json!({ "id": id }))
+        .collect();
     json!({ "type": "count", "value": { "min": mods.mods.len().min(2) }, "filters": filters })
 }
 
@@ -111,10 +121,6 @@ fn required_groups(mods: &TargetMods) -> impl Iterator<Item = Value> + '_ {
         let filters: Vec<Value> = m.ids.iter().map(|id| json!({ "id": id })).collect();
         json!({ "type": "count", "value": { "min": 1 }, "filters": filters })
     })
-}
-
-fn all_ids(mods: &TargetMods) -> impl Iterator<Item = &String> {
-    mods.mods.iter().flat_map(|m| m.ids.iter())
 }
 
 #[cfg(test)]

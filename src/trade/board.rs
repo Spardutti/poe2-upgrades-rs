@@ -69,16 +69,19 @@ pub fn build_board(
             Score::CantScore { message } => board.cant_score.push(Unscored { listing, message }),
         }
     }
-    let candidates: Vec<Candidate> = board
-        .upgrades
+    board.labels = labels_for(&board.upgrades);
+    board
+}
+
+fn labels_for(upgrades: &[ScoredListing]) -> Labels {
+    let candidates: Vec<Candidate> = upgrades
         .iter()
         .map(|upgrade| Candidate {
             gain: upgrade.gain,
             price: upgrade.price,
         })
         .collect();
-    board.labels = pick_labels(&candidates);
-    board
+    pick_labels(&candidates)
 }
 
 #[cfg(test)]

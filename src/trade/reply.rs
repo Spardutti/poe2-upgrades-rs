@@ -18,24 +18,24 @@ pub struct SearchIds {
     pub total: u32,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct LeaguesReply {
     result: Vec<LeagueEntry>,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct LeagueEntry {
     id: String,
     text: String,
     realm: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct ErrorReply {
     error: ErrorBody,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 struct ErrorBody {
     message: String,
 }

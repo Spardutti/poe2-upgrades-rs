@@ -17,8 +17,12 @@ test("DropsBelowCap Cold reads 'drops cold resistance below cap'", () => {
   expect(formatFlag({ DropsBelowCap: "Cold" })).toBe("drops cold resistance below cap");
 });
 
-test("92.894 exalted reads '92.9 exalted' and 1 reads '1 exalted'", () => {
-  expect([formatAmount(92.894, "exalted"), formatAmount(1, "exalted")]).toEqual(["92.9 exalted", "1 exalted"]);
+test("92.894 exalted reads '92.9 exalted'", () => {
+  expect(formatAmount(92.894, "exalted")).toBe("92.9 exalted");
+});
+
+test("1 exalted reads '1 exalted' with no trailing .0", () => {
+  expect(formatAmount(1, "exalted")).toBe("1 exalted");
 });
 
 test("null reads 'price unknown'", () => {
