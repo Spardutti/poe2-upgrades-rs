@@ -1,8 +1,9 @@
+use super::base_mode::defence_filters;
 use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
 use super::target_mods::{TargetMods, read_target_mods};
-use super::{SearchRequest, StatIndex, TradeError};
+use super::{BaseMode, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -70,7 +71,7 @@ pub(crate) fn build_query(
     if target.rarity == Rarity::Unique {
         return Ok(unique_query(query, target, speed));
     }
-    if request.same_base {
+    if request.base == BaseMode::Exact {
         query["type"] = json!(target.base);
     }
     let mods = read_target_mods(target, stats);
@@ -119,6 +120,12 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
     }
     if let Some(max_level) = request.max_level {
         filters["req_filters"] = json!({ "filters": { "lvl": { "max": max_level } } });
+    }
+    if request.base == BaseMode::Similar
+        && request.target.rarity != Rarity::Unique
+        && let Some(defences) = request.target.sub_type.as_deref().and_then(defence_filters)
+    {
+        filters["equipment_filters"] = json!({ "filters": defences });
     }
     filters
 }

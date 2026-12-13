@@ -14,6 +14,7 @@ fn boots(explicits: &[&str]) -> SlotItem {
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
         same_kind_bases: Vec::new(),
+        sub_type: None,
     }
 }
 

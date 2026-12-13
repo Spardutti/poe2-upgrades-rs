@@ -33,6 +33,7 @@ fn ring(explicits: &[&str]) -> SlotItem {
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
         same_kind_bases: Vec::new(),
+        sub_type: None,
     }
 }
 
@@ -44,7 +45,7 @@ fn request(target: SlotItem) -> SearchRequest {
         sellers: Sellers::All,
         max_level: None,
         min_move_speed: None,
-        same_base: false,
+        base: BaseMode::Any,
     }
 }
 

@@ -132,6 +132,7 @@ fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
             name: "Ruby Ring".to_owned(),
             level: 8,
         }],
+        sub_type: None,
     };
     assert_eq!(parse_reply(line).unwrap(), Reply::SlotItem(Some(expected)));
 }

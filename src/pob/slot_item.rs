@@ -26,6 +26,8 @@ pub struct SlotItem {
     pub explicits: Vec<String>,
     /// Every base of the same type and subtype, the item's own included.
     pub same_kind_bases: Vec<BaseChoice>,
+    /// PoB's defence subtype, like "Armour/Evasion"; None for jewellery and most weapons.
+    pub sub_type: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
