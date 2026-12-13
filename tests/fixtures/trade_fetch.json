@@ -1,0 +1,137 @@
+{
+ "result": [
+  {
+   "id": "acf347c0aca44ec7114475035e48e2628518f50ec56d676d49cd49eb36e2dee5",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-13T00:50:27Z",
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "alch"
+    },
+    "account": {
+     "name": "seller#0001",
+     "online": false
+    }
+   },
+   "item": {
+    "name": "Dusk Finger",
+    "typeLine": "Topaz Ring",
+    "baseType": "Topaz Ring",
+    "rarity": "Rare",
+    "ilvl": 47,
+    "implicitMods": [
+     {
+      "description": "+22% to [Resistances|Lightning Resistance]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1671376347",
+      "mods": [
+       {
+        "level": 20,
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "30"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "28% increased [Lightning] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2231156303",
+      "mods": [
+       {
+        "name": "Coursing",
+        "tier": "P3",
+        "level": 46,
+        "magnitudes": [
+         {
+          "min": "23",
+          "max": "28"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+47 to [Evasion] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2144192055",
+      "mods": [
+       {
+        "name": "Acrobat's",
+        "tier": "P7",
+        "level": 16,
+        "magnitudes": [
+         {
+          "min": "39",
+          "max": "51"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+118 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Rotund",
+        "tier": "P2",
+        "level": 46,
+        "magnitudes": [
+         {
+          "min": "100",
+          "max": "119"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "6% increased [ItemRarity|Rarity of Items] found",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3917489142",
+      "mods": [
+       {
+        "name": "of Plunder",
+        "tier": "S3",
+        "level": 3,
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+26% to [Resistances|Lightning Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1671376347",
+      "mods": [
+       {
+        "name": "of the Thunderhead",
+        "tier": "S5",
+        "level": 37,
+        "magnitudes": [
+         {
+          "min": "21",
+          "max": "25"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

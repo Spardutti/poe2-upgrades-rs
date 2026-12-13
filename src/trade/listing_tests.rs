@@ -1,0 +1,68 @@
+use super::*;
+
+const FIXTURE: &str = include_str!("../../tests/fixtures/trade_fetch.json");
+
+#[test]
+fn markup_with_a_bar_keeps_the_shown_text() {
+    assert_eq!(
+        plain_text("+22% to [Resistances|Lightning Resistance]"),
+        "+22% to Lightning Resistance"
+    );
+}
+
+#[test]
+fn markup_without_a_bar_keeps_the_word() {
+    assert_eq!(
+        plain_text("28% increased [Lightning] Damage"),
+        "28% increased Lightning Damage"
+    );
+}
+
+#[test]
+fn an_unclosed_bracket_stays_as_it_is() {
+    assert_eq!(plain_text("a [b"), "a [b");
+}
+
+#[test]
+fn fixture_fetch_first_listing_is_dusk_finger_for_1_alch() {
+    let first = &parse_fetch(FIXTURE).unwrap()[0];
+
+    let price = Price {
+        amount: 1.0,
+        currency: "alch".to_owned(),
+    };
+    assert_eq!(
+        (
+            first.name.as_str(),
+            first.base.as_str(),
+            first.price.as_ref(),
+            first.seller.as_str()
+        ),
+        ("Dusk Finger", "Topaz Ring", Some(&price), "seller#0001")
+    );
+}
+
+#[test]
+fn fixture_fetch_implicit_reads_plus_22_lightning_resistance() {
+    let first = &parse_fetch(FIXTURE).unwrap()[0];
+
+    assert_eq!(first.implicits, ["+22% to Lightning Resistance"]);
+}
+
+#[test]
+fn listing_without_price_has_price_none() {
+    let json = r#"{"result":[{"id":"x","listing":{"account":{"name":"s"}},
+        "item":{"rarity":"Magic","name":"","typeLine":"Azure Amulet of the Cloud","baseType":"Azure Amulet"}}]}"#;
+
+    let listing = &parse_fetch(json).unwrap()[0];
+
+    assert_eq!(
+        (listing.price.as_ref(), listing.name.as_str()),
+        (None, "Azure Amulet of the Cloud")
+    );
+}
+
+#[test]
+fn null_result_entry_is_dropped() {
+    assert_eq!(parse_fetch(r#"{"result":[null]}"#).unwrap(), []);
+}

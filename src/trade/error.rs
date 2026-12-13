@@ -1,0 +1,19 @@
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum TradeError {
+    #[error("could not reach the trade site: {0}")]
+    Http(#[from] ureq::Error),
+    #[error("the trade site answered {status}: {message}")]
+    Status { status: u16, message: String },
+    #[error("the trade site says the search is too complex")]
+    TooComplex,
+    #[error("the trade site asks us to wait {wait_secs} s")]
+    RateLimited { wait_secs: u64 },
+    #[error("the trade site sent a reply we do not understand: {0}")]
+    BadReply(#[from] serde_json::Error),
+    #[error("searching for a {0} is not supported yet")]
+    UnknownItemType(String),
+    #[error("none of the target item's mods match a trade mod")]
+    NoSearchableMods,
+}

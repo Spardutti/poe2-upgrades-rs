@@ -1,0 +1,20 @@
+use super::{Listing, Price};
+
+/// A rare Topaz Ring listed for 1 alch; tests override what they check.
+pub(crate) fn listing(id: &str) -> Listing {
+    Listing {
+        id: id.to_owned(),
+        rarity: "Rare".to_owned(),
+        name: "Dusk Finger".to_owned(),
+        base: "Topaz Ring".to_owned(),
+        enchants: Vec::new(),
+        runes: Vec::new(),
+        implicits: Vec::new(),
+        explicits: Vec::new(),
+        price: Some(Price {
+            amount: 1.0,
+            currency: "alch".to_owned(),
+        }),
+        seller: "seller#0001".to_owned(),
+    }
+}

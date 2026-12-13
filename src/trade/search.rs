@@ -1,0 +1,79 @@
+use super::query::{Query, build_query};
+use super::{Budget, Listing, SearchIds, Sort, StatIndex, TradeApi, TradeError};
+use crate::pob::{Rarity, SlotItem};
+use serde::Serialize;
+
+const MAX_LISTINGS: usize = 100;
+const FETCH_BATCH: usize = 10;
+
+#[derive(Debug)]
+pub struct SearchRequest {
+    pub league: String,
+    pub target: SlotItem,
+    pub budget: Option<Budget>,
+}
+
+/// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct SearchOutcome {
+    pub listings: Vec<Listing>,
+    pub total: u32,
+    pub sort: Sort,
+    pub skipped_mods: Vec<String>,
+    pub wait_secs: Option<u64>,
+}
+
+/// Likeness first, Price after TooComplex (a unique goes straight to Price); fetches up to 100 in tens.
+pub fn run_search(
+    api: &impl TradeApi,
+    stats: &StatIndex,
+    request: &SearchRequest,
+) -> Result<SearchOutcome, TradeError> {
+    let (query, sort, found) = search(api, stats, request)?;
+    let (listings, wait_secs) = fetch_all(api, &found)?;
+    Ok(SearchOutcome {
+        listings,
+        total: found.total,
+        sort,
+        skipped_mods: query.skipped,
+        wait_secs,
+    })
+}
+
+fn search(
+    api: &impl TradeApi,
+    stats: &StatIndex,
+    request: &SearchRequest,
+) -> Result<(Query, Sort, SearchIds), TradeError> {
+    if request.target.rarity != Rarity::Unique {
+        let query = build_query(request, stats, Sort::Likeness)?;
+        match api.search(&request.league, &query.body) {
+            Ok(found) => return Ok((query, Sort::Likeness, found)),
+            Err(TradeError::TooComplex) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let query = build_query(request, stats, Sort::Price)?;
+    let found = api.search(&request.league, &query.body)?;
+    Ok((query, Sort::Price, found))
+}
+
+fn fetch_all(
+    api: &impl TradeApi,
+    found: &SearchIds,
+) -> Result<(Vec<Listing>, Option<u64>), TradeError> {
+    let ids = &found.ids[..found.ids.len().min(MAX_LISTINGS)];
+    let mut listings = Vec::new();
+    for batch in ids.chunks(FETCH_BATCH) {
+        match api.fetch(batch, &found.query_id) {
+            Ok(mut fetched) => listings.append(&mut fetched),
+            Err(TradeError::RateLimited { wait_secs }) => return Ok((listings, Some(wait_secs))),
+            Err(error) => return Err(error),
+        }
+    }
+    Ok((listings, None))
+}
+
+#[cfg(test)]
+#[path = "search_tests.rs"]
+mod tests;
