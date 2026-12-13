@@ -13,6 +13,8 @@ pub struct Listing {
     pub rarity: String,
     pub name: String,
     pub base: String,
+    /// The item's own stat lines, like "Energy Shield: 47".
+    pub properties: Vec<String>,
     pub enchants: Vec<String>,
     pub runes: Vec<String>,
     pub implicits: Vec<String>,
@@ -55,6 +57,8 @@ struct Item {
     type_line: String,
     base_type: String,
     #[serde(default)]
+    properties: Vec<Property>,
+    #[serde(default)]
     enchant_mods: Vec<Mod>,
     #[serde(default)]
     rune_mods: Vec<Mod>,
@@ -67,6 +71,14 @@ struct Item {
 #[derive(Debug, Deserialize)]
 struct Mod {
     description: String,
+}
+
+/// A stat line: its name, then each value as text and a display style the app ignores.
+#[derive(Debug, Deserialize)]
+struct Property {
+    name: String,
+    #[serde(default)]
+    values: Vec<(String, serde::de::IgnoredAny)>,
 }
 
 /// Reads a /api/trade2/fetch reply in its order; null entries (sold since the search) are dropped.
@@ -89,12 +101,33 @@ fn listing(entry: Entry) -> Listing {
             item.name
         },
         base: item.base_type,
+        properties: item.properties.iter().filter_map(property_line).collect(),
         implicits: lines(item.implicit_mods),
         explicits: lines(item.explicit_mods),
         price: entry.listing.price,
         seller: entry.listing.account.name,
         hideout_token: entry.listing.hideout_token,
     }
+}
+
+/// "Energy Shield: 47", or the name with {0} filled in; None when the line has no value.
+fn property_line(property: &Property) -> Option<String> {
+    let values: Vec<String> = property
+        .values
+        .iter()
+        .map(|(value, _)| plain_text(value))
+        .collect();
+    if values.is_empty() {
+        return None;
+    }
+    let name = plain_text(&property.name);
+    if !name.contains("{0}") {
+        return Some(format!("{name}: {}", values.join(", ")));
+    }
+    let filled = values.iter().enumerate().fold(name, |line, (at, value)| {
+        line.replace(&format!("{{{at}}}"), value)
+    });
+    Some(filled)
 }
 
 /// "+22% to [Resistances|Lightning Resistance]" -> "+22% to Lightning Resistance".

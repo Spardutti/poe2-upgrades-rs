@@ -5,6 +5,17 @@ use serde::Serialize;
 pub struct Gain {
     pub dps_pct: f64,
     pub ehp_pct: f64,
+    /// Resistance points moved toward the cap; negative when the listing loses them below it.
+    pub res_points: f64,
+}
+
+const RES_POINT_PCT: f64 = 0.5;
+
+impl Gain {
+    /// EHP gain plus 0.5% per resistance point: what Best EHP, Cheapest EHP and the EHP sort rank by.
+    pub fn ehp_score(&self) -> f64 {
+        self.ehp_pct + self.res_points * RES_POINT_PCT
+    }
 }
 
 /// From a base of 0, any rise counts as +100%.
@@ -35,6 +46,24 @@ mod tests {
     #[test]
     fn rise_from_0_to_50_counts_as_100() {
         assert_eq!(percent_change(0.0, 50.0), 100.0);
+    }
+
+    fn gain(ehp_pct: f64, res_points: f64) -> Gain {
+        Gain {
+            dps_pct: 0.0,
+            ehp_pct,
+            res_points,
+        }
+    }
+
+    #[test]
+    fn ehp_10_with_20_res_points_scores_20() {
+        assert_eq!(gain(10.0, 20.0).ehp_score(), 20.0);
+    }
+
+    #[test]
+    fn ehp_5_with_minus_4_res_points_scores_3() {
+        assert_eq!(gain(5.0, -4.0).ehp_score(), 3.0);
     }
 
     #[test]

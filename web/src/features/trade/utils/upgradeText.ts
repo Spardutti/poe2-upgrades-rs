@@ -1,7 +1,9 @@
 import type { AttributeFlag, Gain, ResistFlag, SpeedDrop } from "../types/trade";
 
 export function formatGain(gain: Gain): string {
-  return `${signed(gain.dps_pct)} DPS, ${signed(gain.ehp_pct)} EHP`;
+  const text = `${signed(gain.dps_pct)} DPS, ${signed(gain.ehp_pct)} EHP`;
+  const points = Math.round(gain.res_points);
+  return points === 0 ? text : `${text}, ${points > 0 ? "+" : ""}${points} res`;
 }
 
 export function formatFlag(flag: ResistFlag): string {

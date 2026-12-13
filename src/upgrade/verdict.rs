@@ -1,4 +1,5 @@
 use super::gain::{Gain, percent_change};
+use super::res_points::res_points;
 use super::resist::{ResistFlag, resist_flags};
 use crate::pob::BuildStats;
 use serde::Serialize;
@@ -26,6 +27,7 @@ pub fn judge(before: &BuildStats, after: &BuildStats) -> Verdict {
     let gain = Gain {
         dps_pct: percent_change(before.combined_dps, after.combined_dps),
         ehp_pct: percent_change(before.total_ehp, after.total_ehp),
+        res_points: res_points(before, after),
     };
     match hide_reason(before, after, gain) {
         Some(reason) => Verdict::Hidden { reason },
@@ -48,7 +50,11 @@ fn spirit_short(before: &BuildStats, after: &BuildStats) -> bool {
     after.spirit_unreserved < 0.0 && after.spirit_unreserved < before.spirit_unreserved
 }
 
-fn bad_trade(Gain { dps_pct, ehp_pct }: Gain) -> Option<HideReason> {
+fn bad_trade(
+    Gain {
+        dps_pct, ehp_pct, ..
+    }: Gain,
+) -> Option<HideReason> {
     if dps_pct == 0.0 && ehp_pct == 0.0 {
         Some(HideReason::NotBetter)
     } else if ehp_pct < 0.0 && dps_pct < -ehp_pct * DPS_PER_EHP_LOST {
@@ -97,7 +103,11 @@ mod tests {
 
     fn shown(dps_pct: f64, ehp_pct: f64) -> Verdict {
         Verdict::Shown {
-            gain: Gain { dps_pct, ehp_pct },
+            gain: Gain {
+                dps_pct,
+                ehp_pct,
+                res_points: 0.0,
+            },
             flags: vec![],
         }
     }

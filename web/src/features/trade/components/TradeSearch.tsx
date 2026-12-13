@@ -14,17 +14,22 @@ export function TradeSearch(): React.ReactNode {
   const { fields, set, form } = useTradeForm(leagues);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, submit, isPending] = useActionState(
-    (_previous: TradeResult, payload: FormData | string) =>
-      runSearch({ ...form, base_override: typeof payload === "string" ? payload : null }, setProgress),
+    (_previous: TradeResult, baseOverride: string | null) => runSearch({ ...form, base_override: baseOverride }, setProgress),
     EMPTY,
   );
-  const searchBase = (base: string): void => startTransition(() => submit(base));
+  const searchBase = (base: string | null): void => startTransition(() => submit(base));
   if (list.kind === "failed") {
     return <p className="down">Could not load the trade leagues: {list.message}</p>;
   }
   return (
     <>
-      <form action={submit}>
+      {/* onSubmit, not action: React's reset after an action snaps controlled selects back to their first value */}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          searchBase(null);
+        }}
+      >
         <label htmlFor="current">Your build's PoB code (saved)</label>
         <textarea id="current" rows={3} value={fields.current} onChange={(event) => set.current(event.target.value)} />
         <label htmlFor="target">The target build's PoB code (saved)</label>

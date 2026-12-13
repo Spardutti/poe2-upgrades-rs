@@ -83,3 +83,26 @@ fn fixture_first_listing_has_no_hideout_token() {
 fn null_result_entry_is_dropped() {
     assert_eq!(parse_fetch(r#"{"result":[null]}"#).unwrap(), []);
 }
+
+fn property(json: &str) -> Option<String> {
+    property_line(&serde_json::from_str(json).unwrap())
+}
+
+#[test]
+fn energy_shield_47_reads_energy_shield_colon_47() {
+    let json = r#"{"name":"[EnergyShield|Energy Shield]","values":[["47",1]],"displayMode":0}"#;
+
+    assert_eq!(property(json).as_deref(), Some("Energy Shield: 47"));
+}
+
+#[test]
+fn a_name_with_0_fills_in_the_value() {
+    let json = r#"{"name":"Grants {0} Life","values":[["50",0]]}"#;
+
+    assert_eq!(property(json).as_deref(), Some("Grants 50 Life"));
+}
+
+#[test]
+fn a_line_without_values_is_dropped() {
+    assert_eq!(property(r#"{"name":"Helmet","values":[]}"#), None);
+}

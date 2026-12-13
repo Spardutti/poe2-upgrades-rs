@@ -8,6 +8,7 @@ fn upgrade(dps_pct: f64) -> Score {
         gain: Gain {
             dps_pct,
             ehp_pct: 0.0,
+            res_points: 0.0,
         },
         flags: Vec::new(),
         attribute_flags: Vec::new(),
@@ -135,6 +136,7 @@ fn slower_upgrade(dps_pct: f64) -> Score {
         gain: Gain {
             dps_pct,
             ehp_pct: 0.0,
+            res_points: 0.0,
         },
         flags: Vec::new(),
         attribute_flags: Vec::new(),
