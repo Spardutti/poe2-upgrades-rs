@@ -4,6 +4,10 @@ use flate2::read::ZlibDecoder;
 use std::io::Read;
 use thiserror::Error;
 
+mod item;
+
+pub use item::{ItemText, parse_item_text};
+
 /// The XML text of a build, as PoB saves it.
 #[derive(Debug)]
 pub struct BuildXml(String);
@@ -29,6 +33,8 @@ pub enum BuildError {
     Inflate(#[from] std::io::Error),
     #[error("the build code does not hold a PoE2 build")]
     NotPobXml,
+    #[error("the item text is empty")]
+    EmptyItem,
 }
 
 /// Turns a pasted PoB export code (base64 of zlib data, either alphabet) into build XML.

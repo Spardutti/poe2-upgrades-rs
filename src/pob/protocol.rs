@@ -1,5 +1,5 @@
 use super::PobError;
-use crate::build::BuildXml;
+use crate::build::{BuildXml, ItemText};
 use serde::{Deserialize, Serialize};
 
 /// The numbers PoB shows in its sidebar for the build's main skill.
@@ -14,27 +14,64 @@ pub struct BuildStats {
     pub chaos_res: f64,
 }
 
+/// The build's stats with one item swapped into one slot it fits.
+#[derive(Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SlotTrial {
+    pub slot: String,
+    pub replacing: Option<String>,
+    pub stats: BuildStats,
+}
+
+/// The build as it is, then once per slot the item fits.
+#[derive(Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemTrial {
+    pub before: BuildStats,
+    pub slots: Vec<SlotTrial>,
+}
+
 /// One line the bridge writes to stdout.
 #[derive(Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Reply {
     Ready,
     Stats(BuildStats),
+    Trial(ItemTrial),
     Error(String),
 }
 
 #[derive(Serialize)]
 struct Request<'a> {
     xml: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    item: Option<&'a str>,
+}
+
+impl Request<'_> {
+    fn to_line(&self) -> String {
+        let mut line = serde_json::to_string(self).expect("a struct of strings always serializes");
+        line.push('\n');
+        line
+    }
 }
 
 /// One JSON line, ending in a newline, asking the bridge to calculate this build.
 pub(crate) fn encode_request(xml: &BuildXml) -> String {
-    let request = Request { xml: xml.as_str() };
-    let mut line =
-        serde_json::to_string(&request).expect("a struct of one string always serializes");
-    line.push('\n');
-    line
+    let request = Request {
+        xml: xml.as_str(),
+        item: None,
+    };
+    request.to_line()
+}
+
+/// Like encode_request, plus the item for the bridge to try in each slot it fits.
+pub(crate) fn encode_trial_request(xml: &BuildXml, item: &ItemText) -> String {
+    let request = Request {
+        xml: xml.as_str(),
+        item: Some(item.as_str()),
+    };
+    request.to_line()
 }
 
 pub(crate) fn parse_reply(line: &str) -> Result<Reply, PobError> {
@@ -44,6 +81,10 @@ pub(crate) fn parse_reply(line: &str) -> Result<Reply, PobError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::build::parse_item_text;
+
+    const STATS: &str =
+        r#"{"combined_dps":1,"life":2,"fire_res":3,"cold_res":4,"lightning_res":5,"chaos_res":6}"#;
 
     #[test]
     fn request_keeps_multiline_xml_on_one_line() {
@@ -77,6 +118,49 @@ mod tests {
         let reply = parse_reply(r#"{"error":"bad xml"}"#).unwrap();
 
         assert_eq!(reply, Reply::Error("bad xml".to_owned()));
+    }
+
+    #[test]
+    fn trial_request_carries_xml_and_item() {
+        let xml = BuildXml::for_test("x");
+        let item = parse_item_text("Rarity: Rare").unwrap();
+
+        assert_eq!(
+            encode_trial_request(&xml, &item),
+            "{\"xml\":\"x\",\"item\":\"Rarity: Rare\"}\n"
+        );
+    }
+
+    #[test]
+    fn parses_trial_reply_with_ring_1_and_ring_2() {
+        let line = format!(
+            r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 1","replacing":"Gale Loop","stats":{STATS}}},{{"slot":"Ring 2","replacing":"Bone Coil","stats":{STATS}}}]}}}}"#
+        );
+
+        let Reply::Trial(trial) = parse_reply(&line).unwrap() else {
+            panic!("expected a trial reply");
+        };
+        let slots: Vec<(&str, Option<&str>)> = trial
+            .slots
+            .iter()
+            .map(|s| (s.slot.as_str(), s.replacing.as_deref()))
+            .collect();
+        assert_eq!(
+            slots,
+            [("Ring 1", Some("Gale Loop")), ("Ring 2", Some("Bone Coil"))]
+        );
+    }
+
+    #[test]
+    fn parses_trial_slot_with_null_replacing_as_none() {
+        let line = format!(
+            r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 2","replacing":null,"stats":{STATS}}}]}}}}"#
+        );
+
+        let Reply::Trial(trial) = parse_reply(&line).unwrap() else {
+            panic!("expected a trial reply");
+        };
+        assert_eq!(trial.slots[0].replacing, None);
     }
 
     #[test]

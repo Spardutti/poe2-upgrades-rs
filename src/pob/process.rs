@@ -1,6 +1,6 @@
-use super::protocol::{Reply, encode_request, parse_reply};
-use super::{BuildStats, PobError, PobPaths};
-use crate::build::BuildXml;
+use super::protocol::{Reply, encode_request, encode_trial_request, parse_reply};
+use super::{BuildStats, ItemTrial, PobError, PobPaths};
+use crate::build::{BuildXml, ItemText};
 use std::io::{BufRead, BufReader, Write};
 use std::path::absolute;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -35,18 +35,31 @@ impl PobProcess {
         match process.next_reply("startup", STARTUP_TIMEOUT)? {
             Reply::Ready => Ok(process),
             Reply::Error(message) => Err(PobError::Pob(message)),
-            Reply::Stats(_) => Err(PobError::Pob("sent stats before it was ready".to_owned())),
+            Reply::Stats(_) | Reply::Trial(_) => {
+                Err(PobError::Pob("sent stats before it was ready".to_owned()))
+            }
         }
     }
 
     pub fn calc(&mut self, xml: &BuildXml) -> Result<BuildStats, PobError> {
-        self.stdin.write_all(encode_request(xml).as_bytes())?;
-        self.stdin.flush()?;
-        match self.next_reply("the build", CALC_TIMEOUT)? {
+        match self.ask(&encode_request(xml), "the build")? {
             Reply::Stats(stats) => Ok(stats),
-            Reply::Error(message) => Err(PobError::Pob(message)),
-            Reply::Ready => Err(PobError::Pob("said ready twice".to_owned())),
+            other => Err(unexpected(other)),
         }
+    }
+
+    /// Stats before, and with the item in each slot it fits; the build itself never changes.
+    pub fn try_item(&mut self, xml: &BuildXml, item: &ItemText) -> Result<ItemTrial, PobError> {
+        match self.ask(&encode_trial_request(xml, item), "the item trial")? {
+            Reply::Trial(trial) => Ok(trial),
+            other => Err(unexpected(other)),
+        }
+    }
+
+    fn ask(&mut self, request: &str, what: &'static str) -> Result<Reply, PobError> {
+        self.stdin.write_all(request.as_bytes())?;
+        self.stdin.flush()?;
+        self.next_reply(what, CALC_TIMEOUT)
     }
 
     fn next_reply(&mut self, what: &'static str, after: Duration) -> Result<Reply, PobError> {
@@ -65,6 +78,16 @@ impl Drop for PobProcess {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();
+    }
+}
+
+fn unexpected(reply: Reply) -> PobError {
+    match reply {
+        Reply::Error(message) => PobError::Pob(message),
+        Reply::Ready => PobError::Pob("said ready twice".to_owned()),
+        Reply::Stats(_) | Reply::Trial(_) => {
+            PobError::Pob("answered a different request".to_owned())
+        }
     }
 }
 
