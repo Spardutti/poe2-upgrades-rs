@@ -14,6 +14,7 @@ io.read = function() return nil end -- HeadlessWrapper blocks on stdin after a s
 dofile("HeadlessWrapper.lua")
 io.read = real_read
 local dkjson = require("dkjson")
+local same_kind_bases = dofile(arg[0]:gsub("[^/\\]+$", "") .. "bases.lua")
 
 local function reply(value)
 	replies:write(dkjson.encode(value), "\n")
@@ -152,6 +153,7 @@ local function slot_item_of(xml, slot)
 		runes = rolled_lines(item.runeModLines),
 		implicits = rolled_lines(item.implicitModLines),
 		explicits = rolled_lines(item.explicitModLines),
+		same_kind_bases = same_kind_bases(item),
 	}
 end
 

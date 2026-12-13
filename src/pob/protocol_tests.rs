@@ -1,6 +1,6 @@
 use super::*;
 use crate::build::parse_item_text;
-use crate::pob::Rarity;
+use crate::pob::{BaseChoice, Rarity};
 
 const STATS: &str = r#"{"combined_dps":1,"life":2,"fire_res":3,"cold_res":4,"lightning_res":5,"chaos_res":6,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false}"#;
 
@@ -116,7 +116,7 @@ fn slot_item_request_carries_xml_and_slot() {
 
 #[test]
 fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
-    let line = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","enchants":[],"runes":[],"implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"]}}"#;
+    let line = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","enchants":[],"runes":[],"implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"],"same_kind_bases":[{"name":"Ruby Ring","level":8}]}}"#;
 
     let expected = SlotItem {
         rarity: Rarity::Rare,
@@ -128,6 +128,10 @@ fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
         runes: Vec::new(),
         implicits: vec!["+25% to Cold Resistance".to_owned()],
         explicits: vec!["+30% to Fire Resistance".to_owned()],
+        same_kind_bases: vec![BaseChoice {
+            name: "Ruby Ring".to_owned(),
+            level: 8,
+        }],
     };
     assert_eq!(parse_reply(line).unwrap(), Reply::SlotItem(Some(expected)));
 }

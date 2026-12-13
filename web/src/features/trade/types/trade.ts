@@ -62,11 +62,30 @@ export interface TradeForm {
   /** Boots only: search for at least your boots' movement speed. */
   keep_move_speed: boolean;
   same_base: boolean;
+  /** A lower base the user agreed to search in place of the target's own. */
+  base_override: string | null;
 }
+
+export interface BaseChoice {
+  name: string;
+  level: number;
+}
+
+/** Mirrors the Rust `trade::LowerBaseOffer`. */
+export interface LowerBaseOffer {
+  base: string;
+  needs: number;
+  level: number;
+  lower: BaseChoice;
+}
+
+/** Mirrors the Rust `trade::SearchReply`. */
+export type SearchReply = ({ kind: "done" } & TradeReport) | ({ kind: "lower_base" } & LowerBaseOffer);
 
 export type TradeResult =
   | { kind: "empty" }
   | { kind: "done"; report: TradeReport }
+  | { kind: "lowerBase"; offer: LowerBaseOffer }
   | { kind: "failed"; message: string };
 
 export interface Gain {

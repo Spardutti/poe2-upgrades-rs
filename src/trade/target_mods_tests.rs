@@ -30,6 +30,7 @@ fn item(item_type: &str, explicits: &[&str]) -> SlotItem {
         runes: Vec::new(),
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
+        same_kind_bases: Vec::new(),
     }
 }
 

@@ -70,6 +70,7 @@ fn request(rarity: Rarity) -> SearchRequest {
             runes: Vec::new(),
             implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
+            same_kind_bases: Vec::new(),
         },
         budget: None,
         sellers: Sellers::All,

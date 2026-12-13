@@ -1,0 +1,46 @@
+use super::{TradeError, TradeReport};
+use crate::pob::{BaseChoice, SlotItem};
+use serde::Serialize;
+
+/// The scored board, or a question about searching a lower base.
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SearchReply {
+    Done(TradeReport),
+    LowerBase(LowerBaseOffer),
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct LowerBaseOffer {
+    pub base: String,
+    pub needs: u8,
+    pub level: u8,
+    pub lower: BaseChoice,
+}
+
+/// Ties go to the first base listed.
+pub(crate) fn lower_base(target: &SlotItem, level: u8) -> Option<BaseChoice> {
+    target
+        .same_kind_bases
+        .iter()
+        .filter(|base| base.level <= level)
+        .rev()
+        .max_by_key(|base| base.level)
+        .cloned()
+}
+
+/// Only a name from the target's own same_kind_bases is accepted.
+pub fn swap_base(target: &mut SlotItem, name: &str) -> Result<(), TradeError> {
+    let base = target
+        .same_kind_bases
+        .iter()
+        .find(|base| base.name == name)
+        .ok_or_else(|| TradeError::NotSameKind(name.to_owned()))?;
+    target.base_level = base.level;
+    target.base = base.name.clone();
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "lower_base_tests.rs"]
+mod tests;

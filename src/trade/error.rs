@@ -1,3 +1,4 @@
+use crate::pob::BaseChoice;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -17,7 +18,14 @@ pub enum TradeError {
     #[error("none of the target item's mods match a trade mod")]
     NoSearchableMods,
     #[error("{base} needs level {needs} and you are level {level}, so no listing can fit")]
-    BaseAboveLevel { base: String, needs: u8, level: u8 },
+    BaseAboveLevel {
+        base: String,
+        needs: u8,
+        level: u8,
+        lower: Option<BaseChoice>,
+    },
+    #[error("{0} is not a base of the same kind")]
+    NotSameKind(String),
     #[error("this listing is sold or no longer instant buyout")]
     NoHideout,
 }

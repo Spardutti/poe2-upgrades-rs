@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -24,4 +24,13 @@ pub struct SlotItem {
     pub runes: Vec<String>,
     pub implicits: Vec<String>,
     pub explicits: Vec<String>,
+    /// Every base of the same type and subtype, the item's own included.
+    pub same_kind_bases: Vec<BaseChoice>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct BaseChoice {
+    pub name: String,
+    pub level: u8,
 }
