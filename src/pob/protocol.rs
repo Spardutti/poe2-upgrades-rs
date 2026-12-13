@@ -1,7 +1,7 @@
 use super::PobError;
 use super::SlotItem;
 use super::stats::{BuildStats, ItemTrial};
-use crate::build::{BuildXml, ItemText};
+use crate::build::{BuildXml, ItemText, ResistPenalty};
 use serde::{Deserialize, Serialize};
 
 /// One line the bridge writes to stdout.
@@ -23,6 +23,8 @@ struct Request<'a> {
     item: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     slot: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    resist_penalty: Option<u8>,
 }
 
 impl Request<'_> {
@@ -39,6 +41,7 @@ pub(crate) fn encode_request(xml: &BuildXml) -> String {
         xml: xml.as_str(),
         item: None,
         slot: None,
+        resist_penalty: pob_penalty(xml),
     };
     request.to_line()
 }
@@ -49,6 +52,7 @@ pub(crate) fn encode_slot_item_request(xml: &BuildXml, slot: &str) -> String {
         xml: xml.as_str(),
         item: None,
         slot: Some(slot),
+        resist_penalty: None,
     };
     request.to_line()
 }
@@ -59,8 +63,13 @@ pub(crate) fn encode_trial_request(xml: &BuildXml, item: &ItemText) -> String {
         xml: xml.as_str(),
         item: Some(item.as_str()),
         slot: None,
+        resist_penalty: pob_penalty(xml),
     };
     request.to_line()
+}
+
+fn pob_penalty(xml: &BuildXml) -> Option<u8> {
+    xml.resist_penalty().map(ResistPenalty::pob_index)
 }
 
 pub(crate) fn parse_reply(line: &str) -> Result<Reply, PobError> {

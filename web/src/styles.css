@@ -86,6 +86,10 @@ th {
   font-weight: bold;
 }
 
+.tabs .penalty {
+  margin-left: auto;
+}
+
 .row {
   display: flex;
   align-items: center;

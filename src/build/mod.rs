@@ -6,24 +6,44 @@ use thiserror::Error;
 
 mod item;
 mod level;
+mod penalty;
 mod request;
 
 pub use item::{ItemText, parse_item_text};
 pub use level::character_level;
+pub use penalty::ResistPenalty;
 pub use request::{Request, read_request};
 
-/// The XML text of a build, as PoB saves it.
+/// The XML text of a build, as PoB saves it, plus the act penalty to use in place of its own.
 #[derive(Debug, Clone)]
-pub struct BuildXml(String);
+pub struct BuildXml {
+    text: String,
+    resist_penalty: Option<ResistPenalty>,
+}
 
 impl BuildXml {
     pub fn as_str(&self) -> &str {
-        &self.0
+        &self.text
+    }
+
+    /// None keeps the penalty saved in the build.
+    pub fn with_resist_penalty(self, penalty: Option<ResistPenalty>) -> Self {
+        Self {
+            resist_penalty: penalty,
+            ..self
+        }
+    }
+
+    pub(crate) fn resist_penalty(&self) -> Option<ResistPenalty> {
+        self.resist_penalty
     }
 
     #[cfg(test)]
     pub(crate) fn for_test(text: &str) -> Self {
-        Self(text.to_owned())
+        Self {
+            text: text.to_owned(),
+            resist_penalty: None,
+        }
     }
 }
 
@@ -54,7 +74,10 @@ pub fn decode_export_code(code: &str) -> Result<BuildXml, BuildError> {
     if !after_xml_declaration(&text).starts_with("<PathOfBuilding2") {
         return Err(BuildError::NotPobXml);
     }
-    Ok(BuildXml(text))
+    Ok(BuildXml {
+        text,
+        resist_penalty: None,
+    })
 }
 
 fn after_xml_declaration(text: &str) -> &str {
@@ -128,5 +151,22 @@ mod tests {
         let xml = decode_export_code("eJyzCUgsyfBPcyrNzEnJzEs3UsizVTI0UtK3AwBv0we+").unwrap();
 
         assert_eq!(xml.as_str(), "<PathOfBuilding2 n=\"12\"/>");
+    }
+
+    #[test]
+    fn decoded_build_has_no_resist_penalty() {
+        let xml = decode_export_code(EMPTY_BUILD_CODE).unwrap();
+
+        assert_eq!(xml.resist_penalty(), None);
+    }
+
+    #[test]
+    fn with_resist_penalty_act2_reads_back_act2() {
+        let xml = BuildXml::for_test("x").with_resist_penalty(Some(ResistPenalty::Act2));
+
+        assert_eq!(
+            (xml.as_str(), xml.resist_penalty()),
+            ("x", Some(ResistPenalty::Act2))
+        );
     }
 }

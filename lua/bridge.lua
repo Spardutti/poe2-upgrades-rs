@@ -14,7 +14,9 @@ io.read = function() return nil end -- HeadlessWrapper blocks on stdin after a s
 dofile("HeadlessWrapper.lua")
 io.read = real_read
 local dkjson = require("dkjson")
-local same_kind_bases = dofile(arg[0]:gsub("[^/\\]+$", "") .. "bases.lua")
+local lua_dir = arg[0]:gsub("[^/\\]+$", "")
+local same_kind_bases = dofile(lua_dir .. "bases.lua")
+local stats_from = dofile(lua_dir .. "stats.lua")
 
 local function reply(value)
 	replies:write(dkjson.encode(value), "\n")
@@ -32,33 +34,13 @@ local function take_prompt()
 	return prompt
 end
 
-local function stats_from(out)
-	return {
-		combined_dps = out.CombinedDPS or 0,
-		life = out.Life or 0,
-		fire_res = out.FireResist or 0,
-		cold_res = out.ColdResist or 0,
-		lightning_res = out.LightningResist or 0,
-		chaos_res = out.ChaosResist or 0,
-		total_ehp = out.TotalEHP or 0,
-		spirit_unreserved = out.SpiritUnreserved or 0,
-		missing_fire_res = out.MissingFireResist or 0,
-		missing_cold_res = out.MissingColdResist or 0,
-		missing_lightning_res = out.MissingLightningResist or 0,
-		missing_chaos_res = out.MissingChaosResist or 0,
-		chaos_immune = out.ChaosInoculation == true,
-		attributes = {
-			str = out.Str or 0,
-			dex = out.Dex or 0,
-			int = out.Int or 0,
-			req_str = out.ReqStr or 0,
-			req_dex = out.ReqDex or 0,
-			req_int = out.ReqInt or 0,
-		},
-	}
+-- Same as ImportTab picking the penalty from the character's act; OnFrame recalculates.
+local function apply_resist_penalty(build, index)
+	build.configTab.varControls["resistancePenalty"]:SetSel(index)
+	runCallback("OnFrame")
 end
 
-local function stats_of(xml)
+local function stats_of(xml, resist_penalty)
 	local main = __mainObject__.main
 	take_prompt()
 	loadBuildFromXML(xml)
@@ -66,7 +48,11 @@ local function stats_of(xml)
 	if prompt or main.mode ~= "BUILD" then
 		error(plain(prompt or "PoB closed the build"), 0)
 	end
-	return stats_from(main.modes["BUILD"].calcsTab.mainOutput)
+	local build = main.modes["BUILD"]
+	if resist_penalty then
+		apply_resist_penalty(build, resist_penalty)
+	end
+	return stats_from(build.calcsTab.mainOutput)
 end
 
 -- Same slot filter as ItemsTab:AddItemTooltip; its limited-unique rules are not copied.
@@ -84,8 +70,8 @@ local function slots_for(items_tab, item, weapon_set)
 end
 
 -- calcFunc with repSlotName/repItem is PoB's what-if calculator: the loaded build is never edited.
-local function trial_of(xml, raw)
-	local before = stats_of(xml)
+local function trial_of(xml, raw, resist_penalty)
+	local before = stats_of(xml, resist_penalty)
 	local item = new("Item"):Item(raw)
 	if not item.base then
 		return nil
@@ -162,18 +148,22 @@ local function handle(line)
 	if type(request) ~= "table" or type(request.xml) ~= "string" then
 		return { error = "request needs an xml string" }
 	end
+	local resist_penalty = request.resist_penalty
+	if resist_penalty ~= nil and type(resist_penalty) ~= "number" then
+		return { error = "resist_penalty must be a number" }
+	end
 	if type(request.slot) == "string" then
 		local ok, result = pcall(slot_item_of, request.xml, request.slot)
 		return ok and { slot_item = result } or { error = tostring(result) }
 	end
 	if type(request.item) == "string" then
-		local ok, result = pcall(trial_of, request.xml, request.item)
+		local ok, result = pcall(trial_of, request.xml, request.item, resist_penalty)
 		if ok and result == nil then
 			return "unreadable_item"
 		end
 		return ok and { trial = result } or { error = tostring(result) }
 	end
-	local ok, result = pcall(stats_of, request.xml)
+	local ok, result = pcall(stats_of, request.xml, resist_penalty)
 	if not ok then
 		return { error = tostring(result) }
 	end
