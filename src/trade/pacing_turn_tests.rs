@@ -4,14 +4,13 @@ use std::sync::{Arc, Barrier};
 
 const REPLY_AFTER: Duration = Duration::from_millis(300);
 
-fn call_and_reply(pacer: &Pacer, start: &Barrier) -> Duration {
+fn call_and_reply(pacer: &Pacer, start: &Barrier) -> Instant {
     start.wait();
-    let began = Instant::now();
     let turn = pacer.before_call().unwrap();
-    let waited = began.elapsed();
+    let got_turn = Instant::now();
     thread::sleep(REPLY_AFTER);
     turn.after_reply(&HeaderMap::new());
-    waited
+    got_turn
 }
 
 #[test]
@@ -25,12 +24,37 @@ fn a_second_call_fired_together_waits_for_the_first_reply() {
             thread::spawn(move || call_and_reply(&pacer, &start))
         })
         .collect();
-    let slower = callers.into_iter().map(|c| c.join().unwrap()).max();
+    let mut turns: Vec<Instant> = callers.into_iter().map(|c| c.join().unwrap()).collect();
+    turns.sort();
+    let gap = turns[1] - turns[0];
 
-    assert!(
-        slower.unwrap() >= REPLY_AFTER,
-        "both calls went at once: {slower:?}"
-    );
+    assert!(gap >= REPLY_AFTER, "both calls went at once: {gap:?}");
+}
+
+fn a_20_s_ban() -> HeaderMap {
+    let mut headers = HeaderMap::new();
+    headers.insert("x-rate-limit-rules", "Ip".parse().unwrap());
+    headers.insert("x-rate-limit-ip", "12:4:20".parse().unwrap());
+    headers.insert("x-rate-limit-ip-state", "13:4:20".parse().unwrap());
+    headers
+}
+
+#[test]
+fn every_waiting_call_fails_fast_when_the_reply_announces_a_long_ban() {
+    let pacer = Arc::new(Pacer::default());
+    let turn = pacer.before_call().unwrap();
+    let (done, finished) = mpsc::channel();
+    for _ in 0..2 {
+        let (pacer, done) = (pacer.clone(), done.clone());
+        thread::spawn(move || done.send(pacer.before_call().is_err()).unwrap());
+    }
+    thread::sleep(Duration::from_millis(100));
+
+    turn.after_reply(&a_20_s_ban());
+    let first = finished.recv_timeout(Duration::from_secs(2));
+    let second = finished.recv_timeout(Duration::from_secs(2));
+
+    assert_eq!((first, second), (Ok(true), Ok(true)));
 }
 
 #[test]

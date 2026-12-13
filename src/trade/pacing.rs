@@ -65,7 +65,7 @@ impl Turn<'_> {
 impl Drop for Turn<'_> {
     fn drop(&mut self) {
         self.pacer.lock().in_flight = false;
-        self.pacer.turn_freed.notify_one();
+        self.pacer.turn_freed.notify_all();
     }
 }
 
