@@ -3,7 +3,6 @@ mod app;
 use crate::pob::{PobPaths, PobWorker};
 use app::UpgradeApp;
 
-/// Opens the one window and blocks until it closes.
 pub fn run(paths: PobPaths) -> anyhow::Result<()> {
     let worker = PobWorker::spawn(paths);
     eframe::run_native(

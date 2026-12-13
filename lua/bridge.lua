@@ -1,5 +1,4 @@
--- Runs from PoB's src dir. Reads one {"xml": ...} line per build, writes one JSON reply line.
--- stdout carries replies only, so PoB's own print() and io.write go to stderr.
+-- stdout carries one JSON reply per request line, so PoB's own print() and io.write go to stderr.
 local replies = io.stdout
 io.output(io.stderr)
 function print(...)
@@ -10,7 +9,10 @@ function print(...)
 	io.stderr:write(table.concat(parts, "\t"), "\n")
 end
 
+local real_read = io.read
+io.read = function() return nil end -- HeadlessWrapper blocks on stdin after a startup error
 dofile("HeadlessWrapper.lua")
+io.read = real_read
 local dkjson = require("dkjson")
 
 local function reply(value)
@@ -18,9 +20,26 @@ local function reply(value)
 	replies:flush()
 end
 
+local function plain(prompt)
+	local text = tostring(prompt):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+	return (text:gsub("\nPress .*$", ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function take_prompt()
+	local prompt = __mainObject__.promptMsg
+	__mainObject__.promptMsg = nil
+	return prompt
+end
+
 local function stats_of(xml)
+	local main = __mainObject__.main
+	take_prompt()
 	loadBuildFromXML(xml)
-	local out = build.calcsTab.mainOutput
+	local prompt = take_prompt()
+	if prompt or main.mode ~= "BUILD" then
+		error(plain(prompt or "PoB closed the build"), 0)
+	end
+	local out = main.modes["BUILD"].calcsTab.mainOutput
 	return {
 		combined_dps = out.CombinedDPS or 0,
 		life = out.Life or 0,
@@ -44,7 +63,7 @@ local function handle(line)
 end
 
 if not build then
-	reply({ error = "PoB did not start: " .. tostring(__mainObject__.promptMsg) })
+	reply({ error = "PoB did not start: " .. plain(__mainObject__.promptMsg) })
 	return
 end
 reply("ready")

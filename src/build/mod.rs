@@ -5,7 +5,7 @@ use std::io::Read;
 use thiserror::Error;
 
 /// The XML text of a build, as PoB saves it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug)]
 pub struct BuildXml(String);
 
 impl BuildXml {
@@ -31,20 +31,28 @@ pub enum BuildError {
     NotPobXml,
 }
 
-/// Turns a pasted PoB export code (url-safe base64 of zlib data) into build XML.
+/// Turns a pasted PoB export code (base64 of zlib data, either alphabet) into build XML.
 pub fn decode_export_code(code: &str) -> Result<BuildXml, BuildError> {
     let code = code.trim();
     if code.is_empty() {
         return Err(BuildError::Empty);
     }
-    let packed = URL_SAFE_PAD_INDIFFERENT.decode(code)?;
+    let packed = URL_SAFE_PAD_INDIFFERENT.decode(code.replace('+', "-").replace('/', "_"))?;
     let mut bytes = Vec::new();
     ZlibDecoder::new(packed.as_slice()).read_to_end(&mut bytes)?;
     let text = String::from_utf8(bytes).map_err(|_| BuildError::NotPobXml)?;
-    if !(text.starts_with("<?xml") || text.starts_with("<PathOfBuilding2")) {
+    if !after_xml_declaration(&text).starts_with("<PathOfBuilding2") {
         return Err(BuildError::NotPobXml);
     }
     Ok(BuildXml(text))
+}
+
+fn after_xml_declaration(text: &str) -> &str {
+    let body = match text.strip_prefix("<?xml") {
+        Some(rest) => rest.split_once("?>").map_or("", |(_, after)| after),
+        None => text,
+    };
+    body.trim_start()
 }
 
 #[cfg(test)]
@@ -93,5 +101,22 @@ mod tests {
         let result = decode_export_code("eJzLSM3JyQcABiwCFQ==");
 
         assert!(matches!(result, Err(BuildError::NotPobXml)));
+    }
+
+    #[test]
+    fn rejects_poe1_build_xml() {
+        let poe1 = "eJyzsa_IzVEoSy0qzszPs1Uy1DNQsrezCUgsyfBPcyrNzEnJzEu3s9FHEwAA720Sgw==";
+
+        assert!(matches!(
+            decode_export_code(poe1),
+            Err(BuildError::NotPobXml)
+        ));
+    }
+
+    #[test]
+    fn decodes_code_in_standard_base64_alphabet() {
+        let xml = decode_export_code("eJyzCUgsyfBPcyrNzEnJzEs3UsizVTI0UtK3AwBv0we+").unwrap();
+
+        assert_eq!(xml.as_str(), "<PathOfBuilding2 n=\"12\"/>");
     }
 }

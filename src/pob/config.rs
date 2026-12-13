@@ -2,7 +2,7 @@ use super::PobError;
 use std::path::{Path, PathBuf};
 
 /// Where the setup script put LuaJIT, PoB and lua-utf8, plus our bridge script.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct PobPaths {
     pub luajit: PathBuf,
     pub pob_root: PathBuf,
@@ -22,7 +22,6 @@ impl PobPaths {
         }
     }
 
-    /// Fails with the first path that does not exist.
     pub fn check(&self) -> Result<(), PobError> {
         let wrapper = self.pob_root.join("src/HeadlessWrapper.lua");
         [&self.luajit, &wrapper, &self.lua_utf8, &self.bridge]

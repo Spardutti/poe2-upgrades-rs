@@ -10,7 +10,6 @@ struct Job {
     reply: Sender<CalcReply>,
 }
 
-/// The one owner of the PoB process; other code sends it builds over a channel.
 #[derive(Debug)]
 pub struct PobWorker {
     jobs: Sender<Job>,

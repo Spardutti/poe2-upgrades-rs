@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Fetches and builds what the app runs PoB with, into vendor/. Safe to run again.
 set -euo pipefail
 
 POB_TAG="v0.25.0"
