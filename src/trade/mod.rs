@@ -8,6 +8,7 @@ mod hideout;
 mod item_text;
 mod listing;
 mod lower_base;
+mod mod_weights;
 mod move_speed;
 mod pacing;
 mod price_cap;
@@ -21,6 +22,7 @@ mod stat_index;
 mod target_mods;
 #[cfg(test)]
 mod test_listing;
+mod weight_cache;
 
 pub use base_mode::BaseMode;
 pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board};
@@ -30,6 +32,7 @@ pub use hidden::HiddenCounts;
 pub use hideout::visit_hideout;
 pub use listing::{Listing, Price};
 pub use lower_base::{LowerBaseOffer, SearchReply, swap_base};
+pub use mod_weights::{ModWeights, WeighJob, weigh_mods};
 pub use move_speed::{SpeedDrop, item_move_speed};
 pub use price_cap::{PriceCap, price_cap};
 pub use query::{Budget, Currency, Sellers, Sort};
@@ -39,3 +42,4 @@ pub use score::{Progress, Score, ScoreJob, score_listings};
 pub use search::{SearchOutcome, SearchRequest, run_search};
 pub use session::Session;
 pub use stat_index::StatIndex;
+pub use weight_cache::WeightCache;

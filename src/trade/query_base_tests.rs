@@ -1,4 +1,5 @@
 use super::*;
+use crate::trade::ModWeights;
 
 fn base_type(base: BaseMode) -> Value {
     let request = SearchRequest {
@@ -26,6 +27,7 @@ fn similar_filters(sub_type: Option<&str>) -> (Value, Value) {
     target.sub_type = sub_type.map(str::to_owned);
     let request = SearchRequest {
         base: BaseMode::Similar,
+        weights: ModWeights::default(),
         ..request(target)
     };
     let body = build_query(&request, &stats(), Sort::Likeness)
@@ -60,6 +62,7 @@ fn similar_on_unique_energy_shield_robe_sends_no_equipment_filters() {
     target.sub_type = Some("Energy Shield".to_owned());
     let request = SearchRequest {
         base: BaseMode::Similar,
+        weights: ModWeights::default(),
         ..request(target)
     };
     let body = build_query(&request, &stats(), Sort::Likeness)

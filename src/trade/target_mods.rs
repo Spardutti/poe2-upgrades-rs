@@ -6,6 +6,7 @@ use std::borrow::Cow;
 /// One target line the trade site knows: its ids, its rolled value, and whether a listing must have it.
 #[derive(Debug, PartialEq)]
 pub(crate) struct TargetMod {
+    pub line: String,
     pub ids: Vec<String>,
     pub value: Option<f64>,
     pub required: bool,
@@ -43,6 +44,7 @@ pub(crate) fn read_target_mods(target: &SlotItem, stats: &StatIndex) -> TargetMo
             continue;
         }
         read.mods.push(TargetMod {
+            line: line.clone(),
             ids: ids.to_vec(),
             value: line_value(line),
             required: is_skill_levels(line),

@@ -2,11 +2,11 @@ use crate::login_commands::session_of;
 use crate::trade_form::{TradeForm, boots_speed, check_budget, read_form};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Board, League, LowerBaseOffer, Progress, Rates, ScoreJob, SearchOutcome, SearchReply,
-    StatIndex, TradeClient, TradeError, TradeReport, build_board, run_search, score_listings,
-    visit_hideout as travel,
+    Board, League, LowerBaseOffer, ModWeights, Progress, Rates, ScoreJob, SearchOutcome,
+    SearchReply, StatIndex, TradeClient, TradeError, TradeReport, WeighJob, WeightCache,
+    build_board, run_search, score_listings, visit_hideout as travel, weigh_mods,
 };
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
@@ -15,6 +15,7 @@ use tauri::{AppHandle, Manager, State};
 pub struct TradeState {
     client: TradeClient,
     stats: Arc<Mutex<Option<Arc<StatIndex>>>>,
+    weights: Arc<OnceLock<WeightCache>>,
 }
 
 impl TradeState {
@@ -22,6 +23,7 @@ impl TradeState {
         Self {
             client: TradeClient::anonymous(),
             stats: Arc::new(Mutex::new(None)),
+            weights: Arc::default(),
         }
     }
 
@@ -34,6 +36,20 @@ impl TradeState {
         let index = Arc::new(StatIndex::from_json(&json).map_err(|e| e.to_string())?);
         *self.stats.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::clone(&index));
         Ok(index)
+    }
+
+    fn weights_for(&self, app: &AppHandle, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
+        let worker = app.state::<PobWorker>();
+        self.weight_cache(app)
+            .get_or_weigh(job, || weigh_mods(&worker, stats, job))
+    }
+
+    /// Loaded on first use; the file sits in the app's data folder.
+    fn weight_cache(&self, app: &AppHandle) -> &WeightCache {
+        self.weights.get_or_init(|| {
+            let folder = app.path().app_data_dir().unwrap_or_default();
+            WeightCache::load(folder.join("mod_weights.json"))
+        })
     }
 
     fn cached_stats(&self) -> Option<Arc<StatIndex>> {
@@ -78,6 +94,12 @@ pub async fn search_trade(
     let state = state.inner().clone();
     blocking(move || {
         let stats = state.stats()?;
+        let job = WeighJob {
+            current: &current,
+            slot: &form.slot,
+            target: &request.target,
+        };
+        request.weights = state.weights_for(&app, &stats, &job);
         let mut found = match run_search(&client, &stats, &request) {
             Ok(found) => found,
             Err(error) => return offer_or_error(error),

@@ -1,5 +1,6 @@
 use super::*;
 use crate::pob::SlotItem;
+use crate::trade::ModWeights;
 
 const FIRE: &str = "explicit.stat_3372524247";
 const LIFE: &str = "explicit.stat_3299347043";
@@ -46,6 +47,7 @@ fn request(target: SlotItem) -> SearchRequest {
         max_level: None,
         min_move_speed: None,
         base: BaseMode::Any,
+        weights: ModWeights::default(),
     }
 }
 
@@ -67,6 +69,9 @@ mod speed;
 
 #[path = "query_base_tests.rs"]
 mod base;
+
+#[path = "query_weights_tests.rs"]
+mod weights;
 
 #[path = "query_budget_tests.rs"]
 mod budget;

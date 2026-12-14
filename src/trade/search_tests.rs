@@ -1,4 +1,5 @@
 use super::*;
+use crate::trade::ModWeights;
 use crate::trade::test_listing::listing;
 use serde_json::Value;
 use std::cell::RefCell;
@@ -78,6 +79,7 @@ fn request(rarity: Rarity) -> SearchRequest {
         max_level: None,
         min_move_speed: None,
         base: BaseMode::Any,
+        weights: ModWeights::default(),
     }
 }
 

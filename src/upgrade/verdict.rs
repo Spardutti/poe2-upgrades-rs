@@ -1,5 +1,4 @@
-use super::gain::{Gain, percent_change};
-use super::res_points::res_points;
+use super::gain::Gain;
 use super::resist::{ResistFlag, resist_flags};
 use crate::pob::BuildStats;
 use serde::Serialize;
@@ -24,11 +23,7 @@ const EHP_PER_DPS_LOST: f64 = 10.0;
 
 /// Hides a swap that leaves spirit short or trades badly (1% EHP needs 3% DPS, 1% DPS needs 10% EHP); flags resist drops.
 pub fn judge(before: &BuildStats, after: &BuildStats) -> Verdict {
-    let gain = Gain {
-        dps_pct: percent_change(before.combined_dps, after.combined_dps),
-        ehp_pct: percent_change(before.total_ehp, after.total_ehp),
-        res_points: res_points(before, after),
-    };
+    let gain = Gain::between(before, after);
     match hide_reason(before, after, gain) {
         Some(reason) => Verdict::Hidden { reason },
         None => Verdict::Shown {

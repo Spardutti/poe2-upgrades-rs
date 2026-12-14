@@ -1,0 +1,121 @@
+use super::StatIndex;
+use super::target_mods::read_target_mods;
+use crate::build::{BuildXml, parse_item_text};
+use crate::pob::{BuildStats, PobWorker, Rarity, SlotItem};
+use crate::upgrade::Gain;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+const SEPARATOR: &str = "--------";
+
+/// What one point of each target mod line is worth to the build; empty keeps the 1/value weights.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ModWeights(HashMap<String, f64>);
+
+impl ModWeights {
+    pub(crate) fn per_point(&self, line: &str) -> Option<f64> {
+        self.0.get(line).copied()
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+#[derive(Debug)]
+pub struct WeighJob<'a> {
+    pub current: &'a BuildXml,
+    pub slot: &'a str,
+    pub target: &'a SlotItem,
+}
+
+/// One PoB trial with the whole target, then one per mod line without it; a failed trial gives empty weights.
+pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
+    if job.target.rarity == Rarity::Unique {
+        return ModWeights::default();
+    }
+    let full = slot_item_text(job.target);
+    let Some(with) = trial(worker, job, &full) else {
+        return ModWeights::default();
+    };
+    let mut weights = HashMap::new();
+    for target_mod in read_target_mods(job.target, stats).mods {
+        let Some(without) = trial(worker, job, &without_line(&full, &target_mod.line)) else {
+            return ModWeights::default();
+        };
+        let worth = worth_per_point(&with, &without, target_mod.value);
+        weights.insert(target_mod.line, worth);
+    }
+    if weights.values().all(|worth| *worth == 0.0) {
+        return ModWeights::default();
+    }
+    ModWeights(weights)
+}
+
+fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStats> {
+    let item = parse_item_text(text).ok()?;
+    let trial = worker
+        .try_item(job.current.clone(), item)
+        .recv()
+        .ok()?
+        .ok()?;
+    let fit = trial.slots.into_iter().find(|fit| fit.slot == job.slot)?;
+    Some(fit.stats)
+}
+
+fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) -> f64 {
+    let gain = Gain::between(without, with);
+    let worth = gain.dps_pct + gain.ehp_score();
+    (worth / value.unwrap_or(1.0)).max(0.0)
+}
+
+fn slot_item_text(target: &SlotItem) -> String {
+    let rarity = match target.rarity {
+        Rarity::Normal => "Normal",
+        Rarity::Magic => "Magic",
+        Rarity::Rare => "Rare",
+        Rarity::Unique => "Unique",
+        Rarity::Relic => "Relic",
+    };
+    let mut lines = vec![format!("Rarity: {rarity}"), target.name.clone()];
+    if target.name != target.base && matches!(target.rarity, Rarity::Rare | Rarity::Unique) {
+        lines.push(target.base.clone());
+    }
+    let sections = [
+        (&target.enchants, " (enchant)"),
+        (&target.runes, " (rune)"),
+        (&target.implicits, " (implicit)"),
+        (&target.explicits, ""),
+    ];
+    for (mods, mark) in sections {
+        if mods.is_empty() {
+            continue;
+        }
+        lines.push(SEPARATOR.to_owned());
+        lines.extend(mods.iter().map(|line| format!("{line}{mark}")));
+    }
+    lines.join("\n")
+}
+
+/// Also drops a separator left with nothing after it.
+fn without_line(text: &str, line: &str) -> String {
+    let implicit = format!("{line} (implicit)");
+    let mut kept: Vec<&str> = Vec::new();
+    for next in text
+        .lines()
+        .filter(|next| *next != line && *next != implicit)
+    {
+        if next == SEPARATOR && kept.last() == Some(&SEPARATOR) {
+            continue;
+        }
+        kept.push(next);
+    }
+    if kept.last() == Some(&SEPARATOR) {
+        kept.pop();
+    }
+    kept.join("\n")
+}
+
+#[cfg(test)]
+#[path = "mod_weights_tests.rs"]
+mod tests;
