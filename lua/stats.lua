@@ -2,6 +2,7 @@ return function(out)
 	return {
 		combined_dps = out.CombinedDPS or 0,
 		life = out.Life or 0,
+		energy_shield = out.EnergyShield or 0,
 		fire_res = out.FireResist or 0,
 		cold_res = out.ColdResist or 0,
 		lightning_res = out.LightningResist or 0,

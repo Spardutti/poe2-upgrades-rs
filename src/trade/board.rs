@@ -15,6 +15,7 @@ pub struct ScoredListing {
     pub attribute_flags: Vec<AttributeFlag>,
     pub slower: Option<SpeedDrop>,
     pub losses: Vec<StatChange>,
+    pub totals: Vec<StatChange>,
     pub price: Option<f64>,
 }
 
@@ -110,6 +111,7 @@ impl Board {
             attribute_flags,
             slower,
             losses,
+            totals,
         } = score
         else {
             self.record(listing, score);
@@ -126,6 +128,7 @@ impl Board {
             attribute_flags,
             slower,
             losses,
+            totals,
             price,
         })
     }

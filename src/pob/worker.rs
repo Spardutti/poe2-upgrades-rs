@@ -1,4 +1,4 @@
-use super::{BuildStats, ItemTrial, PobError, PobPaths, PobProcess, SlotItem};
+use super::{BuildStats, GearSlot, ItemTrial, PobError, PobPaths, PobProcess, SlotItem};
 use crate::build::{BuildXml, ItemText};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
@@ -17,6 +17,10 @@ enum Job {
         xml: BuildXml,
         slot: String,
         reply: Sender<Result<Option<SlotItem>, PobError>>,
+    },
+    Gear {
+        xml: BuildXml,
+        reply: Sender<Result<Vec<GearSlot>, PobError>>,
     },
 }
 
@@ -74,6 +78,17 @@ impl PobWorker {
         }
         answer
     }
+
+    /// Like calc, for PobProcess::gear.
+    pub fn gear(&self, xml: BuildXml) -> Receiver<Result<Vec<GearSlot>, PobError>> {
+        let (reply, answer) = mpsc::channel();
+        if let Err(failed) = self.jobs.send(Job::Gear { xml, reply })
+            && let Job::Gear { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
+        }
+        answer
+    }
 }
 
 fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
@@ -86,6 +101,9 @@ fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
         }
         Job::SlotItem { xml, slot, reply } => {
             let _ = reply.send(with_pob(paths, process, |pob| pob.slot_item(&xml, &slot)));
+        }
+        Job::Gear { xml, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.gear(&xml)));
         }
     }
 }
@@ -116,6 +134,7 @@ impl std::fmt::Debug for Job {
             Job::Calc { xml, .. } => ("Calc", xml),
             Job::Trial { xml, .. } => ("Trial", xml),
             Job::SlotItem { xml, .. } => ("SlotItem", xml),
+            Job::Gear { xml, .. } => ("Gear", xml),
         };
         f.debug_struct(kind)
             .field("xml_len", &xml.as_str().len())

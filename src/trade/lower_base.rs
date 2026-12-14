@@ -1,4 +1,4 @@
-use super::{TradeError, TradeReport};
+use super::{ListedReport, TradeError, TradeReport};
 use crate::pob::{BaseChoice, Rarity, SlotItem};
 use serde::Serialize;
 
@@ -8,6 +8,7 @@ use serde::Serialize;
 pub enum SearchReply {
     Done(Box<TradeReport>),
     LowerBase(LowerBaseOffer),
+    Listed(Box<ListedReport>),
 }
 
 #[derive(Debug, PartialEq, Serialize)]

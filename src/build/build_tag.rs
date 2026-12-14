@@ -1,10 +1,22 @@
 /// The value of name="..." on the build's <Build> tag.
 pub(crate) fn build_attribute<'a>(text: &'a str, name: &str) -> Option<&'a str> {
-    let start = text.match_indices("<Build").find_map(|(at, _)| {
-        let after = text[at + "<Build".len()..].chars().next()?;
-        after.is_whitespace().then_some(at)
-    })?;
-    let tag = &text[start..start + text[start..].find('>')?];
+    let (_, tag) = *tags(text, "Build").first()?;
+    tag_attribute(tag, name)
+}
+
+/// Each opening tag named element, as (offset, text up to its '>'), in file order.
+pub(crate) fn tags<'a>(text: &'a str, element: &str) -> Vec<(usize, &'a str)> {
+    let open = format!("<{element}");
+    text.match_indices(open.as_str())
+        .filter(|(at, _)| {
+            let after = text[at + open.len()..].chars().next();
+            after.is_some_and(char::is_whitespace)
+        })
+        .filter_map(|(at, _)| Some((at, &text[at..at + text[at..].find('>')?])))
+        .collect()
+}
+
+pub(crate) fn tag_attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     let prefix = format!("{name}=\"");
     let (at, _) = tag
         .match_indices(prefix.as_str())

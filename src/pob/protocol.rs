@@ -1,6 +1,6 @@
 use super::PobError;
-use super::SlotItem;
 use super::stats::{BuildStats, ItemTrial};
+use super::{GearSlot, SlotItem};
 use crate::build::{BuildXml, ItemText, ResistPenalty};
 use serde::{Deserialize, Serialize};
 
@@ -12,6 +12,7 @@ pub(crate) enum Reply {
     Stats(BuildStats),
     Trial(ItemTrial),
     SlotItem(Option<SlotItem>),
+    Gear(Vec<GearSlot>),
     UnreadableItem,
     Error(String),
 }
@@ -25,6 +26,8 @@ struct Request<'a> {
     slot: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     resist_penalty: Option<u8>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    gear: bool,
 }
 
 impl Request<'_> {
@@ -42,6 +45,7 @@ pub(crate) fn encode_request(xml: &BuildXml) -> String {
         item: None,
         slot: None,
         resist_penalty: pob_penalty(xml),
+        gear: false,
     };
     request.to_line()
 }
@@ -53,6 +57,7 @@ pub(crate) fn encode_slot_item_request(xml: &BuildXml, slot: &str) -> String {
         item: None,
         slot: Some(slot),
         resist_penalty: None,
+        gear: false,
     };
     request.to_line()
 }
@@ -64,6 +69,19 @@ pub(crate) fn encode_trial_request(xml: &BuildXml, item: &ItemText) -> String {
         item: Some(item.as_str()),
         slot: None,
         resist_penalty: pob_penalty(xml),
+        gear: false,
+    };
+    request.to_line()
+}
+
+/// Asks the bridge for every gear slot of the build in one load.
+pub(crate) fn encode_gear_request(xml: &BuildXml) -> String {
+    let request = Request {
+        xml: xml.as_str(),
+        item: None,
+        slot: None,
+        resist_penalty: None,
+        gear: true,
     };
     request.to_line()
 }

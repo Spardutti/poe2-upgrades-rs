@@ -14,6 +14,7 @@ fn upgrade(dps_pct: f64) -> Score {
         attribute_flags: Vec::new(),
         slower: None,
         losses: Vec::new(),
+        totals: Vec::new(),
     }
 }
 
@@ -147,6 +148,7 @@ fn slower_upgrade(dps_pct: f64) -> Score {
         attribute_flags: Vec::new(),
         slower: Some(DROP),
         losses: Vec::new(),
+        totals: Vec::new(),
     }
 }
 

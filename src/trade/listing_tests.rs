@@ -147,3 +147,35 @@ fn boots_with_only_fractured_30_speed_read_listing_move_speed_30() {
 
     assert_eq!(crate::trade::move_speed::listing_move_speed(&listing), 30.0);
 }
+
+#[test]
+fn dusk_finger_keeps_its_poecdn_icon_url() {
+    let first = &parse_fetch(FIXTURE).unwrap()[0];
+
+    assert_eq!(
+        first.icon.as_deref(),
+        Some("https://web.poecdn.com/gen/image/WzI1LDE0/abc123/Ring.png")
+    );
+}
+
+#[test]
+fn dusk_finger_reads_item_level_47_and_requires_level_40() {
+    let first = &parse_fetch(FIXTURE).unwrap()[0];
+
+    assert_eq!(
+        (first.item_level, first.required_level),
+        (Some(47), Some(40))
+    );
+}
+
+#[test]
+fn a_listing_without_icon_or_requirements_has_neither() {
+    let json = r#"{"result":[{"id":"a","listing":{"price":null,"account":{"name":"s"}},"item":{"rarity":"Rare","name":"","typeLine":"Topaz Ring","baseType":"Topaz Ring"}}]}"#;
+
+    let only = &parse_fetch(json).unwrap()[0];
+
+    assert_eq!(
+        (only.icon.as_deref(), only.item_level, only.required_level),
+        (None, None, None)
+    );
+}

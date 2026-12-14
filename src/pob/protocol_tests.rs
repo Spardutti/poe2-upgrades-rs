@@ -1,6 +1,6 @@
 use super::*;
 use crate::build::{ResistPenalty, parse_item_text};
-use crate::pob::{BaseChoice, Rarity};
+use crate::pob::{BaseChoice, GearSlot, Rarity};
 
 const STATS: &str = r#"{"combined_dps":1,"life":2,"fire_res":3,"cold_res":4,"lightning_res":5,"chaos_res":6,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false}"#;
 
@@ -37,6 +37,7 @@ fn parses_stats_reply() {
         chaos_res: -10.0,
         total_ehp: 9000.0,
         spirit_unreserved: 12.0,
+        energy_shield: 0.0,
         missing_fire_res: 0.0,
         missing_cold_res: 0.0,
         missing_lightning_res: 5.0,
@@ -174,4 +175,23 @@ fn slot_request_leaves_out_the_resist_penalty() {
         encode_slot_item_request(&xml, "Boots"),
         "{\"xml\":\"x\",\"slot\":\"Boots\"}\n"
     );
+}
+
+#[test]
+fn gear_request_sends_gear_true_with_the_xml() {
+    let xml = BuildXml::for_test("x").with_resist_penalty(Some(ResistPenalty::Act3));
+
+    assert_eq!(encode_gear_request(&xml), "{\"xml\":\"x\",\"gear\":true}\n");
+}
+
+#[test]
+fn a_gear_reply_with_an_empty_helmet_parses_to_one_slot() {
+    let line = r#"{"gear":[{"slot":"Helmet","item":null,"locked":false}]}"#;
+
+    let expected = GearSlot {
+        slot: "Helmet".to_owned(),
+        item: None,
+        locked: false,
+    };
+    assert_eq!(parse_reply(line).unwrap(), Reply::Gear(vec![expected]));
 }

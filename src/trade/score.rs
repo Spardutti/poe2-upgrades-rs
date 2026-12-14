@@ -5,7 +5,7 @@ use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{BuildStats, ItemTrial, PobError, PobWorker};
 use crate::upgrade::{
     AttributeFlag, Gain, HideReason, ResistFlag, StatChange, Verdict, attribute_flags, judge,
-    losses, resist_flags,
+    losses, resist_flags, stat_changes,
 };
 use serde::Serialize;
 
@@ -19,6 +19,8 @@ pub enum Score {
         slower: Option<SpeedDrop>,
         /// Filled only for a copy of the target's unique.
         losses: Vec<StatChange>,
+        /// Every stat before and after, for the totals the listing shows.
+        totals: Vec<StatChange>,
     },
     NotUpgrade {
         reason: HideReason,
@@ -97,7 +99,7 @@ fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
 fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
     let (before, after) = match fitting(trial, slot) {
         Ok(pair) => pair,
-        Err(cant) => return cant,
+        Err(message) => return Score::CantScore { message },
     };
     match judge(&before, &after) {
         Verdict::Shown { gain, flags } => Score::Upgrade {
@@ -106,6 +108,7 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
             attribute_flags: attribute_flags(&before, &after),
             slower: None,
             losses: Vec::new(),
+            totals: stat_changes(&before, &after),
         },
         Verdict::Hidden { reason } => Score::NotUpgrade { reason },
     }
@@ -115,7 +118,7 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
 fn copy_score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
     let (before, after) = match fitting(trial, slot) {
         Ok(pair) => pair,
-        Err(cant) => return cant,
+        Err(message) => return Score::CantScore { message },
     };
     Score::Upgrade {
         gain: Gain::between(&before, &after),
@@ -123,21 +126,18 @@ fn copy_score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
         attribute_flags: attribute_flags(&before, &after),
         slower: None,
         losses: losses(&before, &after),
+        totals: stat_changes(&before, &after),
     }
 }
 
-/// The build before, then with the listing in slot; CantScore on a PoB error or a listing that does not fit.
+/// The build before, then with the listing in slot; the message on a PoB error or a listing that does not fit.
 fn fitting(
     trial: Result<ItemTrial, PobError>,
     slot: &str,
-) -> Result<(BuildStats, BuildStats), Score> {
-    let trial = trial.map_err(|error| Score::CantScore {
-        message: error.to_string(),
-    })?;
+) -> Result<(BuildStats, BuildStats), String> {
+    let trial = trial.map_err(|error| error.to_string())?;
     let fit = trial.slots.into_iter().find(|fit| fit.slot == slot);
-    let fit = fit.ok_or_else(|| Score::CantScore {
-        message: format!("does not fit {slot}"),
-    })?;
+    let fit = fit.ok_or_else(|| format!("does not fit {slot}"))?;
     Ok((trial.before, fit.stats))
 }
 

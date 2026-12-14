@@ -32,4 +32,6 @@ pub enum TradeError {
     UniqueKeepsBase,
     #[error("this listing is sold or no longer instant buyout")]
     NoHideout,
+    #[error("item pictures only come from web.poecdn.com")]
+    IconHost,
 }

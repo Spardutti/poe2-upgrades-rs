@@ -3,6 +3,9 @@ pub(crate) fn trade_category(item_type: &str) -> Option<&'static str> {
     Some(match item_type {
         "Amulet" => "accessory.amulet",
         "Belt" => "accessory.belt",
+        "Charm" => "flask.charm",
+        "Flask" => "flask",
+        "Jewel" => "jewel",
         "Ring" => "accessory.ring",
         "Body Armour" => "armour.chest",
         "Boots" => "armour.boots",
@@ -58,7 +61,19 @@ mod tests {
     }
 
     #[test]
-    fn flask_is_none() {
-        assert_eq!(trade_category("Flask"), None);
+    fn flask_is_any_flask_and_charm_is_flask_charm() {
+        let read = (trade_category("Flask"), trade_category("Charm"));
+
+        assert_eq!(read, (Some("flask"), Some("flask.charm")));
+    }
+
+    #[test]
+    fn jewel_is_jewel() {
+        assert_eq!(trade_category("Jewel"), Some("jewel"));
+    }
+
+    #[test]
+    fn life_flask_spelled_as_its_base_is_none() {
+        assert_eq!(trade_category("Life Flask"), None);
     }
 }

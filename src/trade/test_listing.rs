@@ -18,5 +18,8 @@ pub(crate) fn listing(id: &str) -> Listing {
         }),
         seller: "seller#0001".to_owned(),
         hideout_token: None,
+        icon: None,
+        item_level: None,
+        required_level: None,
     }
 }

@@ -1,15 +1,15 @@
 use super::*;
 
 #[test]
-fn flask_target_is_unknown_item_type_flask() {
+fn prosperos_coin_target_is_unknown_item_type() {
     let target = SlotItem {
-        item_type: "Flask".to_owned(),
+        item_type: "Prospero's Coin".to_owned(),
         ..ring(&FIRE_AND_LIFE)
     };
 
     let result = build_query(&request(target), &stats(), Sort::Price);
 
-    assert!(matches!(result, Err(TradeError::UnknownItemType(kind)) if kind == "Flask"));
+    assert!(matches!(result, Err(TradeError::UnknownItemType(kind)) if kind == "Prospero's Coin"));
 }
 
 #[test]
