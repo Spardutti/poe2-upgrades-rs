@@ -3,7 +3,7 @@ use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
 use super::target_mods::{TargetMods, read_target_mods};
-use super::{BaseMode, SearchRequest, StatIndex, TradeError};
+use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -67,8 +67,8 @@ pub(crate) fn build_query(
         "status": { "option": request.sellers.status_option() },
         "filters": filters(category, request),
     });
-    let speed = request.min_move_speed.map(speed_group);
     if target.rarity == Rarity::Unique {
+        let speed = request.min_move_speed.map(speed_group);
         return Ok(unique_query(query, target, speed));
     }
     if request.base == BaseMode::Exact {
@@ -78,7 +78,7 @@ pub(crate) fn build_query(
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
-    let (groups, order) = rare_stats(&mods, sort, speed);
+    let (groups, order) = rare_stats(&mods, request, sort);
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
@@ -86,14 +86,17 @@ pub(crate) fn build_query(
     })
 }
 
-fn rare_stats(mods: &TargetMods, sort: Sort, speed: Option<Value>) -> (Vec<Value>, Value) {
+fn rare_stats(mods: &TargetMods, request: &SearchRequest, sort: Sort) -> (Vec<Value>, Value) {
     let (group, order) = match sort {
-        Sort::Likeness => (weight_group(mods), json!({ "statgroup.0": "desc" })),
+        Sort::Likeness => (
+            weight_group(mods, &request.weights),
+            json!({ "statgroup.0": "desc" }),
+        ),
         Sort::Price => (count_group(mods), json!({ "price": "asc" })),
     };
     let groups = std::iter::once(group)
         .chain(required_groups(mods))
-        .chain(speed)
+        .chain(request.min_move_speed.map(speed_group))
         .collect();
     (groups, order)
 }
@@ -130,13 +133,15 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
     filters
 }
 
-/// Each mod weighs 1/target value, so a listing that matches the target on a mod scores 1 for it.
-fn weight_group(mods: &TargetMods) -> Value {
+/// Each mod weighs what PoB says a point is worth, else 1/target value so a match on it scores 1.
+fn weight_group(mods: &TargetMods, weights: &ModWeights) -> Value {
     let filters: Vec<Value> = mods
         .mods
         .iter()
         .flat_map(|m| {
-            let weight = m.value.map_or(1.0, |value| 1.0 / value);
+            let weight = weights
+                .per_point(&m.line)
+                .unwrap_or_else(|| m.value.map_or(1.0, |value| 1.0 / value));
             m.ids
                 .iter()
                 .map(move |id| json!({ "id": id, "value": { "weight": weight } }))

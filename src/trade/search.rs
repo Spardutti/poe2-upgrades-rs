@@ -1,7 +1,8 @@
 use super::lower_base::lower_base;
 use super::query::{Query, build_query};
 use super::{
-    BaseMode, Listing, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi, TradeError,
+    BaseMode, Listing, ModWeights, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi,
+    TradeError,
 };
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
@@ -18,6 +19,7 @@ pub struct SearchRequest {
     pub max_level: Option<u8>,
     pub min_move_speed: Option<f64>,
     pub base: BaseMode,
+    pub weights: ModWeights,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

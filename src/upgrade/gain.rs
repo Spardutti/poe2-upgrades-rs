@@ -1,3 +1,5 @@
+use super::res_points::res_points;
+use crate::pob::BuildStats;
 use serde::Serialize;
 
 /// Percent change from the equipped item to the listing: 10.0 means +10%.
@@ -12,6 +14,14 @@ pub struct Gain {
 const RES_POINT_PCT: f64 = 0.5;
 
 impl Gain {
+    pub fn between(before: &BuildStats, after: &BuildStats) -> Self {
+        Self {
+            dps_pct: percent_change(before.combined_dps, after.combined_dps),
+            ehp_pct: percent_change(before.total_ehp, after.total_ehp),
+            res_points: res_points(before, after),
+        }
+    }
+
     /// EHP gain plus 0.5% per resistance point: what Best EHP, Cheapest EHP and the EHP sort rank by.
     pub fn ehp_score(&self) -> f64 {
         self.ehp_pct + self.res_points * RES_POINT_PCT

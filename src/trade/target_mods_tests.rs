@@ -57,6 +57,7 @@ fn plus_3_spell_levels_is_required_with_value_3() {
     );
 
     let expected = TargetMod {
+        line: "+3 to Level of all Spell Skills".to_owned(),
         ids: vec![SPELL_LEVELS.to_owned()],
         value: Some(3.0),
         required: true,

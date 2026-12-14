@@ -2,8 +2,8 @@ use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    BaseMode, Budget, Currency, Rates, SearchRequest, Sellers, item_move_speed, price_cap,
-    swap_base,
+    BaseMode, Budget, Currency, ModWeights, Rates, SearchRequest, Sellers, item_move_speed,
+    price_cap, swap_base,
 };
 use serde::Deserialize;
 
@@ -58,6 +58,7 @@ pub async fn read_form(
         max_level: character_level(&current),
         min_move_speed: None,
         base: form.base,
+        weights: ModWeights::default(),
     };
     Ok((current, request))
 }

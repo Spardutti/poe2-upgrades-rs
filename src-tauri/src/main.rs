@@ -16,6 +16,7 @@ fn main() -> Result<(), tauri::Error> {
     let preload = trade.clone();
     std::thread::spawn(move || preload.stats());
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(PobWorker::spawn(PobPaths::in_project(&root)))
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
