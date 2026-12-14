@@ -4,7 +4,7 @@ use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     Board, League, LowerBaseOffer, ModWeights, Progress, Rates, ScoreJob, SearchOutcome,
     SearchReply, StatIndex, TradeClient, TradeError, TradeReport, WeighJob, WeightCache,
-    build_board, run_search, score_listings, visit_hideout as travel, weigh_mods,
+    build_board, run_search, score_listings, visit_hideout as travel, weigh_mods, within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -104,6 +104,9 @@ pub async fn search_trade(
             Ok(found) => found,
             Err(error) => return offer_or_error(error),
         };
+        found
+            .listings
+            .retain(|listing| within_cap(listing, request.budget, rates.as_ref()));
         let job = ScoreJob {
             current: &current,
             slot: &form.slot,

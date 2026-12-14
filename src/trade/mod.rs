@@ -34,7 +34,7 @@ pub use listing::{Listing, Price};
 pub use lower_base::{LowerBaseOffer, SearchReply, swap_base};
 pub use mod_weights::{ModWeights, WeighJob, weigh_mods};
 pub use move_speed::{SpeedDrop, item_move_speed};
-pub use price_cap::{PriceCap, price_cap};
+pub use price_cap::{PriceCap, price_cap, within_cap};
 pub use query::{Budget, Currency, Sellers, Sort};
 pub use rates::Rates;
 pub use reply::{League, SearchIds};
