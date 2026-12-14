@@ -136,3 +136,27 @@ fn unweighed_line_has_no_per_point_worth() {
         (Some(0.25), None)
     );
 }
+
+#[test]
+fn without_a_line_both_implicit_and_explicit_drops_only_the_implicit() {
+    let text = "Rarity: Rare\nGale Loop\nRuby Ring\n--------\n+10% to Fire Resistance (implicit)\n--------\n+10% to Fire Resistance";
+
+    assert_eq!(
+        without_line(text, "+10% to Fire Resistance"),
+        "Rarity: Rare\nGale Loop\nRuby Ring\n--------\n+10% to Fire Resistance"
+    );
+}
+
+#[test]
+fn magic_target_swapped_to_another_base_names_the_new_base() {
+    let magic = SlotItem {
+        rarity: Rarity::Magic,
+        name: "Azure Amulet of the Cloud".to_owned(),
+        base: "Gold Amulet".to_owned(),
+        implicits: Vec::new(),
+        explicits: Vec::new(),
+        ..ring()
+    };
+
+    assert_eq!(slot_item_text(&magic), "Rarity: Magic\nGold Amulet");
+}

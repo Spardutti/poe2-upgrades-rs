@@ -67,8 +67,8 @@ pub(crate) fn build_query(
         "status": { "option": request.sellers.status_option() },
         "filters": filters(category, request),
     });
-    let speed = request.min_move_speed.map(speed_group);
     if target.rarity == Rarity::Unique {
+        let speed = request.min_move_speed.map(speed_group);
         return Ok(unique_query(query, target, speed));
     }
     if request.base == BaseMode::Exact {
@@ -78,7 +78,7 @@ pub(crate) fn build_query(
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
-    let (groups, order) = rare_stats(&mods, &request.weights, sort, speed);
+    let (groups, order) = rare_stats(&mods, request, sort);
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
@@ -86,22 +86,17 @@ pub(crate) fn build_query(
     })
 }
 
-fn rare_stats(
-    mods: &TargetMods,
-    weights: &ModWeights,
-    sort: Sort,
-    speed: Option<Value>,
-) -> (Vec<Value>, Value) {
+fn rare_stats(mods: &TargetMods, request: &SearchRequest, sort: Sort) -> (Vec<Value>, Value) {
     let (group, order) = match sort {
         Sort::Likeness => (
-            weight_group(mods, weights),
+            weight_group(mods, &request.weights),
             json!({ "statgroup.0": "desc" }),
         ),
         Sort::Price => (count_group(mods), json!({ "price": "asc" })),
     };
     let groups = std::iter::once(group)
         .chain(required_groups(mods))
-        .chain(speed)
+        .chain(request.min_move_speed.map(speed_group))
         .collect();
     (groups, order)
 }

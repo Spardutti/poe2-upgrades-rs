@@ -32,29 +32,25 @@ fn weights(worth: f64) -> ModWeights {
 }
 
 struct Weigher {
+    cache: WeightCache,
     calls: Cell<usize>,
 }
 
 impl Weigher {
-    fn new() -> Self {
+    fn new(path: &Path) -> Self {
         Self {
+            cache: WeightCache::load(path.to_owned()),
             calls: Cell::new(0),
         }
     }
 
-    fn run(
-        &self,
-        cache: &WeightCache,
-        xml: &BuildXml,
-        slot: &str,
-        target: &SlotItem,
-    ) -> ModWeights {
+    fn run(&self, xml: &BuildXml, slot: &str, target: &SlotItem) -> ModWeights {
         let job = WeighJob {
             current: xml,
             slot,
             target,
         };
-        cache.get_or_weigh(&job, || {
+        self.cache.get_or_weigh(&job, || {
             self.calls.set(self.calls.get() + 1);
             weights(self.calls.get() as f64)
         })
@@ -67,55 +63,55 @@ fn cache(path: &Path) -> WeightCache {
 
 #[test]
 fn same_build_and_target_in_boots_weighs_once_over_2_calls() {
-    let cache = cache(&temp_file("once"));
+    let path = temp_file("once");
     let (xml, target, weigher) = (
         BuildXml::for_test("a"),
         item("+40 to maximum Life"),
-        Weigher::new(),
+        Weigher::new(&path),
     );
 
-    weigher.run(&cache, &xml, "Boots", &target);
-    let second = weigher.run(&cache, &xml, "Boots", &target);
+    weigher.run(&xml, "Boots", &target);
+    let second = weigher.run(&xml, "Boots", &target);
 
     assert_eq!((weigher.calls.get(), second), (1, weights(1.0)));
 }
 
 #[test]
 fn boots_then_ring_then_boots_weighs_boots_only_once() {
-    let cache = cache(&temp_file("slots"));
+    let path = temp_file("slots");
     let (xml, target, weigher) = (
         BuildXml::for_test("a"),
         item("+40 to maximum Life"),
-        Weigher::new(),
+        Weigher::new(&path),
     );
 
-    weigher.run(&cache, &xml, "Boots", &target);
-    weigher.run(&cache, &xml, "Ring 1", &target);
-    let boots = weigher.run(&cache, &xml, "Boots", &target);
+    weigher.run(&xml, "Boots", &target);
+    weigher.run(&xml, "Ring 1", &target);
+    let boots = weigher.run(&xml, "Boots", &target);
 
     assert_eq!((weigher.calls.get(), boots), (2, weights(1.0)));
 }
 
 #[test]
 fn a_new_target_in_boots_overwrites_the_boots_weights() {
-    let cache = cache(&temp_file("target"));
+    let path = temp_file("target");
     let xml = BuildXml::for_test("a");
-    let weigher = Weigher::new();
+    let weigher = Weigher::new(&path);
 
-    weigher.run(&cache, &xml, "Boots", &item("+40 to maximum Life"));
-    weigher.run(&cache, &xml, "Boots", &item("+50 to maximum Life"));
-    let again = weigher.run(&cache, &xml, "Boots", &item("+50 to maximum Life"));
+    weigher.run(&xml, "Boots", &item("+40 to maximum Life"));
+    weigher.run(&xml, "Boots", &item("+50 to maximum Life"));
+    let again = weigher.run(&xml, "Boots", &item("+50 to maximum Life"));
 
     assert_eq!((weigher.calls.get(), again), (2, weights(2.0)));
 }
 
 #[test]
 fn a_changed_build_weighs_again() {
-    let cache = cache(&temp_file("build"));
-    let (target, weigher) = (item("+40 to maximum Life"), Weigher::new());
+    let path = temp_file("build");
+    let (target, weigher) = (item("+40 to maximum Life"), Weigher::new(&path));
 
-    weigher.run(&cache, &BuildXml::for_test("a"), "Boots", &target);
-    let changed = weigher.run(&cache, &BuildXml::for_test("b"), "Boots", &target);
+    weigher.run(&BuildXml::for_test("a"), "Boots", &target);
+    let changed = weigher.run(&BuildXml::for_test("b"), "Boots", &target);
 
     assert_eq!((weigher.calls.get(), changed), (2, weights(2.0)));
 }
@@ -124,10 +120,10 @@ fn a_changed_build_weighs_again() {
 fn weights_saved_by_one_cache_load_in_a_new_cache_from_the_same_file() {
     let path = temp_file("reload");
     let (xml, target) = (BuildXml::for_test("a"), item("+40 to maximum Life"));
-    Weigher::new().run(&cache(&path), &xml, "Boots", &target);
+    Weigher::new(&path).run(&xml, "Boots", &target);
 
-    let weigher = Weigher::new();
-    let loaded = weigher.run(&cache(&path), &xml, "Boots", &target);
+    let weigher = Weigher::new(&path);
+    let loaded = weigher.run(&xml, "Boots", &target);
 
     assert_eq!((weigher.calls.get(), loaded), (0, weights(1.0)));
 }
@@ -158,4 +154,17 @@ fn empty_weights_are_not_kept_so_the_next_call_weighs_again() {
     }
 
     assert_eq!(calls.get(), 2);
+}
+
+#[test]
+fn a_target_with_a_different_rune_weighs_again() {
+    let path = temp_file("rune");
+    let (xml, weigher) = (BuildXml::for_test("a"), Weigher::new(&path));
+    let mut runed = item("+40 to maximum Life");
+    runed.runes = vec!["+12% to Fire Resistance".to_owned()];
+
+    weigher.run(&xml, "Boots", &item("+40 to maximum Life"));
+    weigher.run(&xml, "Boots", &runed);
+
+    assert_eq!(weigher.calls.get(), 2);
 }

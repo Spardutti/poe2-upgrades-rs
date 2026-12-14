@@ -1,4 +1,4 @@
-use super::mod_weights::{ModWeights, WeighJob};
+use super::mod_weights::{ModWeights, WeighJob, slot_item_text};
 use crate::build::ResistPenalty;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -76,14 +76,7 @@ fn key_of(job: &WeighJob<'_>) -> u64 {
         .resist_penalty()
         .map(ResistPenalty::pob_index)
         .hash(&mut hasher);
-    let target = job.target;
-    (
-        &target.name,
-        &target.base,
-        &target.implicits,
-        &target.explicits,
-    )
-        .hash(&mut hasher);
+    slot_item_text(job.target).hash(&mut hasher);
     hasher.finish()
 }
 

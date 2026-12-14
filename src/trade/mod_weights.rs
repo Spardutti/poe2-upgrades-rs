@@ -69,7 +69,7 @@ fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) 
     (worth / value.unwrap_or(1.0)).max(0.0)
 }
 
-fn slot_item_text(target: &SlotItem) -> String {
+pub(super) fn slot_item_text(target: &SlotItem) -> String {
     let rarity = match target.rarity {
         Rarity::Normal => "Normal",
         Rarity::Magic => "Magic",
@@ -77,8 +77,13 @@ fn slot_item_text(target: &SlotItem) -> String {
         Rarity::Unique => "Unique",
         Rarity::Relic => "Relic",
     };
-    let mut lines = vec![format!("Rarity: {rarity}"), target.name.clone()];
-    if target.name != target.base && matches!(target.rarity, Rarity::Rare | Rarity::Unique) {
+    let named = matches!(target.rarity, Rarity::Rare | Rarity::Unique);
+    let name_holds_base = target.name.contains(&target.base);
+    let mut lines = vec![format!("Rarity: {rarity}")];
+    if named || name_holds_base {
+        lines.push(target.name.clone());
+    }
+    if target.name != target.base && (named || !name_holds_base) {
         lines.push(target.base.clone());
     }
     let sections = [
@@ -97,14 +102,16 @@ fn slot_item_text(target: &SlotItem) -> String {
     lines.join("\n")
 }
 
-/// Also drops a separator left with nothing after it.
+/// Drops only the first copy, implicit or not, and a separator left with nothing after it.
 fn without_line(text: &str, line: &str) -> String {
     let implicit = format!("{line} (implicit)");
+    let mut dropped = false;
     let mut kept: Vec<&str> = Vec::new();
-    for next in text
-        .lines()
-        .filter(|next| *next != line && *next != implicit)
-    {
+    for next in text.lines() {
+        if !dropped && (next == line || next == implicit) {
+            dropped = true;
+            continue;
+        }
         if next == SEPARATOR && kept.last() == Some(&SEPARATOR) {
             continue;
         }
