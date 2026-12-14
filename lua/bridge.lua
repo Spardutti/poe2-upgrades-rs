@@ -19,6 +19,7 @@ local same_kind_bases = dofile(lua_dir .. "bases.lua")
 local stats_from = dofile(lua_dir .. "stats.lua")
 local slot_item = dofile(lua_dir .. "slot_item.lua")(dkjson, same_kind_bases)
 local gear_of = dofile(lua_dir .. "gear.lua")
+local slot_mods = dofile(lua_dir .. "slot_mods.lua")
 
 local function reply(value)
 	replies:write(dkjson.encode(value), "\n")
@@ -106,8 +107,14 @@ local function gear(xml)
 	return gear_of(build.itemsTab, slot_item, build.calcsTab.mainOutput.CharmLimit or 0)
 end
 
+local function mods_reply(item_text)
+	local ok, result = pcall(function() return slot_mods(new("Item"):Item(item_text)) end)
+	return ok and { slot_mods = result } or { error = tostring(result) }
+end
+
 local function handle(line)
 	local request = dkjson.decode(line)
+	if type(request) == "table" and type(request.mods_for) == "string" then return mods_reply(request.mods_for) end
 	if type(request) ~= "table" or type(request.xml) ~= "string" then
 		return { error = "request needs an xml string" }
 	end

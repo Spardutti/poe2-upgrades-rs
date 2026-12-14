@@ -1,4 +1,5 @@
 use super::StatIndex;
+use super::rollable_weights::weigh_rollable;
 use super::target_mods::read_target_mods;
 use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{BuildStats, PobWorker, Rarity, SlotItem};
@@ -6,7 +7,7 @@ use crate::upgrade::Gain;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-const SEPARATOR: &str = "--------";
+pub(super) const SEPARATOR: &str = "--------";
 
 /// What one point of each target mod line is worth to the build; empty keeps the 1/value weights.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -20,6 +21,11 @@ impl ModWeights {
     pub(crate) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+
+    /// Target and rollable lines alike, in no set order.
+    pub(crate) fn lines(&self) -> std::collections::hash_map::Iter<'_, String, f64> {
+        self.0.iter()
+    }
 }
 
 #[derive(Debug)]
@@ -29,7 +35,7 @@ pub struct WeighJob<'a> {
     pub target: &'a SlotItem,
 }
 
-/// One PoB trial with the whole target, then one per mod line without it; a failed trial gives empty weights.
+/// One PoB trial with the whole target, one per mod line without it, one per rollable line added; a failed target trial gives empty weights.
 pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
     if job.target.rarity == Rarity::Unique {
         return ModWeights::default();
@@ -46,13 +52,16 @@ pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> 
         let worth = worth_per_point(&with, &without, target_mod.value);
         weights.insert(target_mod.line, worth);
     }
+    for (line, worth) in weigh_rollable(worker, job, &with) {
+        weights.entry(line).or_insert(worth);
+    }
     if weights.values().all(|worth| *worth == 0.0) {
         return ModWeights::default();
     }
     ModWeights(weights)
 }
 
-fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStats> {
+pub(super) fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStats> {
     let item = parse_item_text(text).ok()?;
     let trial = worker
         .try_item(job.current.clone(), item)
@@ -63,7 +72,7 @@ fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStat
     Some(fit.stats)
 }
 
-fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) -> f64 {
+pub(super) fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) -> f64 {
     let gain = Gain::between(without, with);
     let worth = gain.dps_pct + gain.ehp_score();
     (worth / value.unwrap_or(1.0)).max(0.0)

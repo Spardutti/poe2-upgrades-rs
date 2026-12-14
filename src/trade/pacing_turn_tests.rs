@@ -68,3 +68,49 @@ fn a_turn_dropped_without_a_reply_lets_the_next_call_go() {
 
     assert_eq!(finished.recv_timeout(Duration::from_secs(2)), Ok(true));
 }
+
+type Call = fn(&Pacer) -> Result<Turn<'_>, TradeError>;
+
+fn turn_at(pacer: &Pacer, start: Instant, call: Call) -> Duration {
+    let turn = call(pacer);
+    let got_turn = start.elapsed();
+    thread::sleep(REPLY_AFTER);
+    turn.unwrap().after_reply(&HeaderMap::new());
+    got_turn
+}
+
+#[test]
+fn a_user_call_waiting_behind_a_reply_goes_before_a_background_call_queued_first() {
+    let pacer = Arc::new(Pacer::default());
+    let start = Instant::now();
+    let first = pacer.before_call().unwrap();
+    let spawn_after = |delay: u64, call: Call| {
+        let pacer = pacer.clone();
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(delay));
+            turn_at(&pacer, start, call)
+        })
+    };
+    let background = spawn_after(50, Pacer::before_background_call);
+    let user = spawn_after(100, Pacer::before_call);
+    thread::sleep(REPLY_AFTER);
+    first.after_reply(&HeaderMap::new());
+
+    let (user_turn, background_turn) = (user.join().unwrap(), background.join().unwrap());
+
+    assert!(
+        user_turn + REPLY_AFTER <= background_turn,
+        "{user_turn:?} {background_turn:?}"
+    );
+}
+
+#[test]
+fn a_background_call_with_no_user_waiting_gets_its_turn_at_once() {
+    let pacer = Pacer::default();
+    let start = Instant::now();
+
+    let turn = pacer.before_background_call().unwrap();
+
+    assert!(start.elapsed() < Duration::from_millis(50));
+    drop(turn);
+}

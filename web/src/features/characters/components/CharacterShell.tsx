@@ -11,31 +11,31 @@ import { ClassLine } from "./ClassLine";
 import { Onboarding } from "./Onboarding";
 import { SettingsDrawer } from "./SettingsDrawer";
 
-type Panel = { kind: "hint" } | { kind: "slot"; slot: string } | { kind: "settings" } | { kind: "new" };
+type Panel = { kind: "hint" } | { kind: "slot"; slot: string } | { kind: "settings" };
 
 export function CharacterShell(): React.ReactNode {
   const characters = useCharacters();
-  const [panel, setPanel] = useState<Panel>({ kind: "hint" });
+  const [adding, setAdding] = useState(false);
   const { current } = characters;
-  if (current === null || panel.kind === "new") {
-    const cancel = current === null ? null : () => setPanel({ kind: "hint" });
+  if (current === null || adding) {
+    const cancel = current === null ? null : () => setAdding(false);
     const add = (draft: Parameters<Characters["add"]>[0]): void => {
       characters.add(draft);
-      setPanel({ kind: "hint" });
+      setAdding(false);
     };
     return <Onboarding onAdd={add} onCancel={cancel} />;
   }
-  return <CharacterView key={current.id} characters={characters} character={current} panel={panel} setPanel={setPanel} />;
+  return <CharacterView key={current.id} characters={characters} character={current} onAdd={() => setAdding(true)} />;
 }
 
 interface CharacterViewProps {
   characters: Characters;
   character: Character;
-  panel: Panel;
-  setPanel: (panel: Panel) => void;
+  onAdd: () => void;
 }
 
-function CharacterView({ characters, character, panel, setPanel }: CharacterViewProps): React.ReactNode {
+function CharacterView({ characters, character, onAdd }: CharacterViewProps): React.ReactNode {
+  const [panel, setPanel] = useState<Panel>({ kind: "hint" });
   const compare = useGearCompare(character);
   const slots = compare.state.kind === "failed" ? [] : compare.state.slots;
   const selected = panel.kind === "slot" ? panel.slot : null;
@@ -49,7 +49,7 @@ function CharacterView({ characters, character, panel, setPanel }: CharacterView
   return (
     <div className="app">
       <section className="left" aria-label="Your gear">
-        <Header characters={characters} character={character} panel={panel} setPanel={setPanel} />
+        <Header characters={characters} character={character} onAdd={onAdd} panel={panel} setPanel={setPanel} />
         <PaperDoll gaps={slots} selected={selected} onPick={pick} />
       </section>
       {panel.kind === "settings" && <SettingsDrawer character={character} onSave={save} onClose={close} />}
@@ -63,13 +63,18 @@ function CharacterView({ characters, character, panel, setPanel }: CharacterView
   );
 }
 
-function Header({ characters, character, panel, setPanel }: CharacterViewProps): React.ReactNode {
+interface HeaderProps extends CharacterViewProps {
+  panel: Panel;
+  setPanel: (panel: Panel) => void;
+}
+
+function Header({ characters, character, onAdd, panel, setPanel }: HeaderProps): React.ReactNode {
   return (
     <>
       <div className="who">
-        <CharacterMenu characters={characters} onAdd={() => setPanel({ kind: "new" })} />
+        <CharacterMenu characters={characters} onAdd={onAdd} />
         <div className="tabs">
-          <button type="button" onClick={() => setPanel({ kind: "new" })}>
+          <button type="button" onClick={onAdd}>
             + New character
           </button>
           <button type="button" aria-pressed={panel.kind === "settings"} onClick={() => setPanel({ kind: "settings" })}>

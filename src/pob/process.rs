@@ -1,6 +1,6 @@
 use super::protocol::{
-    Reply, encode_gear_request, encode_request, encode_slot_item_request, encode_trial_request,
-    parse_reply,
+    Reply, encode_gear_request, encode_request, encode_slot_item_request, encode_slot_mods_request,
+    encode_trial_request, parse_reply,
 };
 use super::{BuildStats, GearSlot, ItemTrial, PobError, PobPaths, SlotItem};
 use crate::build::{BuildXml, ItemText};
@@ -42,6 +42,7 @@ impl PobProcess {
             | Reply::Trial(_)
             | Reply::SlotItem(_)
             | Reply::Gear(_)
+            | Reply::SlotMods(_)
             | Reply::UnreadableItem => {
                 Err(PobError::Pob("answered before it was ready".to_owned()))
             }
@@ -80,6 +81,14 @@ impl PobProcess {
         }
     }
 
+    /// The mod lines that can roll on item's base, one per mod group.
+    pub fn slot_mods(&mut self, item: &ItemText) -> Result<Vec<String>, PobError> {
+        match self.ask(&encode_slot_mods_request(item), "the slot mods")? {
+            Reply::SlotMods(lines) => Ok(lines),
+            other => Err(unexpected(other)),
+        }
+    }
+
     fn ask(&mut self, request: &str, what: &'static str) -> Result<Reply, PobError> {
         self.stdin.write_all(request.as_bytes())?;
         self.stdin.flush()?;
@@ -113,6 +122,7 @@ fn unexpected(reply: Reply) -> PobError {
         | Reply::Trial(_)
         | Reply::SlotItem(_)
         | Reply::Gear(_)
+        | Reply::SlotMods(_)
         | Reply::UnreadableItem => PobError::Pob("answered a different request".to_owned()),
     }
 }
