@@ -17,26 +17,11 @@ interface TradeResultViewProps {
 /** The search, then a "Scored 30 of 100" line while PoB works, then the board, a lower-base question, or the error. */
 export function TradeResultView({ result, isPending, progress, onSearch }: TradeResultViewProps): React.ReactNode {
   if (isPending) {
-    return (
-      <div className="empty" role="status">
-        <span className="spin" aria-hidden="true" />
-        <b>{progress ? `Scoring listings in your build: ${progress.scored} of ${progress.total}` : "Searching the trade site…"}</b>
-        {progress && (
-          <div className="bar">
-            <i style={{ width: `${(progress.scored * 100) / Math.max(progress.total, 1)}%` }} />
-          </div>
-        )}
-      </div>
-    );
+    return <Pending progress={progress} />;
   }
   switch (result.kind) {
     case "empty":
-      return (
-        <div className="empty">
-          <b>No search yet</b>
-          Set your limits above, then press Search trade. Listings show here, scored in your build, biggest gain first.
-        </div>
-      );
+      return <NoSearchYet />;
     case "stale":
       return <p role="status" className="same">Inputs changed, run again.</p>;
     case "failed":
@@ -61,6 +46,29 @@ function SearchFailed({ message, onRetry }: { message: string; onRetry: () => vo
     <div className="empty" role="alert">
       <b>The search did not finish</b>
       {message}
+    </div>
+  );
+}
+
+function Pending({ progress }: { progress: Progress | null }): React.ReactNode {
+  return (
+    <div className="empty" role="status">
+      <span className="spin" aria-hidden="true" />
+      <b>{progress ? `Scoring listings in your build: ${progress.scored} of ${progress.total}` : "Searching the trade site…"}</b>
+      {progress && (
+        <div className="bar">
+          <i style={{ width: `${(progress.scored * 100) / Math.max(progress.total, 1)}%` }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NoSearchYet(): React.ReactNode {
+  return (
+    <div className="empty">
+      <b>No search yet</b>
+      Set your limits above, then press Search trade. Listings show here, scored in your build, biggest gain first.
     </div>
   );
 }

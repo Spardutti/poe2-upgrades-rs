@@ -1,5 +1,5 @@
 use poe2_upgrades::build::decode_export_code;
-use poe2_upgrades::gear::{Gap, pair_gear, slot_gaps};
+use poe2_upgrades::gear::{Gap, GapJob, pair_gear, slot_gaps};
 use poe2_upgrades::pob::{GearSlot, PobPaths, PobProcess, PobWorker};
 use std::fs;
 use std::path::Path;
@@ -52,7 +52,14 @@ fn the_fixture_against_itself_scores_every_slot_within_1_pct() {
     let worker = PobWorker::spawn(PobPaths::in_project(root));
     let gear = worker.gear(build.clone()).recv().unwrap().unwrap();
 
-    let gaps = slot_gaps(&worker, &build, pair_gear(gear.clone(), gear), |_, _| {});
+    let gaps = slot_gaps(
+        &worker,
+        GapJob {
+            current: &build,
+            pairs: pair_gear(gear.clone(), gear),
+        },
+        |_, _| {},
+    );
 
     let read: Vec<(String, String)> = gaps
         .iter()

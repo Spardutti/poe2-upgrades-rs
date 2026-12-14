@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Characters } from "../hooks/useCharacters";
+import type { Character } from "../types/character";
 import { ClassLine } from "./ClassLine";
 
 interface CharacterMenuProps {
@@ -13,34 +14,18 @@ export function CharacterMenu({ characters, onAdd }: CharacterMenuProps): React.
   if (current === null) {
     return null;
   }
+  const close = (then: () => void) => () => {
+    setOpen(false);
+    then();
+  };
   return (
     <div className="who-menu">
-      <button type="button" className="char" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="av" aria-hidden="true">
-          {current.name.slice(0, 1).toUpperCase()}
-        </span>
-        <span>
-          <b title={current.name}>{current.name}</b>
-          <small>
-            <ClassLine code={current.myCode} />
-          </small>
-        </span>
-        <span className="mut" aria-hidden="true">
-          ▾
-        </span>
-      </button>
+      <Trigger character={current} open={open} onToggle={() => setOpen(!open)} />
       {open && (
         <ul className="menu">
           {book.characters.map((character) => (
             <li key={character.id}>
-              <button
-                type="button"
-                aria-current={character.id === current.id ? "true" : undefined}
-                onClick={() => {
-                  select(character.id);
-                  setOpen(false);
-                }}
-              >
+              <button type="button" aria-current={character.id === current.id ? "true" : undefined} onClick={close(() => select(character.id))}>
                 {character.name}{" "}
                 <span className="mut small">
                   <ClassLine code={character.myCode} />
@@ -49,18 +34,31 @@ export function CharacterMenu({ characters, onAdd }: CharacterMenuProps): React.
             </li>
           ))}
           <li>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                onAdd();
-              }}
-            >
+            <button type="button" onClick={close(onAdd)}>
               + Add a character
             </button>
           </li>
         </ul>
       )}
     </div>
+  );
+}
+
+function Trigger({ character, open, onToggle }: { character: Character; open: boolean; onToggle: () => void }): React.ReactNode {
+  return (
+    <button type="button" className="char" aria-expanded={open} onClick={onToggle}>
+      <span className="av" aria-hidden="true">
+        {character.name.slice(0, 1).toUpperCase()}
+      </span>
+      <span>
+        <b title={character.name}>{character.name}</b>
+        <small>
+          <ClassLine code={character.myCode} />
+        </small>
+      </span>
+      <span className="mut" aria-hidden="true">
+        ▾
+      </span>
+    </button>
   );
 }

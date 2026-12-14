@@ -1,3 +1,4 @@
+import { assertNever } from "../../upgrade/utils/assertNever";
 import type { Gap, Placement, SlotView } from "../types/gear";
 
 export type Tone = "gain" | "loss" | "flat";
@@ -26,6 +27,8 @@ export function gapLine(gap: Gap, unique: boolean): string {
       return UNPLACED[gap.placement];
     case "cant_score":
       return `Can't compare: ${gap.message}`;
+    default:
+      return assertNever(gap);
   }
 }
 

@@ -11,27 +11,38 @@ interface FarthestHintProps {
 export function FarthestHint({ compare, onPick }: FarthestHintProps): React.ReactNode {
   const { state, retry } = compare;
   if (state.kind === "comparing") {
-    const known = state.slots.filter((slot) => slot.gap !== null).length;
-    return (
-      <div className="empty" role="status">
-        <div className="spin" aria-hidden="true" />
-        <b>Comparing your gear with the target's</b>
-        {state.slots.length > 0 ? `Compared ${known} of ${state.slots.length} slots` : "Reading both builds"}
-      </div>
-    );
+    return <Comparing slots={state.slots} />;
   }
   if (state.kind === "failed") {
-    return (
-      <div className="empty" role="alert">
-        <b>Could not compare the two builds</b>
-        {state.message}
-        <button type="button" className="btn" onClick={retry}>
-          Try again
-        </button>
-      </div>
-    );
+    return <Failed message={state.message} onRetry={retry} />;
   }
-  const far = farthestSlot(state.slots);
+  return <Hint far={farthestSlot(state.slots)} onPick={onPick} />;
+}
+
+function Comparing({ slots }: { slots: SlotView[] }): React.ReactNode {
+  const known = slots.filter((slot) => slot.gap !== null).length;
+  return (
+    <div className="empty" role="status">
+      <div className="spin" aria-hidden="true" />
+      <b>Comparing your gear with the target's</b>
+      {slots.length > 0 ? `Compared ${known} of ${slots.length} slots` : "Reading both builds"}
+    </div>
+  );
+}
+
+function Failed({ message, onRetry }: { message: string; onRetry: () => void }): React.ReactNode {
+  return (
+    <div className="empty" role="alert">
+      <b>Could not compare the two builds</b>
+      {message}
+      <button type="button" className="btn" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+function Hint({ far, onPick }: { far: SlotView | null; onPick: (gap: SlotView) => void }): React.ReactNode {
   return (
     <div className="hint">
       <h2 className="cond">Pick a slot to compare and shop</h2>

@@ -72,10 +72,15 @@ function isCharacter(value: unknown): value is Character {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-  const record = value as Record<string, unknown>;
-  const strings = ["id", "name", "myCode", "targetCode"].every((key) => typeof record[key] === "string");
-  const penalty = record.resistPenalty === null || parseResistPenalty(String(record.resistPenalty)) !== null;
-  return strings && penalty && (record.itemSet === null || isItemSet(record.itemSet));
+  if (!("id" in value && "name" in value && "myCode" in value && "targetCode" in value)) {
+    return false;
+  }
+  if (!("resistPenalty" in value && "itemSet" in value)) {
+    return false;
+  }
+  const strings = [value.id, value.name, value.myCode, value.targetCode].every((field) => typeof field === "string");
+  const penalty = value.resistPenalty === null || parseResistPenalty(String(value.resistPenalty)) !== null;
+  return strings && penalty && (value.itemSet === null || isItemSet(value.itemSet));
 }
 
 function isItemSet(value: unknown): value is ItemSetChoice {

@@ -55,34 +55,46 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
         <label htmlFor="league">League</label>
         <LeagueSelect leagues={leagues} value={fields.league} onChange={set.league} />
       </div>
-      <div className="fld">
-        <label htmlFor="mx">Max spend</label>
-        <span className="pair">
-          <input id="mx" inputMode="decimal" placeholder="no limit" value={fields.max} onChange={(e) => set.max(e.target.value)} />
-          <select aria-label="Currency" value={fields.currency} onChange={(e) => isCurrency(e.target.value) && set.currency(e.target.value)}>
-            {CURRENCIES.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </span>
-      </div>
+      <MaxSpendField search={search} />
       <Segmented legend="Sellers" options={SELLERS} value={fields.sellers} onChange={set.sellers} />
       {unique ? (
         <p className="note">Searches copies of {unique} only</p>
       ) : (
         <Segmented legend="Bases" options={BASES} value={fields.base} onChange={set.base} />
       )}
-      {pair.slot === "Boots" && (
-        <Segmented
-          legend="Movement speed"
-          options={SPEED}
-          value={fields.keepMoveSpeed ? "keep" : "any"}
-          onChange={(speed) => set.keepMoveSpeed(speed === "keep")}
-        />
-      )}
+      {pair.slot === "Boots" && <SpeedField search={search} />}
       <button className="go" type="submit" disabled={isPending}>
         {isPending ? "Searching…" : "Search trade"}
       </button>
     </form>
+  );
+}
+
+function MaxSpendField({ search }: { search: SlotSearch }): React.ReactNode {
+  const { fields, set } = search;
+  return (
+    <div className="fld">
+      <label htmlFor="mx">Max spend</label>
+      <span className="pair">
+        <input id="mx" inputMode="decimal" placeholder="no limit" value={fields.max} onChange={(e) => set.max(e.target.value)} />
+        <select aria-label="Currency" value={fields.currency} onChange={(e) => isCurrency(e.target.value) && set.currency(e.target.value)}>
+          {CURRENCIES.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </span>
+    </div>
+  );
+}
+
+function SpeedField({ search }: { search: SlotSearch }): React.ReactNode {
+  const { fields, set } = search;
+  return (
+    <Segmented
+      legend="Movement speed"
+      options={SPEED}
+      value={fields.keepMoveSpeed ? "keep" : "any"}
+      onChange={(speed) => set.keepMoveSpeed(speed === "keep")}
+    />
   );
 }

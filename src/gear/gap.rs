@@ -28,13 +28,20 @@ pub struct SlotGap {
     pub gap: Gap,
 }
 
+/// Your build and the pairs to compare in it.
+#[derive(Debug)]
+pub struct GapJob<'a> {
+    pub current: &'a BuildXml,
+    pub pairs: Vec<SlotPair>,
+}
+
 /// One PoB trial per scored pair: the target's item in your slot; on_gap hears each pair's index and gap.
 pub fn slot_gaps(
     worker: &PobWorker,
-    current: &BuildXml,
-    pairs: Vec<SlotPair>,
+    job: GapJob<'_>,
     mut on_gap: impl FnMut(usize, &Gap),
 ) -> Vec<SlotGap> {
+    let GapJob { current, pairs } = job;
     let mut gaps: Vec<SlotGap> = Vec::with_capacity(pairs.len());
     let quick: Vec<Option<Gap>> = pairs.iter().map(gap_without_pob).collect();
     for (index, gap) in quick.iter().enumerate() {

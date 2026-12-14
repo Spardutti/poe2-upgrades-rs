@@ -2,7 +2,7 @@ use crate::commands::wait;
 use poe2_upgrades::build::{
     BuildXml, ItemSetChoice, ResistPenalty, decode_export_code, item_sets, with_item_set,
 };
-use poe2_upgrades::gear::{Gap, SlotGap, SlotPair, pair_gear, slot_gaps};
+use poe2_upgrades::gear::{Gap, GapJob, SlotGap, SlotPair, pair_gear, slot_gaps};
 use poe2_upgrades::pob::PobWorker;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -54,10 +54,17 @@ pub async fn compare_gear(
         pairs: pairs.clone(),
     });
     tauri::async_runtime::spawn_blocking(move || {
-        slot_gaps(&app.state::<PobWorker>(), &current, pairs, |index, gap| {
-            let gap = gap.clone();
-            let _ = on_event.send(GearEvent::Gap { index, gap });
-        })
+        slot_gaps(
+            &app.state::<PobWorker>(),
+            GapJob {
+                current: &current,
+                pairs,
+            },
+            |index, gap| {
+                let gap = gap.clone();
+                let _ = on_event.send(GearEvent::Gap { index, gap });
+            },
+        )
     })
     .await
     .map_err(|_| "the gear compare stopped".to_owned())
