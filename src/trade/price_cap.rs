@@ -1,9 +1,11 @@
 use super::rates::currency_id;
-use super::{Budget, Currency, Price, Rates};
+use super::{Budget, Currency, Listing, Price, Rates};
 use serde_json::{Value, json};
 
 /// poe.ninja's rates differ a little from the trade site's, so a listing at exactly the max stays in.
 const RATE_MARGIN: f64 = 1.02;
+/// Converting through divines can land a hair above the exact amount.
+const ROUNDING: f64 = 1e-9;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PriceCap {
@@ -25,6 +27,18 @@ pub fn price_cap(budget: Budget, rates: Option<&Rates>) -> PriceCap {
         .map_or(PriceCap::Exact(budget), |max| {
             PriceCap::ExaltedEquivalent(max * RATE_MARGIN)
         })
+}
+
+/// The site's exalted equivalent counts 1 chaos as 1 exalted, so poe.ninja's rate rechecks the cap.
+pub fn within_cap(listing: &Listing, cap: Option<PriceCap>, rates: Option<&Rates>) -> bool {
+    let Some(PriceCap::ExaltedEquivalent(max)) = cap else {
+        return true;
+    };
+    let exalted = listing
+        .price
+        .as_ref()
+        .and_then(|price| rates?.convert(price, Currency::Exalted));
+    exalted.is_none_or(|exalted| exalted <= max + ROUNDING)
 }
 
 /// The trade_filters.price value; the exalted-equivalent option is the one with no option id.
@@ -77,6 +91,72 @@ mod tests {
             price_filter(PriceCap::ExaltedEquivalent(92.89)),
             json!({ "max": 92.89 })
         );
+    }
+
+    fn chaos_at_5_exalted() -> Rates {
+        Rates::from_ninja_json(
+            r#"{"lines":[{"id":"exalted","primaryValue":0.01},{"id":"chaos","primaryValue":0.05}]}"#,
+        )
+        .unwrap()
+    }
+
+    fn listed_at(amount: f64, currency: &str) -> Listing {
+        Listing {
+            price: Some(Price {
+                amount,
+                currency: currency.to_owned(),
+            }),
+            ..super::super::test_listing::listing("a")
+        }
+    }
+
+    #[test]
+    fn three_chaos_at_5_exalted_each_is_over_a_10_exalted_cap() {
+        let cap = Some(PriceCap::ExaltedEquivalent(10.0));
+
+        assert!(!within_cap(
+            &listed_at(3.0, "chaos"),
+            cap,
+            Some(&chaos_at_5_exalted())
+        ));
+    }
+
+    #[test]
+    fn two_chaos_at_5_exalted_each_is_exactly_a_10_exalted_cap() {
+        let cap = Some(PriceCap::ExaltedEquivalent(10.0));
+
+        assert!(within_cap(
+            &listed_at(2.0, "chaos"),
+            cap,
+            Some(&chaos_at_5_exalted())
+        ));
+    }
+
+    #[test]
+    fn ten_exalted_is_within_a_10_exalted_cap() {
+        let cap = Some(PriceCap::ExaltedEquivalent(10.0));
+
+        assert!(within_cap(
+            &listed_at(10.0, "exalted"),
+            cap,
+            Some(&chaos_at_5_exalted())
+        ));
+    }
+
+    #[test]
+    fn a_listing_is_kept_when_rates_are_unknown() {
+        let cap = Some(PriceCap::ExaltedEquivalent(10.0));
+
+        assert!(within_cap(&listed_at(99.0, "chaos"), cap, None));
+    }
+
+    #[test]
+    fn a_listing_is_kept_when_there_is_no_cap() {
+        assert!(within_cap(
+            &listed_at(99.0, "chaos"),
+            None,
+            Some(&chaos_at_5_exalted())
+        ));
     }
 
     #[test]

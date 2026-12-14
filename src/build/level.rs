@@ -1,17 +1,9 @@
 use super::BuildXml;
+use super::build_tag::build_attribute;
 
 /// The level="N" on the build's <Build> tag; None when missing or not 1-100.
 pub fn character_level(xml: &BuildXml) -> Option<u8> {
-    let text = xml.as_str();
-    let start = text.match_indices("<Build").find_map(|(at, _)| {
-        let after = text[at + "<Build".len()..].chars().next()?;
-        after.is_whitespace().then_some(at)
-    })?;
-    let tag = &text[start..start + text[start..].find('>')?];
-    let rest = tag
-        .split_whitespace()
-        .find_map(|attribute| attribute.strip_prefix("level=\""))?;
-    let level: u8 = rest[..rest.find('"')?].parse().ok()?;
+    let level: u8 = build_attribute(xml.as_str(), "level")?.parse().ok()?;
     (1..=100).contains(&level).then_some(level)
 }
 

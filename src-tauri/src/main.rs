@@ -5,6 +5,7 @@ mod commands;
 mod login_commands;
 mod trade_commands;
 mod trade_form;
+mod trade_report;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
 use std::path::Path;
@@ -21,6 +22,7 @@ fn main() -> Result<(), tauri::Error> {
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
             commands::calculate,
+            commands::summarize_build,
             login_commands::open_login,
             trade_commands::login_status,
             trade_commands::trade_leagues,

@@ -1,4 +1,5 @@
 import type { Currency, ScoredListing } from "../types/trade";
+import { formatLosses } from "../utils/lossesText";
 import { formatPrice } from "../utils/formatPrice";
 import { formatAmount, formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { HideoutButton } from "./HideoutButton";
@@ -27,6 +28,7 @@ export function UpgradeRow({ upgrade, currency, queryId, badges }: UpgradeRowPro
       <span className="same">
         (listed at {formatPrice(listing.price)}, from {listing.seller})
       </span>
+      {upgrade.losses.length > 0 && <p className="down">{formatLosses(upgrade.losses)}</p>}
       {upgrade.flags.map((flag) => (
         <p key={JSON.stringify(flag)} className="down">
           Warning: {formatFlag(flag)}

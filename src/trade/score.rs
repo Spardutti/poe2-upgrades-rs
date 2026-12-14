@@ -2,9 +2,10 @@ use super::Listing;
 use super::item_text::listing_item_text;
 use super::move_speed::{SpeedDrop, speed_drop};
 use crate::build::{BuildXml, parse_item_text};
-use crate::pob::{ItemTrial, PobError, PobWorker};
+use crate::pob::{BuildStats, ItemTrial, PobError, PobWorker};
 use crate::upgrade::{
-    AttributeFlag, Gain, HideReason, ResistFlag, Verdict, attribute_flags, judge,
+    AttributeFlag, Gain, HideReason, ResistFlag, StatChange, Verdict, attribute_flags, judge,
+    losses, resist_flags,
 };
 use serde::Serialize;
 
@@ -16,6 +17,8 @@ pub enum Score {
         flags: Vec<ResistFlag>,
         attribute_flags: Vec<AttributeFlag>,
         slower: Option<SpeedDrop>,
+        /// Filled only for a copy of the target's unique.
+        losses: Vec<StatChange>,
     },
     NotUpgrade {
         reason: HideReason,
@@ -23,6 +26,13 @@ pub enum Score {
     CantScore {
         message: String,
     },
+}
+
+/// Upgrades hides bad trades; UniqueCopies shows every copy of the target's unique.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScoreMode {
+    Upgrades,
+    UniqueCopies,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -38,6 +48,7 @@ pub struct ScoreJob<'a> {
     pub listings: Vec<Listing>,
     /// Your boots' speed when the slot is Boots; None skips the speed check.
     pub your_speed: Option<f64>,
+    pub mode: ScoreMode,
 }
 
 /// One PoB trial per listing, in order; progress hears after each one.
@@ -57,7 +68,11 @@ pub fn score_listings(
             }
         };
         let trial = worker.try_item(job.current.clone(), item).recv();
-        score_of(trial.unwrap_or(Err(PobError::WorkerGone)), job.slot)
+        let trial = trial.unwrap_or(Err(PobError::WorkerGone));
+        match job.mode {
+            ScoreMode::Upgrades => score_of(trial, job.slot),
+            ScoreMode::UniqueCopies => copy_score_of(trial, job.slot),
+        }
     };
     let mut scored = Vec::with_capacity(total);
     for listing in job.listings {
@@ -80,28 +95,50 @@ fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
 
 /// judge() on the trial's entry for slot; a PoB error or a listing that does not fit slot is CantScore.
 fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
-    let trial = match trial {
-        Ok(trial) => trial,
-        Err(error) => {
-            return Score::CantScore {
-                message: error.to_string(),
-            };
-        }
+    let (before, after) = match fitting(trial, slot) {
+        Ok(pair) => pair,
+        Err(cant) => return cant,
     };
-    let Some(fit) = trial.slots.iter().find(|fit| fit.slot == slot) else {
-        return Score::CantScore {
-            message: format!("does not fit {slot}"),
-        };
-    };
-    match judge(&trial.before, &fit.stats) {
+    match judge(&before, &after) {
         Verdict::Shown { gain, flags } => Score::Upgrade {
             gain,
             flags,
-            attribute_flags: attribute_flags(&trial.before, &fit.stats),
+            attribute_flags: attribute_flags(&before, &after),
             slower: None,
+            losses: Vec::new(),
         },
         Verdict::Hidden { reason } => Score::NotUpgrade { reason },
     }
+}
+
+/// Like score_of, but never hides the copy for a bad trade.
+fn copy_score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
+    let (before, after) = match fitting(trial, slot) {
+        Ok(pair) => pair,
+        Err(cant) => return cant,
+    };
+    Score::Upgrade {
+        gain: Gain::between(&before, &after),
+        flags: resist_flags(&before, &after),
+        attribute_flags: attribute_flags(&before, &after),
+        slower: None,
+        losses: losses(&before, &after),
+    }
+}
+
+/// The build before, then with the listing in slot; CantScore on a PoB error or a listing that does not fit.
+fn fitting(
+    trial: Result<ItemTrial, PobError>,
+    slot: &str,
+) -> Result<(BuildStats, BuildStats), Score> {
+    let trial = trial.map_err(|error| Score::CantScore {
+        message: error.to_string(),
+    })?;
+    let fit = trial.slots.into_iter().find(|fit| fit.slot == slot);
+    let fit = fit.ok_or_else(|| Score::CantScore {
+        message: format!("does not fit {slot}"),
+    })?;
+    Ok((trial.before, fit.stats))
 }
 
 #[cfg(test)]

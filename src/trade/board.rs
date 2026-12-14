@@ -3,7 +3,7 @@ use super::move_speed::SpeedDrop;
 use super::rates::Rates;
 use super::score::Score;
 use super::{Currency, Listing, Sort};
-use crate::upgrade::{AttributeFlag, Candidate, Gain, Labels, ResistFlag, pick_labels};
+use crate::upgrade::{AttributeFlag, Candidate, Gain, Labels, ResistFlag, StatChange, pick_labels};
 use serde::Serialize;
 
 /// An upgrade with its price in the board's currency; None when the rate or the price is unknown.
@@ -14,6 +14,7 @@ pub struct ScoredListing {
     pub flags: Vec<ResistFlag>,
     pub attribute_flags: Vec<AttributeFlag>,
     pub slower: Option<SpeedDrop>,
+    pub losses: Vec<StatChange>,
     pub price: Option<f64>,
 }
 
@@ -43,6 +44,8 @@ pub struct TradeReport {
     pub sort: Sort,
     pub skipped_mods: Vec<String>,
     pub wait_secs: Option<u64>,
+    /// The unique's name when the search listed copies of the target's unique.
+    pub unique: Option<String>,
     pub board: Board,
 }
 
@@ -51,53 +54,88 @@ pub fn build_board(
     rates: Option<&Rates>,
     currency: Currency,
 ) -> Board {
-    let mut board = Board {
-        currency,
-        upgrades: Vec::new(),
-        labels: Labels::default(),
-        loses_res: Vec::new(),
-        hidden: HiddenCounts::default(),
-        cant_score: Vec::new(),
-    };
+    let mut board = Board::empty(currency);
     for (listing, score) in scores {
-        board.place(listing, score, rates);
+        let Some(upgrade) = board.take(listing, score, rates) else {
+            continue;
+        };
+        if loses_res(&upgrade.gain, &upgrade.flags) {
+            board.loses_res.push(upgrade);
+        } else {
+            board.upgrades.push(upgrade);
+        }
+    }
+    board.labels = labels_for(&board.upgrades);
+    board
+}
+
+/// Every scored copy of the target's unique goes to upgrades, losses and all; none go to loses_res.
+pub fn build_copies_board(
+    scores: Vec<(Listing, Score)>,
+    rates: Option<&Rates>,
+    currency: Currency,
+) -> Board {
+    let mut board = Board::empty(currency);
+    for (listing, score) in scores {
+        if let Some(copy) = board.take(listing, score, rates) {
+            board.upgrades.push(copy);
+        }
     }
     board.labels = labels_for(&board.upgrades);
     board
 }
 
 impl Board {
-    /// Upgrades go to upgrades or loses_res with their price in the board's currency; the rest are counted or kept.
-    fn place(&mut self, listing: Listing, score: Score, rates: Option<&Rates>) {
-        let (gain, flags, attribute_flags, slower) = match score {
-            Score::Upgrade {
-                gain,
-                flags,
-                attribute_flags,
-                slower,
-            } => (gain, flags, attribute_flags, slower),
-            Score::NotUpgrade { reason } => return self.hidden.add(reason),
-            Score::CantScore { message } => {
-                return self.cant_score.push(Unscored { listing, message });
-            }
+    fn empty(currency: Currency) -> Self {
+        Self {
+            currency,
+            upgrades: Vec::new(),
+            labels: Labels::default(),
+            loses_res: Vec::new(),
+            hidden: HiddenCounts::default(),
+            cant_score: Vec::new(),
+        }
+    }
+
+    /// An Upgrade with its price in the board's currency; a hidden or unscored listing is recorded instead.
+    fn take(
+        &mut self,
+        listing: Listing,
+        score: Score,
+        rates: Option<&Rates>,
+    ) -> Option<ScoredListing> {
+        let Score::Upgrade {
+            gain,
+            flags,
+            attribute_flags,
+            slower,
+            losses,
+        } = score
+        else {
+            self.record(listing, score);
+            return None;
         };
         let price = listing
             .price
             .as_ref()
             .and_then(|price| rates?.convert(price, self.currency));
-        let group = if loses_res(&gain, &flags) {
-            &mut self.loses_res
-        } else {
-            &mut self.upgrades
-        };
-        group.push(ScoredListing {
+        Some(ScoredListing {
             listing,
             gain,
             flags,
             attribute_flags,
             slower,
+            losses,
             price,
-        });
+        })
+    }
+
+    fn record(&mut self, listing: Listing, score: Score) {
+        match score {
+            Score::NotUpgrade { reason } => self.hidden.add(reason),
+            Score::CantScore { message } => self.cant_score.push(Unscored { listing, message }),
+            Score::Upgrade { .. } => {}
+        }
     }
 }
 
@@ -127,3 +165,7 @@ mod tests;
 #[cfg(test)]
 #[path = "board_res_tests.rs"]
 mod res_tests;
+
+#[cfg(test)]
+#[path = "board_copies_tests.rs"]
+mod copies_tests;
