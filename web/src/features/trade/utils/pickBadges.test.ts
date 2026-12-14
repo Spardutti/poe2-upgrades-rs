@@ -22,6 +22,7 @@ function upgrade(id: string): ScoredListing {
     flags: [],
     attribute_flags: [],
     slower: null,
+    losses: [],
     price: 1,
   };
 }

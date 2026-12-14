@@ -6,7 +6,7 @@ use serde::Serialize;
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SearchReply {
-    Done(TradeReport),
+    Done(Box<TradeReport>),
     LowerBase(LowerBaseOffer),
 }
 

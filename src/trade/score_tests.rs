@@ -1,5 +1,6 @@
 use super::*;
 use crate::pob::{BuildStats, SlotTrial};
+use crate::upgrade::{Element, Stat};
 
 fn stats(dps: f64) -> BuildStats {
     BuildStats {
@@ -155,4 +156,34 @@ fn no_your_speed_leaves_slower_none() {
         panic!("expected an upgrade");
     };
     assert_eq!(slower, None);
+}
+
+#[test]
+fn unique_copy_losing_30_fire_res_below_cap_is_shown_with_that_loss() {
+    let mut trial = trial("Belt", 1551.0);
+    let after = &mut trial.slots[0].stats;
+    (after.fire_res, after.missing_fire_res, after.total_ehp) = (45.0, 30.0, 500.0);
+
+    let Score::Upgrade { flags, losses, .. } = copy_score_of(Ok(trial), "Belt") else {
+        panic!("expected the copy shown");
+    };
+
+    let fire: Vec<(Stat, f64)> = losses.iter().map(|row| (row.stat, row.change)).collect();
+    assert_eq!(
+        (flags, fire),
+        (
+            vec![ResistFlag::DropsBelowCap(Element::Fire)],
+            vec![(Stat::FireRes, -30.0)]
+        )
+    );
+}
+
+#[test]
+fn unique_copy_in_the_wrong_slot_is_cant_score() {
+    assert_eq!(
+        copy_score_of(Ok(trial("Ring 2", 1551.0)), "Belt"),
+        Score::CantScore {
+            message: "does not fit Belt".to_owned()
+        }
+    );
 }

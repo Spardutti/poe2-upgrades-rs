@@ -11,10 +11,17 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
   const checked = board.upgrades.length + board.loses_res.length + hiddenTotal(board.hidden) + board.cant_score.length;
   return (
     <>
-      <p>
-        Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat your build,{" "}
-        {board.loses_res.length} lose resistance, {hiddenText(board.hidden)}.
-      </p>
+      {report.unique === null ? (
+        <p>
+          Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat your
+          build, {board.loses_res.length} lose resistance, {hiddenText(board.hidden)}.
+        </p>
+      ) : (
+        <p>
+          Checked {checked} of {report.total} copies of {report.unique}, cheapest first. Each shows what you would
+          lose.
+        </p>
+      )}
       {report.skipped_mods.length > 0 && <p className="same">Not searched: {report.skipped_mods.join(", ")}</p>}
       {report.wait_secs !== null && (
         <p className="down">The trade site asked to wait {report.wait_secs} s, so the list stops early.</p>

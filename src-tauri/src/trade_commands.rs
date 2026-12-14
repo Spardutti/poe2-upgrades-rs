@@ -1,10 +1,11 @@
 use crate::login_commands::session_of;
 use crate::trade_form::{TradeForm, boots_speed, check_budget, read_form};
-use poe2_upgrades::pob::PobWorker;
+use poe2_upgrades::pob::{PobWorker, Rarity, SlotItem};
 use poe2_upgrades::trade::{
-    Board, League, LowerBaseOffer, ModWeights, Progress, Rates, ScoreJob, SearchOutcome,
+    Board, League, LowerBaseOffer, ModWeights, Progress, Rates, ScoreJob, ScoreMode, SearchOutcome,
     SearchReply, StatIndex, TradeClient, TradeError, TradeReport, WeighJob, WeightCache,
-    build_board, run_search, score_listings, visit_hideout as travel, weigh_mods, within_cap,
+    build_board, build_copies_board, run_search, score_listings, visit_hideout as travel,
+    weigh_mods, within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -112,12 +113,20 @@ pub async fn search_trade(
             slot: &form.slot,
             listings: std::mem::take(&mut found.listings),
             your_speed,
+            mode: score_mode(&request.target),
         };
+        let mode = job.mode;
         let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
             let _ = on_progress.send(progress);
         });
-        let board = build_board(scores, rates.as_ref(), form.currency);
-        Ok(SearchReply::Done(report_of(found, board)))
+        let (board, unique) = match mode {
+            ScoreMode::Upgrades => (build_board(scores, rates.as_ref(), form.currency), None),
+            ScoreMode::UniqueCopies => (
+                build_copies_board(scores, rates.as_ref(), form.currency),
+                Some(request.target.name.clone()),
+            ),
+        };
+        Ok(SearchReply::Done(Box::new(report_of(found, board, unique))))
     })
     .await
 }
@@ -144,13 +153,21 @@ async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
         .flatten()
 }
 
-fn report_of(found: SearchOutcome, board: Board) -> TradeReport {
+fn score_mode(target: &SlotItem) -> ScoreMode {
+    match target.rarity {
+        Rarity::Unique => ScoreMode::UniqueCopies,
+        _ => ScoreMode::Upgrades,
+    }
+}
+
+fn report_of(found: SearchOutcome, board: Board, unique: Option<String>) -> TradeReport {
     TradeReport {
         query_id: found.query_id,
         total: found.total,
         sort: found.sort,
         skipped_mods: found.skipped_mods,
         wait_secs: found.wait_secs,
+        unique,
         board,
     }
 }

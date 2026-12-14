@@ -25,7 +25,7 @@ mod test_listing;
 mod weight_cache;
 
 pub use base_mode::BaseMode;
-pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board};
+pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board, build_copies_board};
 pub use client::{TradeApi, TradeClient};
 pub use error::TradeError;
 pub use hidden::HiddenCounts;
@@ -38,7 +38,7 @@ pub use price_cap::{PriceCap, price_cap, within_cap};
 pub use query::{Budget, Currency, Sellers, Sort};
 pub use rates::Rates;
 pub use reply::{League, SearchIds};
-pub use score::{Progress, Score, ScoreJob, score_listings};
+pub use score::{Progress, Score, ScoreJob, ScoreMode, score_listings};
 pub use search::{SearchOutcome, SearchRequest, run_search};
 pub use session::Session;
 pub use stat_index::StatIndex;

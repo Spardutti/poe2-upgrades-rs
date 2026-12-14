@@ -23,6 +23,7 @@ function upgrade(id: string): ScoredListing {
     flags: [{ DropsBelowCap: "Cold" }],
     attribute_flags: [],
     slower: null,
+    losses: [],
     price: 1,
   };
 }
@@ -34,6 +35,7 @@ function report(upgrades: ScoredListing[], losesRes: ScoredListing[]): TradeRepo
     sort: "likeness",
     skipped_mods: [],
     wait_secs: null,
+    unique: null,
     board: {
       currency: "exalted",
       upgrades,
@@ -53,4 +55,15 @@ test("no upgrades but 1 that loses resistance reads 'No upgrade that keeps your 
 test("no upgrades and none that lose resistance reads 'No upgrade found in these listings.'", () => {
   const html = renderToStaticMarkup(<BoardView report={report([], [])} />);
   expect(html).toContain("No upgrade found in these listings.");
+});
+
+test("a unique search of 1 copy reads 'Checked 1 of 10 copies of Birthright Buckle'", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), unique: "Birthright Buckle" }} />);
+  expect(html).toContain("Checked 1 of 10 copies of Birthright Buckle, cheapest first.");
+});
+
+test("a copy losing 30 fire res shows 'You'd lose Fire res -30%'", () => {
+  const copy = { ...upgrade("a"), losses: [{ stat: "FireRes" as const, before: 75, after: 45, change: -30 }] };
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([copy], []), unique: "Birthright Buckle" }} />);
+  expect(html).toContain("You&#x27;d lose Fire res -30%. Cover these elsewhere first.");
 });

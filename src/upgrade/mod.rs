@@ -4,6 +4,7 @@ use serde::Serialize;
 mod attributes;
 mod gain;
 mod labels;
+mod losses;
 mod outcome;
 mod res_points;
 mod resist;
@@ -12,7 +13,9 @@ mod verdict;
 pub use attributes::{Attribute, AttributeFlag, attribute_flags};
 pub use gain::Gain;
 pub use labels::{Candidate, Labels, pick_labels};
+pub use losses::losses;
 pub use outcome::{Outcome, SlotChanges, trial_outcome};
+pub(crate) use resist::resist_flags;
 pub use resist::{Element, ResistFlag};
 pub use verdict::{HideReason, Verdict, judge};
 
@@ -27,7 +30,7 @@ pub enum Stat {
     ChaosRes,
 }
 
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct StatChange {
     pub stat: Stat,
     pub before: f64,

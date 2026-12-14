@@ -1,4 +1,5 @@
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
+import type { StatChange } from "../../upgrade/types/outcome";
 
 export const SLOTS = [
   "Weapon 1",
@@ -134,6 +135,8 @@ export interface ScoredListing {
   flags: ResistFlag[];
   attribute_flags: AttributeFlag[];
   slower: SpeedDrop | null;
+  /** Filled only for a copy of the target's unique. */
+  losses: StatChange[];
   price: number | null;
 }
 
@@ -168,6 +171,8 @@ export interface TradeReport {
   sort: "likeness" | "price";
   skipped_mods: string[];
   wait_secs: number | null;
+  /** The unique's name when the search listed copies of the target's unique. */
+  unique: string | null;
   board: Board;
 }
 

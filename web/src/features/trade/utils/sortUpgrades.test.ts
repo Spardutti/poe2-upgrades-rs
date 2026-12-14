@@ -22,6 +22,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null, res
     flags: [],
     attribute_flags: [],
     slower: null,
+    losses: [],
     price,
   };
 }
