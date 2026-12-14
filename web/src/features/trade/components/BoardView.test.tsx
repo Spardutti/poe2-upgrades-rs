@@ -59,7 +59,7 @@ test("no upgrades and none that lose resistance reads 'No upgrade found in these
 
 test("a unique search of 1 copy reads 'Checked 1 of 10 copies of Birthright Buckle'", () => {
   const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), unique: "Birthright Buckle" }} />);
-  expect(html).toContain("Checked 1 of 10 copies of Birthright Buckle, cheapest first.");
+  expect(html).toContain("Checked 1 of 10 copies of Birthright Buckle. Each shows what you would lose.");
 });
 
 test("a copy losing 30 fire res shows 'You'd lose Fire res -30%'", () => {

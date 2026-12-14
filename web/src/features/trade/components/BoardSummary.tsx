@@ -18,8 +18,7 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
         </p>
       ) : (
         <p>
-          Checked {checked} of {report.total} copies of {report.unique}, cheapest first. Each shows what you would
-          lose.
+          Checked {checked} of {report.total} copies of {report.unique}. Each shows what you would lose.
         </p>
       )}
       {report.skipped_mods.length > 0 && <p className="same">Not searched: {report.skipped_mods.join(", ")}</p>}
