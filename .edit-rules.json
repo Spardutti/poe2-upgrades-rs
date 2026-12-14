@@ -28,6 +28,11 @@
       "id": "claim-before-unlock",
       "files": "^src/trade/pacing.*\\.rs$",
       "message": "Claim the turn while you hold the lock; reading the pace, unlocking, then acting lets two callers act on the same value (src/trade/pacing.rs broke this)."
+    },
+    {
+      "id": "no-cache-after-pob-failure",
+      "files": "(?:[Cc]ache|[Ss]aved|weights)[^/]*\\.(?:rs|ts)$",
+      "message": "Never save a result that a failed or partial PoB call shaped; return it uncached so the next run asks PoB again (gearCache.ts skips saving cant_score slots; weigh_mods broke this)."
     }
   ]
 }
