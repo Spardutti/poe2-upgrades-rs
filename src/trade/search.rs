@@ -1,5 +1,5 @@
 use super::lower_base::lower_base;
-use super::plain_search::plain_ids;
+use super::plain_search::{plain_search, unseen};
 use super::query::{Query, build_query};
 use super::{
     BaseMode, Listing, ModWeights, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi,
@@ -43,31 +43,39 @@ pub fn run_search(
     check_base_level(request)?;
     let (query, sort, found) = search(api, stats, request)?;
     check_found_some(request, &found)?;
-    let (mut listings, wait_secs) = fetch_all(api, &found)?;
-    if sort == Sort::Likeness && wait_secs.is_none() && !request.weights.is_empty() {
-        listings.append(&mut plain_listings(api, stats, request, &found));
-    }
-    Ok(SearchOutcome {
+    let (listings, wait_secs) = fetch_all(api, &found)?;
+    let mut outcome = SearchOutcome {
         listings,
-        query_id: found.query_id,
+        query_id: found.query_id.clone(),
         total: found.total,
         sort,
         skipped_mods: query.skipped,
         wait_secs,
-    })
+    };
+    if sort == Sort::Likeness && wait_secs.is_none() && !request.weights.is_empty() {
+        let plain = plain_search(api, stats, request).map(|ids| unseen(ids, &found));
+        add_plain(api, plain, &mut outcome);
+    }
+    Ok(outcome)
 }
 
-/// A failed or rate-limited plain search adds nothing; the first search's listings still stand.
-fn plain_listings(
+/// A plain search that fails adds nothing; one that hits the rate limit still reports the wait.
+fn add_plain(
     api: &impl TradeApi,
-    stats: &StatIndex,
-    request: &SearchRequest,
-    first: &SearchIds,
-) -> Vec<Listing> {
-    plain_ids(api, stats, request, first)
-        .and_then(|plain| fetch_all(api, &plain).ok())
-        .map(|(listings, _)| listings)
-        .unwrap_or_default()
+    plain: Result<Option<SearchIds>, TradeError>,
+    outcome: &mut SearchOutcome,
+) {
+    match plain {
+        Ok(Some(plain)) => {
+            if let Ok((mut more, wait_secs)) = fetch_all(api, &plain) {
+                outcome.total += plain.ids.len() as u32;
+                outcome.listings.append(&mut more);
+                outcome.wait_secs = wait_secs;
+            }
+        }
+        Err(TradeError::RateLimited { wait_secs }) => outcome.wait_secs = Some(wait_secs),
+        _ => {}
+    }
 }
 
 /// A search pinned to a base you are too low for finds nothing, so it fails before reaching the site.

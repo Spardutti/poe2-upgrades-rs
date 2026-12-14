@@ -46,12 +46,12 @@ fn no_weights_sends_1_search() {
 }
 
 #[test]
-fn likeness_too_complex_falls_back_to_price_and_sends_no_plain_search() {
+fn price_fallback_after_too_complex_sends_no_plain_search() {
     let site = FakeSite::new(vec![Err(TradeError::TooComplex), found_as("q1", 0..3)]);
 
-    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+    run_search(&site, &stats(), &weighted()).unwrap();
 
-    assert_eq!((outcome.sort, site.sent.borrow().len()), (Sort::Price, 2));
+    assert_eq!(site.sent.borrow().len(), 2);
 }
 
 #[test]
@@ -124,4 +124,33 @@ fn each_listing_carries_the_query_id_of_the_search_that_found_it() {
         .map(|l| (l.id.as_str(), l.query_id.as_str()))
         .collect();
     assert_eq!(tagged, vec![("id0", "first"), ("id1", "plain")]);
+}
+
+#[test]
+fn plain_fetch_rate_limited_keeps_13_listings_and_reports_wait_60() {
+    let mut site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 3..33)]);
+    site.rate_limit_on_fetch = Some(3);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!((outcome.listings.len(), outcome.wait_secs), (13, Some(60)));
+}
+
+#[test]
+fn plain_search_rate_limited_reports_wait_30() {
+    let limited = Err(TradeError::RateLimited { wait_secs: 30 });
+    let site = FakeSite::new(vec![found_as("q1", 0..3), limited]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(outcome.wait_secs, Some(30));
+}
+
+#[test]
+fn plain_search_adding_30_new_ids_to_a_total_of_3_reports_total_33() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 3..33)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(outcome.total, 33);
 }

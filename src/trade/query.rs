@@ -77,6 +77,7 @@ pub(crate) fn build_plain_query(
     query_for(request, stats, &Ranking::Likeness(&ModWeights::default()))
 }
 
+#[derive(Debug)]
 enum Ranking<'a> {
     Likeness(&'a ModWeights),
     Price,
