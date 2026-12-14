@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-POB_TAG="v0.25.0"
+POB_TAG="v0.26.0"
 LUAJIT_COMMIT="2460b3ff93a1c955de3d62cfc825de7d68dc272e"  # the one PoB's own test image pins
 LUA_UTF8_TAG="0.1.6"  # the version PoB's test image installs
 
@@ -12,7 +12,12 @@ UTF8="$VENDOR/lua-utf8"
 
 clone_tag() {
 	local url=$1 tag=$2 dir=$3
-	[ -d "$dir/.git" ] && return
+	if [ -d "$dir/.git" ]; then
+		[ "$(git -C "$dir" describe --tags 2>/dev/null)" = "$tag" ] && return
+		git -C "$dir" fetch --quiet --depth 1 origin tag "$tag"
+		git -C "$dir" -c advice.detachedHead=false checkout --quiet "$tag"
+		return
+	fi
 	git -c advice.detachedHead=false clone --depth 1 --branch "$tag" "$url" "$dir"
 }
 

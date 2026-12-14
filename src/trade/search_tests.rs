@@ -182,3 +182,6 @@ fn total_540_from_the_site_is_kept() {
 
 #[path = "search_level_tests.rs"]
 mod level;
+
+#[path = "search_empty_tests.rs"]
+mod empty;

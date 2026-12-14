@@ -10,7 +10,7 @@ fn pinned(rarity: Rarity, base: BaseMode, base_level: u8) -> SearchRequest {
 }
 
 fn refusal(request: &SearchRequest) -> (Option<String>, usize) {
-    let site = FakeSite::new(vec![found(0, 0)]);
+    let site = FakeSite::new(vec![found(1, 1)]);
     let error = run_search(&site, &stats(), request)
         .err()
         .map(|e| e.to_string());

@@ -21,7 +21,7 @@ fn real_pob_calculates_fixture_build() {
     );
     assert_eq!(resists, (591.0, 7.0, -6.0, -24.0, 0.0));
     assert!(
-        (stats.combined_dps - 1550.75).abs() < 0.01,
+        (stats.combined_dps - 1687.99).abs() < 0.01,
         "dps was {}",
         stats.combined_dps
     );
