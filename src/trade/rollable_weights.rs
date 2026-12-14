@@ -1,10 +1,10 @@
-use super::mod_weights::{SEPARATOR, WeighJob, slot_item_text, trial, worth_per_point};
+use super::mod_weights::{PobFailed, SEPARATOR, WeighJob, slot_item_text, trial, worth_per_point};
 use super::target_mods::line_value;
 use crate::build::parse_item_text;
 use crate::pob::{BuildStats, PobWorker};
 use std::collections::HashMap;
 
-/// Per point, what each line that can roll on the target's base adds on top of the whole target; None when any PoB call fails.
+/// Per point, what each line that can roll on the target's base adds on top of the whole target; None when PoB fails.
 pub(super) fn weigh_rollable(
     worker: &PobWorker,
     job: &WeighJob<'_>,
@@ -13,12 +13,15 @@ pub(super) fn weigh_rollable(
     let full = slot_item_text(job.target);
     rollable_lines(worker, &full)?
         .into_iter()
-        .map(|line| {
-            let plus = trial(worker, job, &with_line(&full, &line))?;
-            let worth = worth_per_point(&plus, with, line_value(&line));
-            Some((line, worth))
+        .filter_map(|line| {
+            let plus = trial(worker, job, &with_line(&full, &line)).transpose()?;
+            Some(plus.map(|plus| {
+                let worth = worth_per_point(&plus, with, line_value(&line));
+                (line, worth)
+            }))
         })
-        .collect()
+        .collect::<Result<_, PobFailed>>()
+        .ok()
 }
 
 fn rollable_lines(worker: &PobWorker, full: &str) -> Option<Vec<String>> {
