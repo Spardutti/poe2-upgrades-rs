@@ -2,7 +2,7 @@ import { type BaseMode } from "../types/trade";
 import { isBaseMode } from "../utils/tradeForm";
 
 const BASE_LABELS: Record<BaseMode, string> = {
-  similar: "Similar bases (same defences)",
+  similar: "Similar bases (same defences on armour)",
   exact: "Same base only",
   any: "Any base",
 };
