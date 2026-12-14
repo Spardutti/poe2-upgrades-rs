@@ -1,3 +1,4 @@
+use crate::character_commands::read_target;
 use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
@@ -11,7 +12,11 @@ use serde::Deserialize;
 pub struct TradeForm {
     pub current_code: String,
     pub target_code: String,
+    /// Your slot, scored in your build.
     pub slot: String,
+    /// The target's slot to read the item from; differs from slot only for jewels.
+    pub target_slot: String,
+    pub target_item_set: Option<String>,
     pub league: String,
     pub budget: Option<Budget>,
     pub currency: Currency,
@@ -42,11 +47,11 @@ pub async fn read_form(
     let current = decode_export_code(&form.current_code)
         .map_err(|e| format!("your build: {e}"))?
         .with_resist_penalty(form.resist_penalty);
-    let xml = decode_export_code(&form.target_code).map_err(|e| format!("target build: {e}"))?;
-    let mut target = wait(worker.slot_item(xml, form.slot.clone()))
+    let xml = read_target(&form.target_code, form.target_item_set.as_deref())?;
+    let mut target = wait(worker.slot_item(xml, form.target_slot.clone()))
         .await
         .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("the target build has nothing in {}", form.slot))?;
+        .ok_or_else(|| format!("the target build has nothing in {}", form.target_slot))?;
     if let Some(name) = &form.base_override {
         swap_base(&mut target, name).map_err(|e| e.to_string())?;
     }
@@ -61,6 +66,11 @@ pub async fn read_form(
         weights: ModWeights::default(),
     };
     Ok((current, request))
+}
+
+/// PoB counts your main weapon set only, so a swap slot is listed, not scored.
+pub fn is_swap(form: &TradeForm) -> bool {
+    form.slot.ends_with(" Swap")
 }
 
 /// Your boots' movement speed when searching boots; empty boots count as 0.
