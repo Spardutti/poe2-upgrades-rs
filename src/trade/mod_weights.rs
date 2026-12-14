@@ -2,7 +2,7 @@ use super::StatIndex;
 use super::rollable_weights::weigh_rollable;
 use super::target_mods::read_target_mods;
 use crate::build::{BuildXml, parse_item_text};
-use crate::pob::{BuildStats, PobWorker, Rarity, SlotItem};
+use crate::pob::{BuildStats, ItemTrial, PobError, PobWorker, Rarity, SlotItem};
 use crate::upgrade::Gain;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -28,6 +28,13 @@ impl ModWeights {
     }
 }
 
+/// Complete weights may be saved; partial ones came from a failed PoB call and are used once.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Weighed {
+    Complete(ModWeights),
+    Partial(ModWeights),
+}
+
 #[derive(Debug)]
 pub struct WeighJob<'a> {
     pub current: &'a BuildXml,
@@ -36,40 +43,74 @@ pub struct WeighJob<'a> {
 }
 
 /// One PoB trial with the whole target, one per mod line without it, one per rollable line added; a failed target trial gives empty weights.
-pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
+pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> Weighed {
     if job.target.rarity == Rarity::Unique {
-        return ModWeights::default();
+        return Weighed::Complete(ModWeights::default());
     }
     let full = slot_item_text(job.target);
-    let Some(with) = trial(worker, job, &full) else {
-        return ModWeights::default();
+    let Ok(Some(with)) = trial(worker, job, &full) else {
+        return Weighed::Complete(ModWeights::default());
     };
-    let mut weights = HashMap::new();
+    let mut target = HashMap::new();
     for target_mod in read_target_mods(job.target, stats).mods {
-        let Some(without) = trial(worker, job, &without_line(&full, &target_mod.line)) else {
-            return ModWeights::default();
+        let Ok(Some(without)) = trial(worker, job, &without_line(&full, &target_mod.line)) else {
+            return Weighed::Complete(ModWeights::default());
         };
         let worth = worth_per_point(&with, &without, target_mod.value);
-        weights.insert(target_mod.line, worth);
+        target.insert(target_mod.line, worth);
     }
-    for (line, worth) in weigh_rollable(worker, job, &with) {
-        weights.entry(line).or_insert(worth);
-    }
-    if weights.values().all(|worth| *worth == 0.0) {
-        return ModWeights::default();
-    }
-    ModWeights(weights)
+    with_rollable(target, weigh_rollable(worker, job, &with))
 }
 
-pub(super) fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStats> {
-    let item = parse_item_text(text).ok()?;
-    let trial = worker
-        .try_item(job.current.clone(), item)
-        .recv()
-        .ok()?
-        .ok()?;
-    let fit = trial.slots.into_iter().find(|fit| fit.slot == job.slot)?;
-    Some(fit.stats)
+/// Rollable lines never replace a target line; no rollable set means PoB failed, so the result is Partial.
+fn with_rollable(target: HashMap<String, f64>, rollable: Option<HashMap<String, f64>>) -> Weighed {
+    let complete = rollable.is_some();
+    let mut weights = target;
+    for (line, worth) in rollable.into_iter().flatten() {
+        weights.entry(line).or_insert(worth);
+    }
+    let weights = if weights.values().all(|worth| *worth == 0.0) {
+        ModWeights::default()
+    } else {
+        ModWeights(weights)
+    };
+    if complete {
+        Weighed::Complete(weights)
+    } else {
+        Weighed::Partial(weights)
+    }
+}
+
+/// PoB crashed, timed out or is gone, so a later run may answer.
+#[derive(Debug, PartialEq)]
+pub(super) struct PobFailed;
+
+/// None when the item or slot can never be weighed; an error when PoB itself failed.
+pub(super) fn trial(
+    worker: &PobWorker,
+    job: &WeighJob<'_>,
+    text: &str,
+) -> Result<Option<BuildStats>, PobFailed> {
+    let Ok(item) = parse_item_text(text) else {
+        return Ok(None);
+    };
+    let answer = worker.try_item(job.current.clone(), item).recv();
+    slot_fit(answer.unwrap_or(Err(PobError::WorkerGone)), job.slot)
+}
+
+fn slot_fit(
+    answer: Result<ItemTrial, PobError>,
+    slot: &str,
+) -> Result<Option<BuildStats>, PobFailed> {
+    match answer {
+        Ok(trial) => Ok(trial
+            .slots
+            .into_iter()
+            .find(|fit| fit.slot == slot)
+            .map(|fit| fit.stats)),
+        Err(PobError::UnreadableItem) => Ok(None),
+        Err(_) => Err(PobFailed),
+    }
 }
 
 pub(super) fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) -> f64 {

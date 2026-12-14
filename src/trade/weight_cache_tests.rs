@@ -52,7 +52,7 @@ impl Weigher {
         };
         self.cache.get_or_weigh(&job, || {
             self.calls.set(self.calls.get() + 1);
-            weights(self.calls.get() as f64)
+            Weighed::Complete(weights(self.calls.get() as f64))
         })
     }
 }
@@ -149,7 +149,7 @@ fn empty_weights_are_not_kept_so_the_next_call_weighs_again() {
     for _ in 0..2 {
         cache.get_or_weigh(&job, || {
             calls.set(calls.get() + 1);
-            ModWeights::default()
+            Weighed::Complete(ModWeights::default())
         });
     }
 
@@ -168,3 +168,6 @@ fn a_target_with_a_different_rune_weighs_again() {
 
     assert_eq!(weigher.calls.get(), 2);
 }
+
+#[path = "weight_cache_partial_tests.rs"]
+mod partial;

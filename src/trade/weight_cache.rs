@@ -1,4 +1,4 @@
-use super::mod_weights::{ModWeights, WeighJob, slot_item_text};
+use super::mod_weights::{ModWeights, WeighJob, Weighed, slot_item_text};
 use crate::build::ResistPenalty;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -36,21 +36,21 @@ impl WeightCache {
         }
     }
 
-    /// Weighs only when the slot's key changed; never holds the lock while weighing or writing, never keeps empty weights.
-    pub fn get_or_weigh(
-        &self,
-        job: &WeighJob<'_>,
-        weigh: impl FnOnce() -> ModWeights,
-    ) -> ModWeights {
+    /// Weighs only when the slot's key changed; never holds the lock while weighing or writing, never keeps empty or partial weights.
+    pub fn get_or_weigh(&self, job: &WeighJob<'_>, weigh: impl FnOnce() -> Weighed) -> ModWeights {
         let key = key_of(job);
         if let Some(saved) = self.lock().get(job.slot).filter(|saved| saved.key == key) {
             return saved.weights.clone();
         }
-        let weights = weigh();
-        if !weights.is_empty() {
-            self.save(job.slot, key, &weights);
+        match weigh() {
+            Weighed::Complete(weights) => {
+                if !weights.is_empty() {
+                    self.save(job.slot, key, &weights);
+                }
+                weights
+            }
+            Weighed::Partial(weights) => weights,
         }
-        weights
     }
 
     /// A failed write only costs one more weighing after a restart.
