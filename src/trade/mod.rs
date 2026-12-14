@@ -42,7 +42,7 @@ pub use listed::{ListedReport, PricedListing, listed_report};
 pub use listing::{Listing, Price};
 pub use lower_base::{LowerBaseOffer, SearchReply, swap_base};
 pub(crate) use mod_weights::slot_item_text;
-pub use mod_weights::{ModWeights, WeighJob, weigh_mods};
+pub use mod_weights::{ModWeights, WeighJob, Weighed, weigh_mods};
 pub use move_speed::{SpeedDrop, item_move_speed};
 pub use price_cap::{PriceCap, price_cap, within_cap};
 pub use query::{Budget, Currency, Sellers, Sort};

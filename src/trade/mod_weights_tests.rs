@@ -161,3 +161,6 @@ fn magic_target_swapped_to_another_base_names_the_new_base() {
 
     assert_eq!(slot_item_text(&magic), "Rarity: Magic\nGold Amulet");
 }
+
+#[path = "with_rollable_tests.rs"]
+mod with_rollable;

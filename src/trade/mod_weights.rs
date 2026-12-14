@@ -28,6 +28,13 @@ impl ModWeights {
     }
 }
 
+/// Complete weights may be saved; partial ones came from a failed PoB call and are used once.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Weighed {
+    Complete(ModWeights),
+    Partial(ModWeights),
+}
+
 #[derive(Debug)]
 pub struct WeighJob<'a> {
     pub current: &'a BuildXml,
@@ -36,29 +43,42 @@ pub struct WeighJob<'a> {
 }
 
 /// One PoB trial with the whole target, one per mod line without it, one per rollable line added; a failed target trial gives empty weights.
-pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
+pub fn weigh_mods(worker: &PobWorker, stats: &StatIndex, job: &WeighJob<'_>) -> Weighed {
     if job.target.rarity == Rarity::Unique {
-        return ModWeights::default();
+        return Weighed::Complete(ModWeights::default());
     }
     let full = slot_item_text(job.target);
     let Some(with) = trial(worker, job, &full) else {
-        return ModWeights::default();
+        return Weighed::Complete(ModWeights::default());
     };
-    let mut weights = HashMap::new();
+    let mut target = HashMap::new();
     for target_mod in read_target_mods(job.target, stats).mods {
         let Some(without) = trial(worker, job, &without_line(&full, &target_mod.line)) else {
-            return ModWeights::default();
+            return Weighed::Complete(ModWeights::default());
         };
         let worth = worth_per_point(&with, &without, target_mod.value);
-        weights.insert(target_mod.line, worth);
+        target.insert(target_mod.line, worth);
     }
-    for (line, worth) in weigh_rollable(worker, job, &with) {
+    with_rollable(target, weigh_rollable(worker, job, &with))
+}
+
+/// Rollable lines never replace a target line; no rollable set means PoB failed, so the result is Partial.
+fn with_rollable(target: HashMap<String, f64>, rollable: Option<HashMap<String, f64>>) -> Weighed {
+    let complete = rollable.is_some();
+    let mut weights = target;
+    for (line, worth) in rollable.into_iter().flatten() {
         weights.entry(line).or_insert(worth);
     }
-    if weights.values().all(|worth| *worth == 0.0) {
-        return ModWeights::default();
+    let weights = if weights.values().all(|worth| *worth == 0.0) {
+        ModWeights::default()
+    } else {
+        ModWeights(weights)
+    };
+    if complete {
+        Weighed::Complete(weights)
+    } else {
+        Weighed::Partial(weights)
     }
-    ModWeights(weights)
 }
 
 pub(super) fn trial(worker: &PobWorker, job: &WeighJob<'_>, text: &str) -> Option<BuildStats> {
