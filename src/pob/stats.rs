@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 pub struct BuildStats {
     pub combined_dps: f64,
     pub life: f64,
+    #[serde(default)]
+    pub energy_shield: f64,
     pub fire_res: f64,
     pub cold_res: f64,
     pub lightning_res: f64,

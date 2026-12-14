@@ -69,7 +69,7 @@ fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) 
     (worth / value.unwrap_or(1.0)).max(0.0)
 }
 
-pub(super) fn slot_item_text(target: &SlotItem) -> String {
+pub(crate) fn slot_item_text(target: &SlotItem) -> String {
     let rarity = match target.rarity {
         Rarity::Normal => "Normal",
         Rarity::Magic => "Magic",

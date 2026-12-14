@@ -5,7 +5,6 @@ mod attributes;
 mod gain;
 mod labels;
 mod losses;
-mod outcome;
 mod res_points;
 mod resist;
 mod verdict;
@@ -14,7 +13,6 @@ pub use attributes::{Attribute, AttributeFlag, attribute_flags};
 pub use gain::Gain;
 pub use labels::{Candidate, Labels, pick_labels};
 pub use losses::losses;
-pub use outcome::{Outcome, SlotChanges, trial_outcome};
 pub(crate) use resist::resist_flags;
 pub use resist::{Element, ResistFlag};
 pub use verdict::{HideReason, Verdict, judge};
@@ -24,6 +22,7 @@ pub use verdict::{HideReason, Verdict, judge};
 pub enum Stat {
     CombinedDps,
     Life,
+    EnergyShield,
     FireRes,
     ColdRes,
     LightningRes,
@@ -38,11 +37,16 @@ pub struct StatChange {
     pub change: f64,
 }
 
-/// One row per stat, in sidebar order: DPS, life, fire, cold, lightning, chaos.
+/// One row per stat, in sidebar order: DPS, life, energy shield, fire, cold, lightning, chaos.
 pub fn stat_changes(before: &BuildStats, after: &BuildStats) -> Vec<StatChange> {
     [
         (Stat::CombinedDps, before.combined_dps, after.combined_dps),
         (Stat::Life, before.life, after.life),
+        (
+            Stat::EnergyShield,
+            before.energy_shield,
+            after.energy_shield,
+        ),
         (Stat::FireRes, before.fire_res, after.fire_res),
         (Stat::ColdRes, before.cold_res, after.cold_res),
         (
@@ -76,6 +80,7 @@ mod tests {
             chaos_res: 0.0,
             total_ehp: 5000.0,
             spirit_unreserved: 30.0,
+            energy_shield: 0.0,
             missing_fire_res: 68.0,
             missing_cold_res: 81.0,
             missing_lightning_res: 99.0,
@@ -113,6 +118,7 @@ mod tests {
         let expected = [
             Stat::CombinedDps,
             Stat::Life,
+            Stat::EnergyShield,
             Stat::FireRes,
             Stat::ColdRes,
             Stat::LightningRes,
@@ -125,6 +131,7 @@ mod tests {
     fn each_row_reads_its_own_stat() {
         let after = BuildStats {
             combined_dps: 2000.0,
+            energy_shield: 136.0,
             fire_res: 30.0,
             cold_res: 10.0,
             lightning_res: 5.0,
@@ -137,6 +144,6 @@ mod tests {
             .map(|row| row.change)
             .collect();
 
-        assert_eq!(changes, [449.25, 0.0, 23.0, 16.0, 29.0, -10.0]);
+        assert_eq!(changes, [449.25, 0.0, 136.0, 23.0, 16.0, 29.0, -10.0]);
     }
 }

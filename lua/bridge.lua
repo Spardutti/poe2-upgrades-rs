@@ -17,6 +17,8 @@ local dkjson = require("dkjson")
 local lua_dir = arg[0]:gsub("[^/\\]+$", "")
 local same_kind_bases = dofile(lua_dir .. "bases.lua")
 local stats_from = dofile(lua_dir .. "stats.lua")
+local slot_item = dofile(lua_dir .. "slot_item.lua")(dkjson, same_kind_bases)
+local gear_of = dofile(lua_dir .. "gear.lua")
 
 local function reply(value)
 	replies:write(dkjson.encode(value), "\n")
@@ -93,55 +95,15 @@ local function trial_of(xml, raw, resist_penalty)
 	return { before = before, slots = slots }
 end
 
--- A crafted line like "+(20-30)% to Fire Resistance" becomes its rolled value, as the game shows it.
-local function rolled_lines(mod_lines)
-	local lines = {}
-	for _, mod_line in ipairs(mod_lines) do
-		local line = mod_line.line
-		if mod_line.range and line:match("%(%-?[%d%.]+%-%-?[%d%.]+%)") then
-			line = itemLib.applyRange(line, mod_line.range, mod_line.valueScalar)
-		end
-		lines[#lines + 1] = line
-	end
-	return lines
-end
-
--- PoB files quarterstaves under Staff and bucklers under Shield; the trade site splits them.
-local function item_type_of(item)
-	local base = item.base or {}
-	if base.subType == "Warstaff" then
-		return "Quarterstaff"
-	end
-	if base.tags and base.tags.buckler then
-		return "Buckler"
-	end
-	return item.type
-end
-
 local function slot_item_of(xml, slot)
 	stats_of(xml)
-	local items_tab = __mainObject__.main.modes["BUILD"].itemsTab
-	local slot_control = items_tab.slots[slot]
-	if not slot_control then
-		error("the build has no slot named " .. slot, 0)
-	end
-	local item = items_tab.items[slot_control.selItemId]
-	if not item then
-		return dkjson.null
-	end
-	return {
-		rarity = item.rarity,
-		name = item.title or item.name,
-		base = item.baseName,
-		base_level = item.base and item.base.req and item.base.req.level or 0,
-		item_type = item_type_of(item),
-		enchants = rolled_lines(item.enchantModLines),
-		runes = rolled_lines(item.runeModLines),
-		implicits = rolled_lines(item.implicitModLines),
-		explicits = rolled_lines(item.explicitModLines),
-		same_kind_bases = same_kind_bases(item),
-		sub_type = item.base and item.base.subType or dkjson.null,
-	}
+	return slot_item(__mainObject__.main.modes["BUILD"].itemsTab, slot)
+end
+
+local function gear(xml)
+	stats_of(xml)
+	local build = __mainObject__.main.modes["BUILD"]
+	return gear_of(build.itemsTab, slot_item, build.calcsTab.mainOutput.CharmLimit or 0)
 end
 
 local function handle(line)
@@ -152,6 +114,10 @@ local function handle(line)
 	local resist_penalty = request.resist_penalty
 	if resist_penalty ~= nil and type(resist_penalty) ~= "number" then
 		return { error = "resist_penalty must be a number" }
+	end
+	if request.gear == true then
+		local ok, result = pcall(gear, request.xml)
+		return ok and { gear = result } or { error = tostring(result) }
 	end
 	if type(request.slot) == "string" then
 		local ok, result = pcall(slot_item_of, request.xml, request.slot)

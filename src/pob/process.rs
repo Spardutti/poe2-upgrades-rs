@@ -1,7 +1,8 @@
 use super::protocol::{
-    Reply, encode_request, encode_slot_item_request, encode_trial_request, parse_reply,
+    Reply, encode_gear_request, encode_request, encode_slot_item_request, encode_trial_request,
+    parse_reply,
 };
-use super::{BuildStats, ItemTrial, PobError, PobPaths, SlotItem};
+use super::{BuildStats, GearSlot, ItemTrial, PobError, PobPaths, SlotItem};
 use crate::build::{BuildXml, ItemText};
 use std::io::{BufRead, BufReader, Write};
 use std::path::absolute;
@@ -37,7 +38,11 @@ impl PobProcess {
         match process.next_reply("startup", STARTUP_TIMEOUT)? {
             Reply::Ready => Ok(process),
             Reply::Error(message) => Err(PobError::Pob(message)),
-            Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) | Reply::UnreadableItem => {
+            Reply::Stats(_)
+            | Reply::Trial(_)
+            | Reply::SlotItem(_)
+            | Reply::Gear(_)
+            | Reply::UnreadableItem => {
                 Err(PobError::Pob("answered before it was ready".to_owned()))
             }
         }
@@ -63,6 +68,14 @@ impl PobProcess {
     pub fn slot_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<SlotItem>, PobError> {
         match self.ask(&encode_slot_item_request(xml, slot), "the slot item")? {
             Reply::SlotItem(item) => Ok(item),
+            other => Err(unexpected(other)),
+        }
+    }
+
+    /// Every slot the build has, filled or empty, from one load of the build.
+    pub fn gear(&mut self, xml: &BuildXml) -> Result<Vec<GearSlot>, PobError> {
+        match self.ask(&encode_gear_request(xml), "the gear")? {
+            Reply::Gear(gear) => Ok(gear),
             other => Err(unexpected(other)),
         }
     }
@@ -96,9 +109,11 @@ fn unexpected(reply: Reply) -> PobError {
     match reply {
         Reply::Error(message) => PobError::Pob(message),
         Reply::Ready => PobError::Pob("said ready twice".to_owned()),
-        Reply::Stats(_) | Reply::Trial(_) | Reply::SlotItem(_) | Reply::UnreadableItem => {
-            PobError::Pob("answered a different request".to_owned())
-        }
+        Reply::Stats(_)
+        | Reply::Trial(_)
+        | Reply::SlotItem(_)
+        | Reply::Gear(_)
+        | Reply::UnreadableItem => PobError::Pob("answered a different request".to_owned()),
     }
 }
 

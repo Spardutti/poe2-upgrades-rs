@@ -1,6 +1,6 @@
 import type { Board } from "../types/trade";
 import { sortUpgrades } from "../utils/sortUpgrades";
-import { UpgradeRow } from "./UpgradeRow";
+import { ResultCard } from "./ResultCard";
 
 /** "Loses resistance" heading, then those listings by biggest gain; nothing when the group is empty. */
 export function LosesResList({ board, queryId }: { board: Board; queryId: string }): React.ReactNode {
@@ -10,11 +10,11 @@ export function LosesResList({ board, queryId }: { board: Board; queryId: string
   return (
     <section>
       <h3>Loses resistance</h3>
-      <ol className="listings">
+      <ul className="list">
         {sortUpgrades(board.loses_res, "gain").map((upgrade) => (
-          <UpgradeRow key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} queryId={queryId} badges={[]} />
+          <ResultCard key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} queryId={queryId} badges={[]} />
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

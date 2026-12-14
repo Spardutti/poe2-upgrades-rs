@@ -12,6 +12,7 @@ fn stats(dps: f64) -> BuildStats {
         chaos_res: 0.0,
         total_ehp: 619.0,
         spirit_unreserved: 0.0,
+        energy_shield: 0.0,
         missing_fire_res: 0.0,
         missing_cold_res: 0.0,
         missing_lightning_res: 0.0,
@@ -43,6 +44,16 @@ fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
         ((gain.dps_pct * 100.0).round() / 100.0, gain.ehp_pct, flags),
         (2.26, 0.0, vec![])
     );
+}
+
+#[test]
+fn a_shown_listing_carries_its_dps_total_1551_to_1586() {
+    let Score::Upgrade { totals, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1") else {
+        panic!("expected an upgrade");
+    };
+
+    let dps = &totals[0];
+    assert_eq!((dps.before, dps.after, dps.change), (1551.0, 1586.0, 35.0));
 }
 
 #[test]

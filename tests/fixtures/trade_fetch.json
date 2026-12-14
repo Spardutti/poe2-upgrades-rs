@@ -21,6 +21,19 @@
     "baseType": "Topaz Ring",
     "rarity": "Rare",
     "ilvl": 47,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0/abc123/Ring.png",
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "40",
+        0
+       ]
+      ],
+      "displayMode": 0
+     }
+    ],
     "implicitMods": [
      {
       "description": "+22% to [Resistances|Lightning Resistance]",

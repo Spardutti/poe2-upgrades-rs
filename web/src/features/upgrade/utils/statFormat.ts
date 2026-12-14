@@ -14,6 +14,8 @@ export function describeStat(stat: Stat): StatLook {
       return { label: "Combined DPS", decimals: 1, unit: "" };
     case "Life":
       return { label: "Life", decimals: 0, unit: "" };
+    case "EnergyShield":
+      return { label: "Energy shield", decimals: 0, unit: "" };
     case "FireRes":
       return { label: "Fire res", decimals: 0, unit: "%" };
     case "ColdRes":

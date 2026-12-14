@@ -20,10 +20,6 @@ export function formatSpeedDrop(drop: SpeedDrop): string {
   return `${drop.listing}% movement speed, your boots have ${drop.yours}%`;
 }
 
-export function formatAmount(amount: number | null, currency: string): string {
-  return amount === null ? "price unknown" : `${Number(amount.toFixed(1))} ${currency}`;
-}
-
 function signed(pct: number): string {
   return `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
 }

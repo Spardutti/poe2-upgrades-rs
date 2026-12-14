@@ -1,11 +1,11 @@
 use crate::login_commands::session_of;
-use crate::trade_form::{TradeForm, boots_speed, check_budget, read_form};
+use crate::trade_form::{TradeForm, boots_speed, check_budget, is_swap, read_form};
 use crate::trade_report::{board_for, offer_or_error, report_of, score_mode};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     League, ModWeights, Progress, Rates, ScoreJob, ScoreMode, SearchReply, StatIndex, TradeClient,
-    WeighJob, WeightCache, run_search, score_listings, visit_hideout as travel, weigh_mods,
-    within_cap,
+    WeighJob, WeightCache, listed_report, run_search, score_listings, visit_hideout as travel,
+    weigh_mods, within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -37,6 +37,10 @@ impl TradeState {
         let index = Arc::new(StatIndex::from_json(&json).map_err(|e| e.to_string())?);
         *self.stats.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::clone(&index));
         Ok(index)
+    }
+
+    pub(crate) fn client(&self) -> TradeClient {
+        self.client.clone()
     }
 
     fn weights_for(&self, app: &AppHandle, stats: &StatIndex, job: &WeighJob<'_>) -> ModWeights {
@@ -93,14 +97,17 @@ pub async fn search_trade(
     let your_speed = boots_speed(&form, &current, &worker).await?;
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
     let state = state.inner().clone();
+    let swap = is_swap(&form);
     blocking(move || {
         let stats = state.stats()?;
-        let job = WeighJob {
-            current: &current,
-            slot: &form.slot,
-            target: &request.target,
-        };
-        request.weights = state.weights_for(&app, &stats, &job);
+        if !swap {
+            let job = WeighJob {
+                current: &current,
+                slot: &form.slot,
+                target: &request.target,
+            };
+            request.weights = state.weights_for(&app, &stats, &job);
+        }
         let mut found = match run_search(&client, &stats, &request) {
             Ok(found) => found,
             Err(error) => return offer_or_error(error),
@@ -108,6 +115,10 @@ pub async fn search_trade(
         found
             .listings
             .retain(|listing| within_cap(listing, request.budget, rates.as_ref()));
+        if swap {
+            let listed = listed_report(found, rates.as_ref(), form.currency);
+            return Ok(SearchReply::Listed(Box::new(listed)));
+        }
         let job = ScoreJob {
             current: &current,
             slot: &form.slot,

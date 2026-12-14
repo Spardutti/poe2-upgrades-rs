@@ -10,6 +10,7 @@ fn stats() -> BuildStats {
         chaos_res: 0.0,
         total_ehp: 5000.0,
         spirit_unreserved: 0.0,
+        energy_shield: 0.0,
         missing_fire_res: 0.0,
         missing_cold_res: 0.0,
         missing_lightning_res: 0.0,
@@ -47,6 +48,7 @@ fn spirit_unreserved_0_to_minus_1_is_hidden_as_spirit_short() {
     let after = BuildStats {
         combined_dps: 2000.0,
         spirit_unreserved: -1.0,
+        energy_shield: 0.0,
         ..stats()
     };
 
@@ -57,6 +59,7 @@ fn spirit_unreserved_0_to_minus_1_is_hidden_as_spirit_short() {
 fn spirit_already_minus_5_staying_minus_5_is_not_hidden_for_spirit() {
     let before = BuildStats {
         spirit_unreserved: -5.0,
+        energy_shield: 0.0,
         ..stats()
     };
     let after = BuildStats {

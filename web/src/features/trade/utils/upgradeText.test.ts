@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatAmount, formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "./upgradeText";
+import { formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "./upgradeText";
 
 test("dps 2.2531 and ehp 0 read '+2.3% DPS, +0.0% EHP'", () => {
   expect(formatGain({ dps_pct: 2.2531, ehp_pct: 0, res_points: 0 })).toBe("+2.3% DPS, +0.0% EHP");
@@ -19,18 +19,6 @@ test("DropsBelowCap Cold reads 'drops cold resistance below cap'", () => {
 
 test("Int needs 65 has 50 reads 'needs 65 Int, you would have 50'", () => {
   expect(formatAttributeFlag({ attribute: "Int", needs: 65, has: 50 })).toBe("needs 65 Int, you would have 50");
-});
-
-test("92.894 exalted reads '92.9 exalted'", () => {
-  expect(formatAmount(92.894, "exalted")).toBe("92.9 exalted");
-});
-
-test("1 exalted reads '1 exalted' with no trailing .0", () => {
-  expect(formatAmount(1, "exalted")).toBe("1 exalted");
-});
-
-test("null reads 'price unknown'", () => {
-  expect(formatAmount(null, "exalted")).toBe("price unknown");
 });
 
 test("speed 20 against your 25 reads '20% movement speed, your boots have 25%'", () => {

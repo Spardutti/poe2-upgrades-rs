@@ -22,6 +22,7 @@ fn copy_losing_fire() -> Score {
         attribute_flags: Vec::new(),
         slower: None,
         losses: vec![fire_drop()],
+        totals: vec![fire_drop()],
     }
 }
 
@@ -50,6 +51,17 @@ fn copies_board_carries_the_losses_onto_the_listing() {
     );
 
     assert_eq!(board.upgrades[0].losses, vec![fire_drop()]);
+}
+
+#[test]
+fn copies_board_carries_the_totals_onto_the_listing() {
+    let board = build_copies_board(
+        vec![(listing("a"), copy_losing_fire())],
+        None,
+        Currency::Exalted,
+    );
+
+    assert_eq!(board.upgrades[0].totals, vec![fire_drop()]);
 }
 
 #[test]

@@ -9,5 +9,5 @@ tauri-build = { version = "=2.8.1", features = [] }
 [dependencies]
 poe2-upgrades = { path = ".." }
 serde = { version = "=1.0.230", features = ["derive"] }
-tauri = { version = "=2.13.1", features = [] }
+tauri = { version = "=2.13.1", features = ["protocol-asset"] }
 tauri-plugin-window-state = "=2.5.1"

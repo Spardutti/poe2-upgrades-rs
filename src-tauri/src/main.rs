@@ -1,7 +1,9 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod character_commands;
 mod commands;
+mod icon_commands;
 mod login_commands;
 mod trade_commands;
 mod trade_form;
@@ -21,8 +23,11 @@ fn main() -> Result<(), tauri::Error> {
         .manage(PobWorker::spawn(PobPaths::in_project(&root)))
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
-            commands::calculate,
             commands::summarize_build,
+            character_commands::target_variants,
+            character_commands::compare_gear,
+            icon_commands::item_icon,
+            icon_commands::currency_icons,
             login_commands::open_login,
             trade_commands::login_status,
             trade_commands::trade_leagues,

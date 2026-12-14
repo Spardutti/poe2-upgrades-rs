@@ -22,6 +22,10 @@ pub struct Listing {
     pub price: Option<Price>,
     pub seller: String,
     pub hideout_token: Option<String>,
+    /// The trade site's picture, on web.poecdn.com.
+    pub icon: Option<String>,
+    pub item_level: Option<u32>,
+    pub required_level: Option<u32>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -56,6 +60,12 @@ struct Item {
     name: String,
     type_line: String,
     base_type: String,
+    #[serde(default)]
+    icon: Option<String>,
+    #[serde(default)]
+    ilvl: Option<u32>,
+    #[serde(default)]
+    requirements: Vec<Property>,
     #[serde(default)]
     properties: Vec<Property>,
     #[serde(default)]
@@ -120,7 +130,17 @@ fn listing(entry: Entry) -> Listing {
         price: entry.listing.price,
         seller: entry.listing.account.name,
         hideout_token: entry.listing.hideout_token,
+        required_level: required_level(&item.requirements),
+        icon: item.icon,
+        item_level: item.ilvl,
     }
+}
+
+fn required_level(requirements: &[Property]) -> Option<u32> {
+    let level = requirements
+        .iter()
+        .find(|line| plain_text(&line.name) == "Level")?;
+    level.values.first()?.0.parse().ok()
 }
 
 /// "Energy Shield: 47", or the name with {0} filled in; None when the line has no value.

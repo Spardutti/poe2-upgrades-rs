@@ -20,7 +20,7 @@ pub trait TradeApi {
 
 #[derive(Debug, Clone)]
 pub struct TradeClient {
-    agent: ureq::Agent,
+    pub(super) agent: ureq::Agent,
     session: Option<Session>,
     search_pacer: Arc<Pacer>,
     fetch_pacer: Arc<Pacer>,
@@ -87,7 +87,7 @@ impl TradeClient {
         Ok(reply.status().as_u16() == 200)
     }
 
-    fn get_ok(&self, path: &str) -> Result<String, TradeError> {
+    pub(super) fn get_ok(&self, path: &str) -> Result<String, TradeError> {
         body_if_ok(self.get(path)?)
     }
 

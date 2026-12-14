@@ -26,6 +26,7 @@ mod tests {
             chaos_res: 0.0,
             total_ehp: 5000.0,
             spirit_unreserved: 30.0,
+            energy_shield: 0.0,
             missing_fire_res: 68.0,
             missing_cold_res: 0.0,
             missing_lightning_res: 0.0,
