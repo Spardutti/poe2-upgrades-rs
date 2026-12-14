@@ -6,6 +6,7 @@ mod currency_icons;
 mod error;
 mod hidden;
 mod hideout;
+mod http_reply;
 mod icon;
 mod icon_download;
 mod item_text;

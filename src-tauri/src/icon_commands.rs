@@ -34,7 +34,10 @@ pub async fn item_icon(
         .app_data_dir()
         .map_err(|e| e.to_string())?
         .join("icons");
-    let client = state.client().with_session(session_of(&app));
+    let client = state
+        .client()
+        .with_session(session_of(&app))
+        .in_background();
     tauri::async_runtime::spawn_blocking(move || cached_icon(&client, &folder, &request))
         .await
         .map_err(|_| "the icon download stopped".to_owned())?

@@ -1,6 +1,7 @@
+use super::http_reply::{body_if_ok, encode, whisper_body};
 use super::listing::parse_fetch;
-use super::pacing::Pacer;
-use super::reply::{parse_leagues, parse_search, status_error};
+use super::pacing::{Pacer, Turn};
+use super::reply::{parse_leagues, parse_search};
 use super::{League, Listing, Rates, SearchIds, Session, TradeError};
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,6 +26,13 @@ pub struct TradeClient {
     search_pacer: Arc<Pacer>,
     fetch_pacer: Arc<Pacer>,
     whisper_pacer: Arc<Pacer>,
+    priority: Priority,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Priority {
+    User,
+    Background,
 }
 
 impl TradeClient {
@@ -42,6 +50,7 @@ impl TradeClient {
             search_pacer: Arc::default(),
             fetch_pacer: Arc::default(),
             whisper_pacer: Arc::default(),
+            priority: Priority::User,
         }
     }
 
@@ -49,6 +58,14 @@ impl TradeClient {
     pub fn with_session(&self, session: Option<Session>) -> Self {
         Self {
             session,
+            ..self.clone()
+        }
+    }
+
+    /// Same pacers, but its searches and fetches let the user's own calls go first.
+    pub fn in_background(&self) -> Self {
+        Self {
+            priority: Priority::Background,
             ..self.clone()
         }
     }
@@ -91,6 +108,13 @@ impl TradeClient {
         body_if_ok(self.get(path)?)
     }
 
+    fn turn<'a>(&self, pacer: &'a Pacer) -> Result<Turn<'a>, TradeError> {
+        match self.priority {
+            Priority::User => pacer.before_call(),
+            Priority::Background => pacer.before_background_call(),
+        }
+    }
+
     fn get(&self, path: &str) -> Result<Response<ureq::Body>, TradeError> {
         let mut request = self.agent.get(format!("{SITE}{path}"));
         if let Some(session) = &self.session {
@@ -109,7 +133,7 @@ impl TradeApi for TradeClient {
         if let Some(session) = &self.session {
             request = request.header("Cookie", session.cookie_header());
         }
-        let turn = self.search_pacer.before_call()?;
+        let turn = self.turn(&self.search_pacer)?;
         let reply = request.send(body.to_string())?;
         turn.after_reply(reply.headers());
         parse_search(&body_if_ok(reply)?)
@@ -123,7 +147,7 @@ impl TradeApi for TradeClient {
             ids.join(","),
             encode(query_id)
         );
-        let turn = self.fetch_pacer.before_call()?;
+        let turn = self.turn(&self.fetch_pacer)?;
         let reply = self.get(&path)?;
         turn.after_reply(reply.headers());
         parse_fetch(&body_if_ok(reply)?)
@@ -146,38 +170,3 @@ impl TradeApi for TradeClient {
         Ok(())
     }
 }
-
-pub(crate) fn whisper_body(token: &str) -> String {
-    serde_json::json!({ "token": token }).to_string()
-}
-
-fn body_if_ok(mut reply: Response<ureq::Body>) -> Result<String, TradeError> {
-    let status = reply.status().as_u16();
-    let retry_after = reply
-        .headers()
-        .get("retry-after")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned);
-    let body = reply.body_mut().read_to_string()?;
-    if (200..300).contains(&status) {
-        Ok(body)
-    } else {
-        Err(status_error(status, retry_after.as_deref(), &body))
-    }
-}
-
-/// Percent-encodes everything but letters, digits and -_.~, for a path or query part.
-fn encode(text: &str) -> String {
-    text.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                (b as char).to_string()
-            }
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
-}
-
-#[cfg(test)]
-#[path = "client_tests.rs"]
-mod tests;

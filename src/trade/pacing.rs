@@ -18,6 +18,7 @@ pub(crate) struct Pacer {
 struct PacerState {
     next_call: Option<Instant>,
     in_flight: bool,
+    users_waiting: usize,
 }
 
 /// The right to make one call; dropping it without a reply frees the turn and keeps the old pace.
@@ -30,16 +31,40 @@ impl Pacer {
     /// Waits for the call in flight, then sleeps until the next call is allowed.
     pub fn before_call(&self) -> Result<Turn<'_>, TradeError> {
         let mut state = self.lock();
-        while state.in_flight {
+        state.users_waiting += 1;
+        state = self.wait_until(state, |state| !state.in_flight);
+        state.users_waiting -= 1;
+        self.claim(state)
+    }
+
+    /// Like before_call, but every user call waiting for a turn goes first.
+    pub fn before_background_call(&self) -> Result<Turn<'_>, TradeError> {
+        let state = self.wait_until(self.lock(), |state| {
+            !state.in_flight && state.users_waiting == 0
+        });
+        self.claim(state)
+    }
+
+    fn wait_until<'a>(
+        &'a self,
+        mut state: MutexGuard<'a, PacerState>,
+        free: impl Fn(&PacerState) -> bool,
+    ) -> MutexGuard<'a, PacerState> {
+        while !free(&state) {
             state = self
                 .turn_freed
                 .wait(state)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+        state
+    }
+
+    fn claim(&self, mut state: MutexGuard<'_, PacerState>) -> Result<Turn<'_>, TradeError> {
         let wait = state.next_call.map_or(Duration::ZERO, |at| {
             at.saturating_duration_since(Instant::now())
         });
         if wait > MAX_PAUSE {
+            self.turn_freed.notify_all();
             return Err(TradeError::RateLimited {
                 wait_secs: wait.as_secs().max(1),
             });
