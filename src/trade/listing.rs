@@ -10,6 +10,8 @@ pub struct Price {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Listing {
     pub id: String,
+    /// The search that found it; travel to the hideout needs it.
+    pub query_id: String,
     pub rarity: String,
     pub name: String,
     pub base: String,
@@ -106,6 +108,7 @@ fn listing(entry: Entry) -> Listing {
     let lines = |mods: Vec<Mod>| mods.iter().map(|m| plain_text(&m.description)).collect();
     Listing {
         id: entry.id,
+        query_id: String::new(),
         rarity: item.rarity,
         enchants: lines(item.enchant_mods),
         runes: lines(item.rune_mods),

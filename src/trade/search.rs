@@ -1,4 +1,5 @@
 use super::lower_base::lower_base;
+use super::plain_search::plain_ids;
 use super::query::{Query, build_query};
 use super::{
     BaseMode, Listing, ModWeights, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi,
@@ -7,7 +8,7 @@ use super::{
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 
-const MAX_LISTINGS: usize = 100;
+pub(super) const MAX_LISTINGS: usize = 100;
 const FETCH_BATCH: usize = 10;
 
 #[derive(Debug)]
@@ -42,7 +43,10 @@ pub fn run_search(
     check_base_level(request)?;
     let (query, sort, found) = search(api, stats, request)?;
     check_found_some(request, &found)?;
-    let (listings, wait_secs) = fetch_all(api, &found)?;
+    let (mut listings, wait_secs) = fetch_all(api, &found)?;
+    if sort == Sort::Likeness && wait_secs.is_none() && !request.weights.is_empty() {
+        listings.append(&mut plain_listings(api, stats, request, &found));
+    }
     Ok(SearchOutcome {
         listings,
         query_id: found.query_id,
@@ -51,6 +55,19 @@ pub fn run_search(
         skipped_mods: query.skipped,
         wait_secs,
     })
+}
+
+/// A failed or rate-limited plain search adds nothing; the first search's listings still stand.
+fn plain_listings(
+    api: &impl TradeApi,
+    stats: &StatIndex,
+    request: &SearchRequest,
+    first: &SearchIds,
+) -> Vec<Listing> {
+    plain_ids(api, stats, request, first)
+        .and_then(|plain| fetch_all(api, &plain).ok())
+        .map(|(listings, _)| listings)
+        .unwrap_or_default()
 }
 
 /// A search pinned to a base you are too low for finds nothing, so it fails before reaching the site.
@@ -105,7 +122,10 @@ fn fetch_all(
     let mut listings = Vec::new();
     for batch in ids.chunks(FETCH_BATCH) {
         match api.fetch(batch, &found.query_id) {
-            Ok(mut fetched) => listings.append(&mut fetched),
+            Ok(fetched) => listings.extend(fetched.into_iter().map(|listing| Listing {
+                query_id: found.query_id.clone(),
+                ..listing
+            })),
             Err(TradeError::RateLimited { wait_secs }) => return Ok((listings, Some(wait_secs))),
             Err(error) => return Err(error),
         }

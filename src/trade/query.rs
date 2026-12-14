@@ -3,6 +3,7 @@ use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
 use super::search_mods::search_mods;
+use super::stat_groups::{count_group, required_groups, weight_group};
 use super::target_mods::TargetMods;
 use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -61,6 +62,31 @@ pub(crate) fn build_query(
     stats: &StatIndex,
     sort: Sort,
 ) -> Result<Query, TradeError> {
+    let ranking = match sort {
+        Sort::Likeness => Ranking::Likeness(&request.weights),
+        Sort::Price => Ranking::Price,
+    };
+    query_for(request, stats, &ranking)
+}
+
+/// A Likeness query that weighs each target mod 1/value and adds no rollable lines.
+pub(crate) fn build_plain_query(
+    request: &SearchRequest,
+    stats: &StatIndex,
+) -> Result<Query, TradeError> {
+    query_for(request, stats, &Ranking::Likeness(&ModWeights::default()))
+}
+
+enum Ranking<'a> {
+    Likeness(&'a ModWeights),
+    Price,
+}
+
+fn query_for(
+    request: &SearchRequest,
+    stats: &StatIndex,
+    ranking: &Ranking<'_>,
+) -> Result<Query, TradeError> {
     let target = &request.target;
     let category = trade_category(&target.item_type)
         .ok_or_else(|| TradeError::UnknownItemType(target.item_type.clone()))?;
@@ -76,15 +102,15 @@ pub(crate) fn build_query(
         query["type"] = json!(target.base);
     }
     let no_rollable = ModWeights::default();
-    let weights = match sort {
-        Sort::Likeness => &request.weights,
-        Sort::Price => &no_rollable,
+    let weights = match ranking {
+        Ranking::Likeness(weights) => weights,
+        Ranking::Price => &no_rollable,
     };
     let mods = search_mods(target, stats, weights);
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
-    let (groups, order) = rare_stats(&mods, request, sort);
+    let (groups, order) = rare_stats(&mods, request, ranking);
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
@@ -92,13 +118,17 @@ pub(crate) fn build_query(
     })
 }
 
-fn rare_stats(mods: &TargetMods, request: &SearchRequest, sort: Sort) -> (Vec<Value>, Value) {
-    let (group, order) = match sort {
-        Sort::Likeness => (
-            weight_group(mods, &request.weights),
+fn rare_stats(
+    mods: &TargetMods,
+    request: &SearchRequest,
+    ranking: &Ranking<'_>,
+) -> (Vec<Value>, Value) {
+    let (group, order) = match ranking {
+        Ranking::Likeness(weights) => (
+            weight_group(mods, weights),
             json!({ "statgroup.0": "desc" }),
         ),
-        Sort::Price => (count_group(mods), json!({ "price": "asc" })),
+        Ranking::Price => (count_group(mods), json!({ "price": "asc" })),
     };
     let groups = std::iter::once(group)
         .chain(required_groups(mods))
@@ -137,41 +167,6 @@ fn filters(category: &str, request: &SearchRequest) -> Value {
         filters["equipment_filters"] = json!({ "filters": defences });
     }
     filters
-}
-
-/// Each mod weighs what PoB says a point is worth, else 1/target value so a match on it scores 1.
-fn weight_group(mods: &TargetMods, weights: &ModWeights) -> Value {
-    let filters: Vec<Value> = mods
-        .mods
-        .iter()
-        .flat_map(|m| {
-            let weight = weights
-                .per_point(&m.line)
-                .unwrap_or_else(|| m.value.map_or(1.0, |value| 1.0 / value));
-            m.ids
-                .iter()
-                .map(move |id| json!({ "id": id, "value": { "weight": weight } }))
-        })
-        .collect();
-    json!({ "type": "weight", "filters": filters })
-}
-
-fn count_group(mods: &TargetMods) -> Value {
-    let filters: Vec<Value> = mods
-        .mods
-        .iter()
-        .flat_map(|m| m.ids.iter())
-        .map(|id| json!({ "id": id }))
-        .collect();
-    json!({ "type": "count", "value": { "min": mods.mods.len().min(2) }, "filters": filters })
-}
-
-/// One group per required mod, so a listing must carry it (any of its ids) to show.
-fn required_groups(mods: &TargetMods) -> impl Iterator<Item = Value> + '_ {
-    mods.mods.iter().filter(|m| m.required).map(|m| {
-        let filters: Vec<Value> = m.ids.iter().map(|id| json!({ "id": id })).collect();
-        json!({ "type": "count", "value": { "min": 1 }, "filters": filters })
-    })
 }
 
 #[cfg(test)]

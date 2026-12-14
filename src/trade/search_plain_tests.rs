@@ -1,0 +1,127 @@
+use super::*;
+
+const FIRE_RES: &str = "+30% to Fire Resistance";
+
+fn weighted() -> SearchRequest {
+    let mut request = request(Rarity::Rare);
+    request.weights = serde_json::from_value(serde_json::json!({ FIRE_RES: 2.0 })).unwrap();
+    request
+}
+
+fn found_as(query_id: &str, ids: std::ops::Range<usize>) -> Result<SearchIds, TradeError> {
+    Ok(SearchIds {
+        query_id: query_id.to_owned(),
+        total: ids.len() as u32,
+        ids: ids.map(|n| format!("id{n}")).collect(),
+    })
+}
+
+fn first_weight(body: &Value) -> f64 {
+    body["query"]["stats"][0]["filters"][0]["value"]["weight"]
+        .as_f64()
+        .unwrap()
+}
+
+fn ids_of(outcome: &SearchOutcome) -> Vec<&str> {
+    outcome.listings.iter().map(|l| l.id.as_str()).collect()
+}
+
+#[test]
+fn weights_set_sends_a_second_search_weighing_fire_res_30_at_1_over_30() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 3..5)]);
+
+    run_search(&site, &stats(), &weighted()).unwrap();
+
+    let weights: Vec<f64> = site.sent.borrow().iter().map(first_weight).collect();
+    assert_eq!(weights, vec![2.0, 1.0 / 30.0]);
+}
+
+#[test]
+fn no_weights_sends_1_search() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3)]);
+
+    run_search(&site, &stats(), &request(Rarity::Rare)).unwrap();
+
+    assert_eq!(site.sent.borrow().len(), 1);
+}
+
+#[test]
+fn likeness_too_complex_falls_back_to_price_and_sends_no_plain_search() {
+    let site = FakeSite::new(vec![Err(TradeError::TooComplex), found_as("q1", 0..3)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!((outcome.sort, site.sent.borrow().len()), (Sort::Price, 2));
+}
+
+#[test]
+fn plain_ids_id0_to_id4_after_first_id0_to_id2_fetch_only_id3_id4() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 0..5)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(ids_of(&outcome), vec!["id0", "id1", "id2", "id3", "id4"]);
+}
+
+#[test]
+fn plain_search_with_30_new_ids_fetches_all_30() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 3..33)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(outcome.listings.len(), 33);
+}
+
+#[test]
+fn plain_search_with_31_new_ids_fetches_30() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 3..34)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(
+        (outcome.listings.len(), site.fetch_sizes.borrow().clone()),
+        (33, vec![3, 10, 10, 10])
+    );
+}
+
+#[test]
+fn plain_search_with_no_new_ids_fetches_nothing_more() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), found_as("q2", 0..3)]);
+
+    run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(site.fetch_sizes.borrow().clone(), vec![3]);
+}
+
+#[test]
+fn plain_search_too_complex_keeps_the_first_3_listings() {
+    let site = FakeSite::new(vec![found_as("q1", 0..3), Err(TradeError::TooComplex)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!(ids_of(&outcome), vec!["id0", "id1", "id2"]);
+}
+
+#[test]
+fn first_fetches_rate_limited_sends_no_plain_search() {
+    let mut site = FakeSite::new(vec![found_as("q1", 0..25)]);
+    site.rate_limit_on_fetch = Some(2);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    assert_eq!((site.sent.borrow().len(), outcome.wait_secs), (1, Some(60)));
+}
+
+#[test]
+fn each_listing_carries_the_query_id_of_the_search_that_found_it() {
+    let site = FakeSite::new(vec![found_as("first", 0..1), found_as("plain", 1..2)]);
+
+    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+
+    let tagged: Vec<(&str, &str)> = outcome
+        .listings
+        .iter()
+        .map(|l| (l.id.as_str(), l.query_id.as_str()))
+        .collect();
+    assert_eq!(tagged, vec![("id0", "first"), ("id1", "plain")]);
+}
