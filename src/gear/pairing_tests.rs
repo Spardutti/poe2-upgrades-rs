@@ -56,7 +56,10 @@ fn the_targets_third_jewel_with_two_sockets_of_yours_is_no_socket() {
         ],
     );
 
-    assert_eq!(read(&pairs)[2], ("Jewel 9", "Jewel 9", Placement::NoSocket));
+    assert_eq!(
+        read(&pairs)[2],
+        ("Jewel 9 (target)", "Jewel 9", Placement::NoSocket)
+    );
 }
 
 #[test]
@@ -107,4 +110,15 @@ fn gear_comes_before_jewels_in_your_order() {
 
     let slots: Vec<&str> = pairs.iter().map(|p| p.slot.as_str()).collect();
     assert_eq!(slots, ["Weapon 1", "Boots", "Jewel 1"]);
+}
+
+#[test]
+fn a_leftover_target_jewel_never_shares_a_slot_name_with_your_socket() {
+    let pairs = pair_gear(
+        vec![slot("Jewel 200", None)],
+        vec![slot("Jewel 100", Some("A")), slot("Jewel 200", Some("B"))],
+    );
+
+    let slots: Vec<&str> = pairs.iter().map(|p| p.slot.as_str()).collect();
+    assert_eq!(slots, ["Jewel 200", "Jewel 200 (target)"]);
 }

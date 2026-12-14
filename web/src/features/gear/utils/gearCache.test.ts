@@ -113,3 +113,14 @@ test("retry compares again even when a compare was saved", () => {
 
   expect(compare).toHaveBeenCalledTimes(1);
 });
+
+test("a compare where PoB failed in a slot is not saved for the next launch", async () => {
+  const saved = noneSaved();
+  const broken = slotGap("Ring 1", { kind: "cant_score", message: "the PoB worker is gone" });
+  const cache = createGearCache(() => Promise.resolve([boots, broken]), saved);
+
+  cache.start("k", form);
+  await Promise.resolve();
+
+  expect(saved.read("k")).toBeNull();
+});

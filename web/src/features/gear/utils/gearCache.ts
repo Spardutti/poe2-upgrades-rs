@@ -20,27 +20,12 @@ export function createGearCache(compare: Compare, saved: SavedGaps): GearCache {
     states.set(key, state);
     listeners.forEach((listener) => listener());
   };
-  const run = (key: string, form: GearForm): void => {
-    set(key, STARTING);
-    compare(form, (event) => set(key, withEvent(states.get(key) ?? STARTING, event))).then(
-      (gaps) => {
-        saved.save(key, gaps);
-        set(key, { kind: "done", slots: gaps });
-      },
-      (error: unknown) => set(key, { kind: "failed", message: String(error) }),
-    );
-  };
+  const run = (key: string, form: GearForm): void => runCompare({ compare, saved, states, set }, key, form);
   return {
     read: (key) => states.get(key) ?? STARTING,
     start: (key, form) => {
-      if (states.has(key)) {
-        return;
-      }
-      const known = saved.read(key);
-      if (known === null) {
-        run(key, form);
-      } else {
-        set(key, { kind: "done", slots: known });
+      if (!states.has(key)) {
+        startCompare({ saved, set, run }, key, form);
       }
     },
     retry: run,
@@ -49,6 +34,41 @@ export function createGearCache(compare: Compare, saved: SavedGaps): GearCache {
       return () => listeners.delete(listener);
     },
   };
+}
+
+interface Runner {
+  compare: Compare;
+  saved: SavedGaps;
+  states: Map<string, GearState>;
+  set: (key: string, state: GearState) => void;
+}
+
+function runCompare({ compare, saved, states, set }: Runner, key: string, form: GearForm): void {
+  set(key, STARTING);
+  compare(form, (event) => set(key, withEvent(states.get(key) ?? STARTING, event))).then(
+    (gaps) => {
+      if (!gaps.some((slot) => slot.gap.kind === "cant_score")) {
+        saved.save(key, gaps);
+      }
+      set(key, { kind: "done", slots: gaps });
+    },
+    (error: unknown) => set(key, { kind: "failed", message: String(error) }),
+  );
+}
+
+interface Starter {
+  saved: SavedGaps;
+  set: (key: string, state: GearState) => void;
+  run: (key: string, form: GearForm) => void;
+}
+
+function startCompare({ saved, set, run }: Starter, key: string, form: GearForm): void {
+  const known = saved.read(key);
+  if (known === null) {
+    run(key, form);
+  } else {
+    set(key, { kind: "done", slots: known });
+  }
 }
 
 export function withEvent(state: GearState, event: GearEvent): GearState {

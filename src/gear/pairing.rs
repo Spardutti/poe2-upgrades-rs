@@ -74,8 +74,9 @@ fn jewel_pairs(yours: Vec<GearSlot>, target: Vec<GearSlot>) -> Vec<SlotPair> {
             }
         })
         .collect();
+    // The target's node id may be one of your sockets, already paired above.
     pairs.extend(theirs.map(|jewel| SlotPair {
-        slot: jewel.slot.clone(),
+        slot: format!("{} (target)", jewel.slot),
         target_slot: jewel.slot,
         yours: None,
         target: jewel.item,

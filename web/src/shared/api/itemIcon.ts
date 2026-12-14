@@ -5,8 +5,9 @@ export type IconRequest =
   | { kind: "item"; name: string; base: string; unique: boolean };
 
 const icons = new Map<string, Promise<string | null>>();
+const RETRY_AFTER_MS = 60_000;
 
-/** The picture as a URL the window may load; null when there is none. A failed download is tried again next time. */
+/** The picture as a URL the window may load; null when there is none. A failed download is tried again after a minute. */
 export function itemIcon(request: IconRequest): Promise<string | null> {
   const key = JSON.stringify(request);
   let icon = icons.get(key);
@@ -14,7 +15,7 @@ export function itemIcon(request: IconRequest): Promise<string | null> {
     icon = invoke<string | null>("item_icon", { request }).then(
       (path) => (path === null ? null : convertFileSrc(path)),
       () => {
-        icons.delete(key);
+        setTimeout(() => icons.delete(key), RETRY_AFTER_MS);
         return null;
       },
     );
