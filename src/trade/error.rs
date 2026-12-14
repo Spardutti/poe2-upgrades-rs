@@ -24,6 +24,8 @@ pub enum TradeError {
         level: u8,
         lower: Option<BaseChoice>,
     },
+    #[error("no {0} listing matches this search; try Similar bases")]
+    NoSameBaseListing(String),
     #[error("{0} is not a base of the same kind")]
     NotSameKind(String),
     #[error("a unique always keeps its own base")]

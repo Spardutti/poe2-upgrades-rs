@@ -39,6 +39,7 @@ pub fn run_search(
 ) -> Result<SearchOutcome, TradeError> {
     check_base_level(request)?;
     let (query, sort, found) = search(api, stats, request)?;
+    check_found_some(request, &found)?;
     let (listings, wait_secs) = fetch_all(api, &found)?;
     Ok(SearchOutcome {
         listings,
@@ -65,6 +66,15 @@ fn check_base_level(request: &SearchRequest) -> Result<(), TradeError> {
         }),
         _ => Ok(()),
     }
+}
+
+/// An empty same-base search usually means nobody sells that base, which Similar gets around.
+fn check_found_some(request: &SearchRequest, found: &SearchIds) -> Result<(), TradeError> {
+    let target = &request.target;
+    if found.total == 0 && request.base == BaseMode::Exact && target.rarity != Rarity::Unique {
+        return Err(TradeError::NoSameBaseListing(target.base.clone()));
+    }
+    Ok(())
 }
 
 fn search(
