@@ -16,6 +16,7 @@ function upgrade(id: string): ScoredListing {
       explicits: [],
       price: null,
       seller: "seller#0001",
+      query_id: "q",
       hideout_token: null,
       icon: null,
       item_level: null,

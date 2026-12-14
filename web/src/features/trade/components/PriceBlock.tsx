@@ -6,10 +6,9 @@ interface PriceBlockProps {
   listing: Listing;
   price: number | null;
   currency: string;
-  queryId: string;
 }
 
-export function PriceBlock({ listing, price, currency, queryId }: PriceBlockProps): React.ReactNode {
+export function PriceBlock({ listing, price, currency }: PriceBlockProps): React.ReactNode {
   return (
     <div className="price">
       <b>
@@ -21,7 +20,7 @@ export function PriceBlock({ listing, price, currency, queryId }: PriceBlockProp
         </span>
       )}
       <span className="mut small">{listing.seller}</span>
-      {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={queryId} />}
+      {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={listing.query_id} />}
     </div>
   );
 }

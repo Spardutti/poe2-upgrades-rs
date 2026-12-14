@@ -37,6 +37,7 @@ describe("PickCards", () => {
       explicits: [],
       price: null,
       seller: "Tuhacrt#7924",
+      query_id: "q",
       hideout_token: null,
       icon: null,
       item_level: 61,

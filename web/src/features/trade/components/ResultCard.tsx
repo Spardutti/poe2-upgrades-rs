@@ -9,11 +9,10 @@ import { TotalsList } from "./TotalsList";
 interface ResultCardProps {
   upgrade: ScoredListing;
   currency: Currency;
-  queryId: string;
   badges: string[];
 }
 
-export function ResultCard({ upgrade, currency, queryId, badges }: ResultCardProps): React.ReactNode {
+export function ResultCard({ upgrade, currency, badges }: ResultCardProps): React.ReactNode {
   const { listing } = upgrade;
   const warnings = [
     ...upgrade.flags.map((flag) => `Warning: ${formatFlag(flag)}`),
@@ -41,7 +40,7 @@ export function ResultCard({ upgrade, currency, queryId, badges }: ResultCardPro
       <div className="res-mods">
         <ListingMods listing={listing} />
       </div>
-      <PriceBlock listing={listing} price={upgrade.price} currency={currency} queryId={queryId} />
+      <PriceBlock listing={listing} price={upgrade.price} currency={currency} />
     </li>
   );
 }
