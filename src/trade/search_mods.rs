@@ -16,16 +16,23 @@ pub(crate) fn search_mods(
         read.mods
             .retain(|m| m.required || weights.per_point(&m.line) != Some(0.0));
         let room = MAX_SEARCH_MODS.saturating_sub(read.mods.len());
-        let best = best_rollable(&read.mods, stats, weights);
+        let rollable = weights
+            .lines()
+            .filter(|(line, _)| !is_own_line(target, line));
+        let best = best_rollable(&read.mods, stats, rollable);
         read.mods.extend(best.into_iter().take(room));
     }
     read
 }
 
 /// Ties go by line so the search is the same every time.
-fn best_rollable(taken: &[TargetMod], stats: &StatIndex, weights: &ModWeights) -> Vec<TargetMod> {
+fn best_rollable<'a>(
+    taken: &[TargetMod],
+    stats: &StatIndex,
+    lines: impl Iterator<Item = (&'a String, &'a f64)>,
+) -> Vec<TargetMod> {
     let mut ranked: Vec<(f64, TargetMod)> = Vec::new();
-    for (line, per_point) in weights.lines() {
+    for (line, per_point) in lines {
         let Some(candidate) = rollable_mod(line, stats) else {
             continue;
         };
@@ -44,6 +51,15 @@ fn best_rollable(taken: &[TargetMod], stats: &StatIndex, weights: &ModWeights) -
     }
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.line.cmp(&b.1.line)));
     ranked.into_iter().map(|(_, m)| m).collect()
+}
+
+/// The target's implicits are weighed too; looked up as explicits they would search twice.
+fn is_own_line(target: &SlotItem, line: &str) -> bool {
+    target
+        .implicits
+        .iter()
+        .chain(&target.explicits)
+        .any(|own| own == line)
 }
 
 fn rollable_mod(line: &str, stats: &StatIndex) -> Option<TargetMod> {

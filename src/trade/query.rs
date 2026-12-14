@@ -75,7 +75,12 @@ pub(crate) fn build_query(
     if request.base == BaseMode::Exact {
         query["type"] = json!(target.base);
     }
-    let mods = search_mods(target, stats, &request.weights);
+    let no_rollable = ModWeights::default();
+    let weights = match sort {
+        Sort::Likeness => &request.weights,
+        Sort::Price => &no_rollable,
+    };
+    let mods = search_mods(target, stats, weights);
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }

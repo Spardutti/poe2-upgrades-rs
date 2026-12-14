@@ -16,7 +16,11 @@ fn stats() -> StatIndex {
         json!({ "id": "levels", "text": "# to Level of all Spell Skills" }),
     ];
     entries.extend(WORDS.map(|word| json!({ "id": word, "text": format!("# to {word}") })));
-    let json = json!({ "result": [{ "id": "explicit", "entries": entries }] });
+    let implicit = [json!({ "id": "implicit.cold", "text": "#% to Cold Resistance" })];
+    let json = json!({ "result": [
+        { "id": "explicit", "entries": entries },
+        { "id": "implicit", "entries": implicit }
+    ] });
     StatIndex::from_json(&json.to_string()).unwrap()
 }
 
@@ -184,3 +188,6 @@ fn a_normal_ring_with_no_mods_searches_its_best_rollable_lines() {
         ["+139 to maximum Life", "+45% to Fire Resistance"]
     );
 }
+
+#[path = "search_mods_implicit_tests.rs"]
+mod implicit;
