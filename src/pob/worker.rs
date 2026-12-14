@@ -22,6 +22,10 @@ enum Job {
         xml: BuildXml,
         reply: Sender<Result<Vec<GearSlot>, PobError>>,
     },
+    SlotMods {
+        item: ItemText,
+        reply: Sender<Result<Vec<String>, PobError>>,
+    },
 }
 
 #[derive(Debug)]
@@ -89,6 +93,17 @@ impl PobWorker {
         }
         answer
     }
+
+    /// Like calc, for PobProcess::slot_mods.
+    pub fn slot_mods(&self, item: ItemText) -> Receiver<Result<Vec<String>, PobError>> {
+        let (reply, answer) = mpsc::channel();
+        if let Err(failed) = self.jobs.send(Job::SlotMods { item, reply })
+            && let Job::SlotMods { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
+        }
+        answer
+    }
 }
 
 fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
@@ -104,6 +119,9 @@ fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
         }
         Job::Gear { xml, reply } => {
             let _ = reply.send(with_pob(paths, process, |pob| pob.gear(&xml)));
+        }
+        Job::SlotMods { item, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.slot_mods(&item)));
         }
     }
 }
@@ -135,6 +153,7 @@ impl std::fmt::Debug for Job {
             Job::Trial { xml, .. } => ("Trial", xml),
             Job::SlotItem { xml, .. } => ("SlotItem", xml),
             Job::Gear { xml, .. } => ("Gear", xml),
+            Job::SlotMods { .. } => return f.debug_struct("SlotMods").finish(),
         };
         f.debug_struct(kind)
             .field("xml_len", &xml.as_str().len())

@@ -13,6 +13,7 @@ pub(crate) enum Reply {
     Trial(ItemTrial),
     SlotItem(Option<SlotItem>),
     Gear(Vec<GearSlot>),
+    SlotMods(Vec<String>),
     UnreadableItem,
     Error(String),
 }
@@ -28,6 +29,8 @@ struct Request<'a> {
     resist_penalty: Option<u8>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     gear: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mods_for: Option<&'a str>,
 }
 
 impl Request<'_> {
@@ -46,6 +49,7 @@ pub(crate) fn encode_request(xml: &BuildXml) -> String {
         slot: None,
         resist_penalty: pob_penalty(xml),
         gear: false,
+        mods_for: None,
     };
     request.to_line()
 }
@@ -58,6 +62,7 @@ pub(crate) fn encode_slot_item_request(xml: &BuildXml, slot: &str) -> String {
         slot: Some(slot),
         resist_penalty: None,
         gear: false,
+        mods_for: None,
     };
     request.to_line()
 }
@@ -70,6 +75,20 @@ pub(crate) fn encode_trial_request(xml: &BuildXml, item: &ItemText) -> String {
         slot: None,
         resist_penalty: pob_penalty(xml),
         gear: false,
+        mods_for: None,
+    };
+    request.to_line()
+}
+
+/// Asks the bridge for the mod lines that can roll on item's base; no build is loaded.
+pub(crate) fn encode_slot_mods_request(item: &ItemText) -> String {
+    let request = Request {
+        xml: "",
+        item: None,
+        slot: None,
+        resist_penalty: None,
+        gear: false,
+        mods_for: Some(item.as_str()),
     };
     request.to_line()
 }
@@ -82,6 +101,7 @@ pub(crate) fn encode_gear_request(xml: &BuildXml) -> String {
         slot: None,
         resist_penalty: None,
         gear: true,
+        mods_for: None,
     };
     request.to_line()
 }
@@ -97,3 +117,7 @@ pub(crate) fn parse_reply(line: &str) -> Result<Reply, PobError> {
 #[cfg(test)]
 #[path = "protocol_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "protocol_mods_tests.rs"]
+mod mods_tests;
