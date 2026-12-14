@@ -16,6 +16,15 @@
       "message": "A file of 20 lines or fewer has no room for a comment under the 5% budget; delete it and let the names say it.",
       "bad": "import { RESIST_PENALTIES, type ResistPenalty } from \"../types/resistPenalty\";\n\n/** Saved text back to a penalty; anything else, including \"\", is null. */\nexport function parseResistPenalty(saved: string): ResistPenalty | null {\n  return RESIST_PENALTIES.find((penalty) => penalty.value === saved)?.value ?? null;\n}\n",
       "good": "import { RESIST_PENALTIES, type ResistPenalty } from \"../types/resistPenalty\";\n\nexport function parseResistPenalty(saved: string): ResistPenalty | null {\n  return RESIST_PENALTIES.find((penalty) => penalty.value === saved)?.value ?? null;\n}\n"
+    },
+    {
+      "id": "derive-debug-on-types",
+      "files": "\\.rs$",
+      "pattern": "(?<!#\\[derive\\([^\\]\\n]*\\bDebug\\b[^\\n]*\\n(?:[ \\t]*(?:#\\[|///)[^\\n]*\\n)*)^[ \\t]*(?:pub(?:\\([^)\\n]*\\))?[ \\t]+)?(?:struct|enum)[ \\t]+(\\w+)\\b(?![\\s\\S]*\\bimpl\\b[^\\n{]*\\bDebug\\s+for\\s+\\1\\b)",
+      "flags": "m",
+      "message": "Every struct and enum derives Debug (rust skill); add #[derive(Debug)], or a manual impl Debug when a field is secret.",
+      "bad": "}\n\nenum Ranking<'a> {\n    Likeness(&'a ModWeights),\n    Price,\n}\n",
+      "good": "#[derive(Debug, Deserialize)]\n#[serde(rename_all = \"camelCase\")]\nstruct Item {\n    rarity: String,\n}\n\n#[derive(Debug)]\nenum Ranking<'a> {\n    Price,\n}\n\n#[derive(Clone)]\npub struct Session(String);\n\nimpl fmt::Debug for Session {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.write_str(\"Session(..)\")\n    }\n}\n"
     }
   ],
   "lessons": [

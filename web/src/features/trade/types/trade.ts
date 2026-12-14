@@ -29,6 +29,8 @@ export interface Price {
 /** Mirrors the Rust `trade::Listing`. */
 export interface Listing {
   id: string;
+  /** The search that found it; travel to the hideout needs it. */
+  query_id: string;
   rarity: string;
   name: string;
   base: string;

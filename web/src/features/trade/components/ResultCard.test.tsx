@@ -17,6 +17,7 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
       explicits: [],
       price: { amount: 1, currency: "chaos" },
       seller: "Tuhacrt#7924",
+      query_id: "q",
       hideout_token: null,
       icon: null,
       item_level: 61,
@@ -34,7 +35,7 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
 }
 
 function card(upgrade: ScoredListing): string {
-  return renderToStaticMarkup(<ResultCard upgrade={upgrade} currency="exalted" queryId="q" badges={[]} />);
+  return renderToStaticMarkup(<ResultCard upgrade={upgrade} currency="exalted" badges={[]} />);
 }
 
 describe("ResultCard", () => {

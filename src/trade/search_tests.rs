@@ -187,3 +187,6 @@ mod level;
 
 #[path = "search_empty_tests.rs"]
 mod empty;
+
+#[path = "search_plain_tests.rs"]
+mod plain;

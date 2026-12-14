@@ -16,6 +16,7 @@ mod lower_base;
 mod mod_weights;
 mod move_speed;
 mod pacing;
+mod plain_search;
 mod price_cap;
 mod query;
 mod rates;
@@ -25,6 +26,7 @@ mod score;
 mod search;
 mod search_mods;
 mod session;
+mod stat_groups;
 mod stat_index;
 mod target_mods;
 #[cfg(test)]

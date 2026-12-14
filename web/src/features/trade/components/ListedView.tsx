@@ -19,7 +19,7 @@ export function ListedView({ report }: { report: ListedReport }): React.ReactNod
             <div className="res-mods">
               <ListingMods listing={listing} />
             </div>
-            <PriceBlock listing={listing} price={price} currency={report.currency} queryId={report.query_id} />
+            <PriceBlock listing={listing} price={price} currency={report.currency} />
           </li>
         ))}
       </ul>

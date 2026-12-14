@@ -1,4 +1,5 @@
 use super::lower_base::lower_base;
+use super::plain_search::{plain_search, unseen};
 use super::query::{Query, build_query};
 use super::{
     BaseMode, Listing, ModWeights, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi,
@@ -7,7 +8,7 @@ use super::{
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
 
-const MAX_LISTINGS: usize = 100;
+pub(super) const MAX_LISTINGS: usize = 100;
 const FETCH_BATCH: usize = 10;
 
 #[derive(Debug)]
@@ -43,14 +44,38 @@ pub fn run_search(
     let (query, sort, found) = search(api, stats, request)?;
     check_found_some(request, &found)?;
     let (listings, wait_secs) = fetch_all(api, &found)?;
-    Ok(SearchOutcome {
+    let mut outcome = SearchOutcome {
         listings,
-        query_id: found.query_id,
+        query_id: found.query_id.clone(),
         total: found.total,
         sort,
         skipped_mods: query.skipped,
         wait_secs,
-    })
+    };
+    if sort == Sort::Likeness && wait_secs.is_none() && !request.weights.is_empty() {
+        let plain = plain_search(api, stats, request).map(|ids| unseen(ids, &found));
+        add_plain(api, plain, &mut outcome);
+    }
+    Ok(outcome)
+}
+
+/// A plain search that fails adds nothing; one that hits the rate limit still reports the wait.
+fn add_plain(
+    api: &impl TradeApi,
+    plain: Result<Option<SearchIds>, TradeError>,
+    outcome: &mut SearchOutcome,
+) {
+    match plain {
+        Ok(Some(plain)) => {
+            if let Ok((mut more, wait_secs)) = fetch_all(api, &plain) {
+                outcome.total += plain.ids.len() as u32;
+                outcome.listings.append(&mut more);
+                outcome.wait_secs = wait_secs;
+            }
+        }
+        Err(TradeError::RateLimited { wait_secs }) => outcome.wait_secs = Some(wait_secs),
+        _ => {}
+    }
 }
 
 /// A search pinned to a base you are too low for finds nothing, so it fails before reaching the site.
@@ -105,7 +130,10 @@ fn fetch_all(
     let mut listings = Vec::new();
     for batch in ids.chunks(FETCH_BATCH) {
         match api.fetch(batch, &found.query_id) {
-            Ok(mut fetched) => listings.append(&mut fetched),
+            Ok(fetched) => listings.extend(fetched.into_iter().map(|listing| Listing {
+                query_id: found.query_id.clone(),
+                ..listing
+            })),
             Err(TradeError::RateLimited { wait_secs }) => return Ok((listings, Some(wait_secs))),
             Err(error) => return Err(error),
         }

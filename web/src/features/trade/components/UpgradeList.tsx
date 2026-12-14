@@ -11,7 +11,7 @@ const SORTS = [
   { value: "ehp", label: "EHP" },
 ] as const satisfies readonly { value: ResultSort; label: string }[];
 
-export function UpgradeList({ board, queryId }: { board: Board; queryId: string }): React.ReactNode {
+export function UpgradeList({ board }: { board: Board }): React.ReactNode {
   const [sort, setSort] = useState<ResultSort>("gain");
   const badges = pickBadges(board.labels, board.upgrades);
   return (
@@ -25,7 +25,7 @@ export function UpgradeList({ board, queryId }: { board: Board; queryId: string 
       </div>
       <ul className="list">
         {sortUpgrades(board.upgrades, sort).map((upgrade) => (
-          <ResultCard key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} queryId={queryId} badges={badges.get(upgrade.listing.id) ?? []} />
+          <ResultCard key={upgrade.listing.id} upgrade={upgrade} currency={board.currency} badges={badges.get(upgrade.listing.id) ?? []} />
         ))}
       </ul>
     </>
