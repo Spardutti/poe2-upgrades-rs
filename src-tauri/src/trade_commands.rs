@@ -1,11 +1,11 @@
 use crate::login_commands::session_of;
 use crate::trade_form::{TradeForm, boots_speed, check_budget, read_form};
-use poe2_upgrades::pob::{PobWorker, Rarity, SlotItem};
+use crate::trade_report::{board_for, offer_or_error, report_of, score_mode};
+use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    Board, League, LowerBaseOffer, ModWeights, Progress, Rates, ScoreJob, ScoreMode, SearchOutcome,
-    SearchReply, StatIndex, TradeClient, TradeError, TradeReport, WeighJob, WeightCache,
-    build_board, build_copies_board, run_search, score_listings, visit_hideout as travel,
-    weigh_mods, within_cap,
+    League, ModWeights, Progress, Rates, ScoreJob, ScoreMode, SearchReply, StatIndex, TradeClient,
+    WeighJob, WeightCache, run_search, score_listings, visit_hideout as travel, weigh_mods,
+    within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -119,13 +119,8 @@ pub async fn search_trade(
         let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
             let _ = on_progress.send(progress);
         });
-        let (board, unique) = match mode {
-            ScoreMode::Upgrades => (build_board(scores, rates.as_ref(), form.currency), None),
-            ScoreMode::UniqueCopies => (
-                build_copies_board(scores, rates.as_ref(), form.currency),
-                Some(request.target.name.clone()),
-            ),
-        };
+        let board = board_for(mode, scores, (rates.as_ref(), form.currency));
+        let unique = (mode == ScoreMode::UniqueCopies).then(|| request.target.name.clone());
         Ok(SearchReply::Done(Box::new(report_of(found, board, unique))))
     })
     .await
@@ -151,42 +146,6 @@ async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
         .await
         .ok()
         .flatten()
-}
-
-fn score_mode(target: &SlotItem) -> ScoreMode {
-    match target.rarity {
-        Rarity::Unique => ScoreMode::UniqueCopies,
-        _ => ScoreMode::Upgrades,
-    }
-}
-
-fn report_of(found: SearchOutcome, board: Board, unique: Option<String>) -> TradeReport {
-    TradeReport {
-        query_id: found.query_id,
-        total: found.total,
-        sort: found.sort,
-        skipped_mods: found.skipped_mods,
-        wait_secs: found.wait_secs,
-        unique,
-        board,
-    }
-}
-
-fn offer_or_error(error: TradeError) -> Result<SearchReply, String> {
-    match error {
-        TradeError::BaseAboveLevel {
-            base,
-            needs,
-            level,
-            lower: Some(lower),
-        } => Ok(SearchReply::LowerBase(LowerBaseOffer {
-            base,
-            needs,
-            level,
-            lower,
-        })),
-        other => Err(other.to_string()),
-    }
 }
 
 async fn blocking<T: Send + 'static>(
