@@ -1,4 +1,7 @@
-import "./styles.css";
+import "./styles/base.css";
+import "./styles/characters.css";
+import "./styles/doll.css";
+import "./styles/drawer.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

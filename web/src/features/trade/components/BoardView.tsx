@@ -15,7 +15,7 @@ export function BoardView({ report }: { report: TradeReport }): React.ReactNode 
         <p>{board.loses_res.length > 0 ? "No upgrade that keeps your resistances." : "No upgrade found in these listings."}</p>
       ) : (
         <>
-          <PickCards board={board} queryId={report.query_id} />
+          <PickCards board={board} />
           <UpgradeList board={board} queryId={report.query_id} />
         </>
       )}

@@ -1,0 +1,85 @@
+import { parseResistPenalty } from "../../../shared/utils/resistPenalty";
+import type { Character, CharacterBook, ItemSetChoice } from "../types/character";
+import { characterId } from "./characterBook";
+
+export interface CharacterStore {
+  read: () => CharacterBook;
+  save: (book: CharacterBook) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+type BookStorage = Pick<Storage, "getItem" | "setItem">;
+
+const BOOK_KEY = "characters";
+const EMPTY: CharacterBook = { characters: [], lastId: null };
+
+/** Like the old code store; until the first save, the old my-build and target-build codes read as one character. */
+export function createCharacterStore(storage: BookStorage): CharacterStore {
+  const listeners = new Set<() => void>();
+  let last: { json: string | null; book: CharacterBook } | null = null;
+  return {
+    read: () => {
+      const json = storage.getItem(BOOK_KEY);
+      if (last?.json !== json) {
+        last = { json, book: parseBook(json) ?? oldCodesBook(storage) };
+      }
+      return last.book;
+    },
+    save: (book) => {
+      storage.setItem(BOOK_KEY, JSON.stringify(book));
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+export function parseBook(json: string | null): CharacterBook | null {
+  if (json === null) {
+    return null;
+  }
+  try {
+    const value: unknown = JSON.parse(json);
+    return isBook(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function oldCodesBook(storage: BookStorage): CharacterBook {
+  const myCode = storage.getItem("my-build") ?? "";
+  const targetCode = storage.getItem("target-build") ?? "";
+  if (myCode === "" && targetCode === "") {
+    return EMPTY;
+  }
+  const id = characterId("character-1");
+  const resistPenalty = parseResistPenalty(storage.getItem("resist-penalty") ?? "");
+  const character: Character = { id, name: "Character 1", myCode, targetCode, itemSet: null, resistPenalty };
+  return { characters: [character], lastId: id };
+}
+
+function isBook(value: unknown): value is CharacterBook {
+  if (typeof value !== "object" || value === null || !("characters" in value) || !("lastId" in value)) {
+    return false;
+  }
+  const { characters, lastId } = value;
+  return Array.isArray(characters) && characters.every(isCharacter) && (lastId === null || typeof lastId === "string");
+}
+
+function isCharacter(value: unknown): value is Character {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  const strings = ["id", "name", "myCode", "targetCode"].every((key) => typeof record[key] === "string");
+  const penalty = record.resistPenalty === null || parseResistPenalty(String(record.resistPenalty)) !== null;
+  return strings && penalty && (record.itemSet === null || isItemSet(record.itemSet));
+}
+
+function isItemSet(value: unknown): value is ItemSetChoice {
+  return typeof value === "object" && value !== null && "id" in value && "title" in value
+    && typeof value.id === "string" && typeof value.title === "string";
+}
+

@@ -17,12 +17,16 @@ function upgrade(id: string): ScoredListing {
       price: null,
       seller: "seller#0001",
       hideout_token: null,
+      icon: null,
+      item_level: null,
+      required_level: null,
     },
     gain: { dps_pct: 0, ehp_pct: 0, res_points: 0 },
     flags: [],
     attribute_flags: [],
     slower: null,
     losses: [],
+    totals: [],
     price: 1,
   };
 }

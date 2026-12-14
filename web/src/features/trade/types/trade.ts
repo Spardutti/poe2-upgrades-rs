@@ -1,28 +1,13 @@
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
 import type { StatChange } from "../../upgrade/types/outcome";
-
-export const SLOTS = [
-  "Weapon 1",
-  "Weapon 2",
-  "Helmet",
-  "Body Armour",
-  "Gloves",
-  "Boots",
-  "Amulet",
-  "Ring 1",
-  "Ring 2",
-  "Belt",
-] as const;
-export type Slot = (typeof SLOTS)[number];
+import type { ListedReport } from "./listed";
 
 export const CURRENCIES = ["exalted", "divine", "chaos"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
-export const SELLERS = ["instant_buyout", "all"] as const;
-export type Sellers = (typeof SELLERS)[number];
+export type Sellers = "instant_buyout" | "all";
 
-export const BASE_MODES = ["similar", "exact", "any"] as const;
-export type BaseMode = (typeof BASE_MODES)[number];
+export type BaseMode = "similar" | "exact" | "any";
 
 export interface Budget {
   max: number;
@@ -57,12 +42,17 @@ export interface Listing {
   seller: string;
   /** Set only on instant-buyout listings fetched while logged in. */
   hideout_token: string | null;
+  icon: string | null;
+  item_level: number | null;
+  required_level: number | null;
 }
 
 export interface TradeForm {
   current_code: string;
   target_code: string;
-  slot: Slot;
+  slot: string;
+  target_slot: string;
+  target_item_set: string | null;
   league: string;
   budget: Budget | null;
   currency: Currency;
@@ -89,14 +79,18 @@ export interface LowerBaseOffer {
 }
 
 /** Mirrors the Rust `trade::SearchReply`. */
-export type SearchReply = ({ kind: "done" } & TradeReport) | ({ kind: "lower_base" } & LowerBaseOffer);
+export type SearchReply =
+  | ({ kind: "done" } & TradeReport)
+  | ({ kind: "lower_base" } & LowerBaseOffer)
+  | ({ kind: "listed" } & ListedReport);
 
 export type TradeResult =
   | { kind: "empty" }
   | { kind: "stale" }
   | { kind: "done"; report: TradeReport }
   | { kind: "lowerBase"; offer: LowerBaseOffer; form: TradeForm }
-  | { kind: "failed"; message: string };
+  | { kind: "listed"; report: ListedReport }
+  | { kind: "failed"; message: string; form: TradeForm };
 
 export interface Gain {
   dps_pct: number;
@@ -137,6 +131,8 @@ export interface ScoredListing {
   slower: SpeedDrop | null;
   /** Filled only for a copy of the target's unique. */
   losses: StatChange[];
+  /** Every stat before and after, as PoB scored the listing. */
+  totals: StatChange[];
   price: number | null;
 }
 
@@ -181,4 +177,4 @@ export interface Progress {
   total: number;
 }
 
-export type UpgradeSort = "gain" | "gain-per-price";
+export type ResultSort = "gain" | "price" | "dps" | "ehp";

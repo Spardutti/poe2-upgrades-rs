@@ -1,0 +1,24 @@
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+
+export type IconRequest =
+  | { kind: "url"; url: string }
+  | { kind: "item"; name: string; base: string; unique: boolean };
+
+const icons = new Map<string, Promise<string | null>>();
+
+/** The picture as a URL the window may load; null when there is none. A failed download is tried again next time. */
+export function itemIcon(request: IconRequest): Promise<string | null> {
+  const key = JSON.stringify(request);
+  let icon = icons.get(key);
+  if (icon === undefined) {
+    icon = invoke<string | null>("item_icon", { request }).then(
+      (path) => (path === null ? null : convertFileSrc(path)),
+      () => {
+        icons.delete(key);
+        return null;
+      },
+    );
+    icons.set(key, icon);
+  }
+  return icon;
+}
