@@ -8,6 +8,8 @@ use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+const FORMAT: u8 = 2;
+
 /// One set of weights per slot, saved to a file; a new build or target overwrites that slot's set.
 #[derive(Debug)]
 pub struct WeightCache {
@@ -69,8 +71,10 @@ impl WeightCache {
     }
 }
 
+/// Bump FORMAT when the weights hold different lines, so old saved sets are weighed again.
 fn key_of(job: &WeighJob<'_>) -> u64 {
     let mut hasher = DefaultHasher::new();
+    FORMAT.hash(&mut hasher);
     job.current.as_str().hash(&mut hasher);
     job.current
         .resist_penalty()

@@ -2,7 +2,8 @@ use super::base_mode::defence_filters;
 use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
-use super::target_mods::{TargetMods, read_target_mods};
+use super::search_mods::search_mods;
+use super::target_mods::TargetMods;
 use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
 use serde::{Deserialize, Serialize};
@@ -74,7 +75,7 @@ pub(crate) fn build_query(
     if request.base == BaseMode::Exact {
         query["type"] = json!(target.base);
     }
-    let mods = read_target_mods(target, stats);
+    let mods = search_mods(target, stats, &request.weights);
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }

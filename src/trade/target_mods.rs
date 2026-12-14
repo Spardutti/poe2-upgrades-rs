@@ -64,7 +64,7 @@ fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
 }
 
 /// The stat's value as the trade site scores it: the first number, or the mean of "Adds 5 to 10".
-fn line_value(line: &str) -> Option<f64> {
+pub(super) fn line_value(line: &str) -> Option<f64> {
     let numbers: Vec<f64> = line
         .split(|c: char| !(c.is_ascii_digit() || c == '.'))
         .filter_map(|part| part.parse().ok())
