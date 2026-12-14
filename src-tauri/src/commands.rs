@@ -1,4 +1,6 @@
-use poe2_upgrades::build::{Request, ResistPenalty, read_request};
+use poe2_upgrades::build::{
+    BuildSummary, Request, ResistPenalty, build_summary, decode_export_code, read_request,
+};
 use poe2_upgrades::pob::{PobError, PobWorker};
 use poe2_upgrades::upgrade::{Outcome, trial_outcome};
 use std::sync::mpsc::Receiver;
@@ -22,6 +24,12 @@ pub async fn calculate(
         }
     };
     outcome.map_err(|error| error.to_string())
+}
+
+/// None for a blank or unreadable code, so the label just shows nothing.
+#[tauri::command]
+pub fn summarize_build(code: String) -> Option<BuildSummary> {
+    build_summary(&decode_export_code(&code).ok()?)
 }
 
 /// Blocks on PoB's answer off the async threads; a dropped sender is PobError::WorkerGone.

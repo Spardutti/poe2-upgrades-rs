@@ -1,4 +1,5 @@
 import { useActionState, useState } from "react";
+import { BuildSummaryText } from "../../../shared/components/BuildSummaryText";
 import { useResistPenalty } from "../../../shared/hooks/useResistPenalty";
 import { useSavedCode } from "../../../shared/hooks/useSavedCode";
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
@@ -26,7 +27,10 @@ export function UpgradeScreen(): React.ReactNode {
   return (
     <main>
       <form action={submit}>
-        <label htmlFor="code">Your build's PoB code (saved)</label>
+        <label htmlFor="code">
+          Your build's PoB code (saved)
+          <BuildSummaryText code={code} />
+        </label>
         <textarea id="code" rows={4} value={code} onChange={(event) => setCode(event.target.value)} />
         <label htmlFor="item">Item to try (Ctrl+C in game), or leave empty</label>
         <textarea id="item" rows={6} value={item} onChange={(event) => setItem(event.target.value)} />

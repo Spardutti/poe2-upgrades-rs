@@ -4,15 +4,18 @@ use flate2::read::ZlibDecoder;
 use std::io::Read;
 use thiserror::Error;
 
+mod build_tag;
 mod item;
 mod level;
 mod penalty;
 mod request;
+mod summary;
 
 pub use item::{ItemText, parse_item_text};
 pub use level::character_level;
 pub use penalty::ResistPenalty;
 pub use request::{Request, read_request};
+pub use summary::{BuildSummary, build_summary};
 
 /// The XML text of a build, as PoB saves it, plus the act penalty to use in place of its own.
 #[derive(Debug, Clone)]

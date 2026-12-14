@@ -21,6 +21,7 @@ fn main() -> Result<(), tauri::Error> {
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
             commands::calculate,
+            commands::summarize_build,
             login_commands::open_login,
             trade_commands::login_status,
             trade_commands::trade_leagues,

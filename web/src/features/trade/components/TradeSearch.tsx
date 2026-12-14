@@ -1,4 +1,5 @@
 import { startTransition, use, useActionState, useState } from "react";
+import { BuildSummaryText } from "../../../shared/components/BuildSummaryText";
 import { loadLeagues, searchAndScore } from "../api/trade";
 import { useTradeForm } from "../hooks/useTradeForm";
 import { type RanWith, resultFor } from "../../../shared/utils/ranWith";
@@ -38,9 +39,15 @@ export function TradeSearch(): React.ReactNode {
           runForm(form);
         }}
       >
-        <label htmlFor="current">Your build's PoB code (saved)</label>
+        <label htmlFor="current">
+          Your build's PoB code (saved)
+          <BuildSummaryText code={fields.current} />
+        </label>
         <textarea id="current" rows={3} value={fields.current} onChange={(event) => set.current(event.target.value)} />
-        <label htmlFor="target">The target build's PoB code (saved)</label>
+        <label htmlFor="target">
+          The target build's PoB code (saved)
+          <BuildSummaryText code={fields.target} />
+        </label>
         <textarea id="target" rows={3} value={fields.target} onChange={(event) => set.target(event.target.value)} />
         <SearchFields leagues={leagues} values={fields} on={set} />
         <button type="submit" disabled={isPending}>
