@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "resources": {
+      "../vendor/luajit/src/luajit.exe": "vendor/luajit/src/luajit.exe",
+      "../vendor/luajit/src/lua51.dll": "vendor/luajit/src/lua51.dll",
+      "../vendor/luajit/src/vcruntime140.dll": "vendor/luajit/src/vcruntime140.dll",
+      "../vendor/luajit/src/vcruntime140_1.dll": "vendor/luajit/src/vcruntime140_1.dll",
+      "../vendor/lua-utf8/lua-utf8.dll": "vendor/lua-utf8/lua-utf8.dll",
+      "../vendor/PathOfBuilding-PoE2/src/": "vendor/PathOfBuilding-PoE2/src/",
+      "../vendor/PathOfBuilding-PoE2/runtime/lua/": "vendor/PathOfBuilding-PoE2/runtime/lua/",
+      "../vendor/PathOfBuilding-PoE2/manifest.xml": "vendor/PathOfBuilding-PoE2/manifest.xml",
+      "../vendor/PathOfBuilding-PoE2/changelog.txt": "vendor/PathOfBuilding-PoE2/changelog.txt",
+      "../vendor/PathOfBuilding-PoE2/help.txt": "vendor/PathOfBuilding-PoE2/help.txt",
+      "../vendor/PathOfBuilding-PoE2/LICENSE.md": "vendor/PathOfBuilding-PoE2/LICENSE.md",
+      "../lua/": "lua/"
+    }
+  }
+}

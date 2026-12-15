@@ -10,17 +10,16 @@ mod trade_form;
 mod trade_report;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
-use std::path::Path;
 use trade_commands::TradeState;
 
 fn main() -> Result<(), tauri::Error> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let pob_paths = PobPaths::for_this_build()?;
     let trade = TradeState::new();
     let preload = trade.clone();
     std::thread::spawn(move || preload.stats());
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
-        .manage(PobWorker::spawn(PobPaths::in_project(&root)))
+        .manage(PobWorker::spawn(pob_paths))
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
             commands::summarize_build,

@@ -1,4 +1,5 @@
 use super::PobError;
+use std::env::consts::{DLL_EXTENSION, EXE_SUFFIX};
 use std::path::{Path, PathBuf};
 
 /// Where the setup script put LuaJIT, PoB and lua-utf8, plus our bridge script.
@@ -11,15 +12,24 @@ pub struct PobPaths {
 }
 
 impl PobPaths {
-    /// The layout scripts/setup-pob.sh makes under `<root>/vendor`, with the bridge at `<root>/lua`.
+    /// The layout scripts/setup-pob.sh (or .ps1) makes under `<root>/vendor`, with the bridge at `<root>/lua`.
     pub fn in_project(root: &Path) -> Self {
         let vendor = root.join("vendor");
         Self {
-            luajit: vendor.join("luajit/src/luajit"),
+            luajit: vendor.join(format!("luajit/src/luajit{EXE_SUFFIX}")),
             pob_root: vendor.join("PathOfBuilding-PoE2"),
-            lua_utf8: vendor.join("lua-utf8/lua-utf8.so"),
+            lua_utf8: vendor.join(format!("lua-utf8/lua-utf8.{DLL_EXTENSION}")),
             bridge: root.join("lua/bridge.lua"),
         }
+    }
+
+    /// A Windows install keeps PoB next to the exe; every other build reads the source tree.
+    pub fn for_this_build() -> std::io::Result<Self> {
+        if cfg!(all(windows, not(debug_assertions))) {
+            let exe = std::env::current_exe()?;
+            return Ok(Self::in_project(exe.parent().unwrap_or(Path::new(""))));
+        }
+        Ok(Self::in_project(Path::new(env!("CARGO_MANIFEST_DIR"))))
     }
 
     pub fn check(&self) -> Result<(), PobError> {
