@@ -2,13 +2,8 @@ use super::mod_weights::slot_item_text;
 use super::stat_index::{ModKind, template};
 use super::{Listing, StatIndex};
 use crate::build::parse_item_text;
-use crate::pob::{BuildStats, PobError, PobWorker, SlotItem};
+use crate::pob::{PobError, PobWorker, SlotItem};
 use crate::upgrade::HideReason;
-
-pub fn spirit_gap(target: &BuildStats, yours: &BuildStats) -> f64 {
-    let reserved = target.spirit - target.spirit_unreserved;
-    (reserved - yours.spirit).max(0.0)
-}
 
 /// The explicit mods PoB says can roll on the target's base, as trade site templates, A to Z.
 pub fn must_have_choices(

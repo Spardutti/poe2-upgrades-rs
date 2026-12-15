@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { useCharacters } from "../../characters/hooks/useCharacters";
 import type { Character } from "../../characters/types/character";
-import { mustHaveFor, withMustHave } from "../../characters/utils/mustHave";
 import type { SlotPair } from "../../gear/types/gear";
 import type { BaseMode, Currency, League, Sellers, TradeForm, UniqueMode } from "../types/trade";
 import { toBudget } from "../utils/tradeForm";
+import { type MustHave, useMustHave } from "./useMustHave";
 
 export interface SlotSearchFields {
   league: string;
@@ -18,12 +17,10 @@ export interface SlotSearchFields {
 
 export type SlotSearchSetters = { [Field in keyof SlotSearchFields]: (value: SlotSearchFields[Field]) => void };
 
-export interface SlotSearch {
+export interface SlotSearch extends MustHave {
   fields: SlotSearchFields;
   set: SlotSearchSetters;
   form: TradeForm;
-  mustHave: string[];
-  setMustHave: (mods: string[]) => void;
 }
 
 /** The drawer's search options; codes, item set and penalty come from the character, slots from the pair. */
@@ -35,8 +32,7 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
   const [base, setBase] = useState<BaseMode>("similar");
   const [uniqueMode, setUniqueMode] = useState<UniqueMode>("copies");
-  const { update } = useCharacters();
-  const mustHave = mustHaveFor(character, pair.slot);
+  const { mustHave, setMustHave } = useMustHave(character, pair.slot);
   const league = chosenLeague || (leagues[0]?.id ?? "");
   const fields = { league, max, currency, sellers, keepMoveSpeed, base, uniqueMode };
   const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, base: setBase, uniqueMode: setUniqueMode };
@@ -57,6 +53,5 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
     resist_penalty: character.resistPenalty,
     must_have: mustHave,
   };
-  const setMustHave = (mods: string[]): void => update(withMustHave(character, pair.slot, mods));
   return { fields, set, form, mustHave, setMustHave };
 }

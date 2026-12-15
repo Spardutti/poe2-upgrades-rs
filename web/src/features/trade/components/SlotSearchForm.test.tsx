@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { item } from "../../gear/test/gaps";
 import type { SlotPair } from "../../gear/types/gear";
 import type { SlotSearch } from "../hooks/useSlotSearch";
 import type { UniqueMode } from "../types/trade";
 import { SlotSearchForm } from "./SlotSearchForm";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefined), Channel: class {} }));
 
 const search: SlotSearch = {
   fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies" },
@@ -23,10 +25,16 @@ function form(slot: string, unique = false, uniqueMode: UniqueMode = "copies"): 
 }
 
 describe("SlotSearchForm", () => {
-  it("a unique target in Copies shows 'Copies of Yoke of Suffering' and 'Rares instead' and no Bases", () => {
-    const html = form("Amulet", true);
+  it("a unique target offers 'Copies of Yoke of Suffering'", () => {
+    expect(form("Amulet", true)).toContain("Copies of Yoke of Suffering");
+  });
 
-    expect([html.includes("Copies of Yoke of Suffering"), html.includes("Rares instead"), html.includes("Bases")]).toEqual([true, true, false]);
+  it("a unique target offers 'Rares instead'", () => {
+    expect(form("Amulet", true)).toContain("Rares instead");
+  });
+
+  it("a unique target in Copies hides Bases", () => {
+    expect(form("Amulet", true)).not.toContain("Bases");
   });
 
   it("a unique target in Rares instead shows the Bases choice", () => {
@@ -41,10 +49,12 @@ describe("SlotSearchForm", () => {
     expect(form("Amulet", true)).not.toContain("Must have");
   });
 
-  it("a rare target shows Bases and no 'Rares instead' choice", () => {
-    const html = form("Amulet");
+  it("a rare target shows Bases", () => {
+    expect(form("Amulet")).toContain("Bases");
+  });
 
-    expect([html.includes("Bases"), html.includes("Rares instead")]).toEqual([true, false]);
+  it("a rare target has no 'Rares instead' choice", () => {
+    expect(form("Amulet")).not.toContain("Rares instead");
   });
 
   it("the movement speed choice shows for Boots", () => {

@@ -38,7 +38,7 @@ export function searchAndScore(form: TradeForm, onProgress: (progress: Progress)
   return invoke<SearchReply>("search_trade", { form, onProgress: channel });
 }
 
-/** One request per target item per app run; never rejects, and a failure is retried next call. */
+/** One request per target item per app run; never rejects, and a failure is kept so Suspense can settle. */
 export function loadMustHaveOptions(form: TradeForm): Promise<MustHaveOptions> {
   const key = JSON.stringify([form.target_code, form.target_item_set, form.target_slot, form.unique_mode, form.base_override]);
   const cached = mustHaveOptions.get(key);
@@ -47,10 +47,7 @@ export function loadMustHaveOptions(form: TradeForm): Promise<MustHaveOptions> {
   }
   const loading = invoke<string[]>("must_have_options", { form }).then(
     (mods): MustHaveOptions => ({ kind: "ready", mods }),
-    (error: unknown): MustHaveOptions => {
-      mustHaveOptions.delete(key);
-      return { kind: "failed", message: String(error) };
-    },
+    (error: unknown): MustHaveOptions => ({ kind: "failed", message: String(error) }),
   );
   mustHaveOptions.set(key, loading);
   return loading;

@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import type { TradeForm } from "../types/trade";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: class {} }));
@@ -35,4 +36,15 @@ test('visitHideout("abc", "q1") invokes visit_hideout with { listingId: "abc", q
   await visitHideout("abc", "q1");
 
   expect(invoke).toHaveBeenCalledWith("visit_hideout", { listingId: "abc", queryId: "q1" });
+});
+
+test("a failed must-have list is kept, so a re-render does not ask PoB again", async () => {
+  invoke.mockRejectedValueOnce("PoB failed").mockResolvedValueOnce(["# to Spirit"]);
+  const { loadMustHaveOptions } = await import("./trade");
+  const form = { target_code: "t", target_item_set: null, target_slot: "Body Armour" } as TradeForm;
+
+  await loadMustHaveOptions(form);
+  const second = await loadMustHaveOptions(form);
+
+  expect(second).toEqual({ kind: "failed", message: "PoB failed" });
 });

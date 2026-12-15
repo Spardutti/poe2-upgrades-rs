@@ -13,6 +13,7 @@ export function MustHaveField(props: MustHaveFieldProps): React.ReactNode {
   return (
     <div className="fld must">
       <label htmlFor="must">Must have</label>
+      <ChosenMods chosen={props.chosen} onChange={props.onChange} />
       <Suspense fallback={<p className="same">Loading the mods this slot can roll…</p>}>
         <MustHavePicker {...props} />
       </Suspense>
@@ -35,7 +36,6 @@ function MustHavePicker({ form, chosen, onChange }: MustHaveFieldProps): React.R
   };
   return (
     <>
-      <ChosenMods chosen={chosen} onChange={onChange} />
       <input id="must" placeholder="Type a mod, e.g. spirit" value={query} onChange={(e) => setQuery(e.target.value)} />
       <ul className="picks" aria-label="Matching mods">
         {mustHaveMatches(options.mods, chosen, query).map((mod) => (

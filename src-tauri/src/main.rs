@@ -9,6 +9,7 @@ mod must_have_commands;
 mod trade_commands;
 mod trade_form;
 mod trade_report;
+mod trade_scoring;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
 use std::path::Path;
