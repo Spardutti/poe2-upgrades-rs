@@ -21,6 +21,8 @@ pub struct SearchRequest {
     pub min_move_speed: Option<f64>,
     pub base: BaseMode,
     pub weights: ModWeights,
+    /// Templates every listing must carry, at any value.
+    pub must_have: Vec<String>,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

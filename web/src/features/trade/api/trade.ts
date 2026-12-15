@@ -1,9 +1,10 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import type { League, LeagueList, Progress, SearchReply, TradeForm } from "../types/trade";
+import type { League, LeagueList, MustHaveOptions, Progress, SearchReply, TradeForm } from "../types/trade";
 
 export const LOGIN_CLOSED_EVENT = "login-window-closed";
 
 let leagues: Promise<LeagueList> | null = null;
+const mustHaveOptions = new Map<string, Promise<MustHaveOptions>>();
 
 export function openLogin(): Promise<void> {
   return invoke<void>("open_login");
@@ -35,4 +36,19 @@ export function searchAndScore(form: TradeForm, onProgress: (progress: Progress)
   const channel = new Channel<Progress>();
   channel.onmessage = onProgress;
   return invoke<SearchReply>("search_trade", { form, onProgress: channel });
+}
+
+/** One request per target item per app run; never rejects, and a failure is kept so Suspense can settle. */
+export function loadMustHaveOptions(form: TradeForm): Promise<MustHaveOptions> {
+  const key = JSON.stringify([form.target_code, form.target_item_set, form.target_slot, form.unique_mode, form.base_override]);
+  const cached = mustHaveOptions.get(key);
+  if (cached) {
+    return cached;
+  }
+  const loading = invoke<string[]>("must_have_options", { form }).then(
+    (mods): MustHaveOptions => ({ kind: "ready", mods }),
+    (error: unknown): MustHaveOptions => ({ kind: "failed", message: String(error) }),
+  );
+  mustHaveOptions.set(key, loading);
+  return loading;
 }

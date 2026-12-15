@@ -1,11 +1,11 @@
 use crate::login_commands::session_of;
-use crate::trade_form::{TradeForm, boots_speed, check_budget, is_swap, read_form};
-use crate::trade_report::{board_for, offer_or_error, report_of, score_mode};
+use crate::trade_form::{TradeForm, boots_speed, check_budget, is_swap, read_form, spirit_gap_for};
+use crate::trade_report::offer_or_error;
+use crate::trade_scoring::{Scoring, scored_reply};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    League, ModWeights, Progress, Rates, ScoreJob, ScoreMode, SearchReply, StatIndex, TradeClient,
-    WeighJob, WeightCache, listed_report, run_search, score_listings, visit_hideout as travel,
-    weigh_mods, within_cap,
+    League, ModWeights, Progress, Rates, SearchReply, StatIndex, TradeClient, WeighJob,
+    WeightCache, listed_report, run_search, visit_hideout as travel, weigh_mods, within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -96,6 +96,7 @@ pub async fn search_trade(
     let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;
     let your_speed = boots_speed(&form, &current, &worker).await?;
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
+    let spirit_gap = spirit_gap_for(&form, &current, &worker).await?;
     let state = state.inner().clone();
     let swap = is_swap(&form);
     blocking(move || {
@@ -119,20 +120,15 @@ pub async fn search_trade(
             let listed = listed_report(found, rates.as_ref(), form.currency);
             return Ok(SearchReply::Listed(Box::new(listed)));
         }
-        let job = ScoreJob {
+        let scoring = Scoring {
             current: &current,
-            slot: &form.slot,
-            listings: std::mem::take(&mut found.listings),
+            form: &form,
+            target: &request.target,
             your_speed,
-            mode: score_mode(&request.target),
+            rates: rates.as_ref(),
+            spirit_gap,
         };
-        let mode = job.mode;
-        let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
-            let _ = on_progress.send(progress);
-        });
-        let board = board_for(mode, scores, (rates.as_ref(), form.currency));
-        let unique = (mode == ScoreMode::UniqueCopies).then(|| request.target.name.clone());
-        Ok(SearchReply::Done(Box::new(report_of(found, board, unique))))
+        Ok(scored_reply(&app, scoring, found, &on_progress))
     })
     .await
 }
@@ -159,7 +155,7 @@ async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
         .flatten()
 }
 
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(work)

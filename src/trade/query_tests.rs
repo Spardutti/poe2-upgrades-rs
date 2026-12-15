@@ -48,6 +48,7 @@ fn request(target: SlotItem) -> SearchRequest {
         min_move_speed: None,
         base: BaseMode::Any,
         weights: ModWeights::default(),
+        must_have: Vec::new(),
     }
 }
 
@@ -57,6 +58,9 @@ fn body(target: SlotItem, sort: Sort) -> Value {
 
 #[path = "query_error_tests.rs"]
 mod errors;
+
+#[path = "query_must_have_tests.rs"]
+mod must_have;
 
 #[path = "query_sellers_tests.rs"]
 mod sellers;

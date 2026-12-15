@@ -1,0 +1,30 @@
+use super::*;
+
+fn must_have(templates: &[&str]) -> SearchRequest {
+    SearchRequest {
+        must_have: templates.iter().map(|t| (*t).to_owned()).collect(),
+        ..request(ring(&["+30% to Fire Resistance"]))
+    }
+}
+
+#[test]
+fn must_have_spirit_adds_a_count_group_of_both_spirit_ids_last() {
+    let body = build_query(&must_have(&["# to Spirit"]), &stats(), Sort::Likeness)
+        .unwrap()
+        .body;
+
+    let expected = json!({
+        "type": "count",
+        "value": { "min": 1 },
+        "filters": [{ "id": SPIRIT_A }, { "id": SPIRIT_B }]
+    });
+    let groups = body["query"]["stats"].as_array().unwrap();
+    assert_eq!((groups.len(), &groups[1]), (2, &expected));
+}
+
+#[test]
+fn must_have_the_site_does_not_list_comes_back_skipped() {
+    let query = build_query(&must_have(&["# to Nonsense"]), &stats(), Sort::Likeness).unwrap();
+
+    assert_eq!(query.skipped, ["# to Nonsense"]);
+}

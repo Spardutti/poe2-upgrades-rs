@@ -1,5 +1,6 @@
-use super::ModWeights;
+use super::stat_index::ModKind;
 use super::target_mods::TargetMods;
+use super::{ModWeights, StatIndex};
 use serde_json::{Value, json};
 
 /// Each mod weighs what PoB says a point is worth, else 1/target value so a match on it scores 1.
@@ -35,4 +36,23 @@ pub(super) fn required_groups(mods: &TargetMods) -> impl Iterator<Item = Value> 
         let filters: Vec<Value> = m.ids.iter().map(|id| json!({ "id": id })).collect();
         json!({ "type": "count", "value": { "min": 1 }, "filters": filters })
     })
+}
+
+/// One group per must-have template, so a listing must carry it at any value; templates the site lacks come back.
+pub(super) fn must_have_groups(
+    must_have: &[String],
+    stats: &StatIndex,
+) -> (Vec<Value>, Vec<String>) {
+    let mut groups = Vec::new();
+    let mut missing = Vec::new();
+    for shape in must_have {
+        match stats.find(ModKind::Explicit, shape) {
+            Some(ids) => {
+                let filters: Vec<Value> = ids.iter().map(|id| json!({ "id": id })).collect();
+                groups.push(json!({ "type": "count", "value": { "min": 1 }, "filters": filters }));
+            }
+            None => missing.push(shape.clone()),
+        }
+    }
+    (groups, missing)
 }

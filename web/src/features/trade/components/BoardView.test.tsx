@@ -41,6 +41,7 @@ function report(upgrades: ScoredListing[], losesRes: ScoredListing[]): TradeRepo
     skipped_mods: [],
     wait_secs: null,
     unique: null,
+    spirit_gap: null,
     board: {
       currency: "exalted",
       upgrades,
@@ -60,6 +61,11 @@ test("no upgrades but 1 that loses resistance reads 'No upgrade that keeps your 
 test("no upgrades and none that lose resistance reads 'No upgrade found in these listings.'", () => {
   const html = renderToStaticMarkup(<BoardView report={report([], [])} />);
   expect(html).toContain("No upgrade found in these listings.");
+});
+
+test("a spirit gap of 60 reads 'You need 60 more spirit'", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([], []), spirit_gap: 60 }} />);
+  expect(html).toContain("You need 60 more spirit, so items with spirit rank higher.");
 });
 
 test("a unique search of 1 copy reads 'Checked 1 of 10 copies of Birthright Buckle'", () => {

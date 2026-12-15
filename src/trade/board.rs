@@ -47,6 +47,8 @@ pub struct TradeReport {
     pub wait_secs: Option<u64>,
     /// The unique's name when the search listed copies of the target's unique.
     pub unique: Option<String>,
+    /// Spirit the target build reserves that yours lacks; None when nothing is missing.
+    pub spirit_gap: Option<f64>,
     pub board: Board,
 }
 

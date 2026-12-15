@@ -14,6 +14,8 @@ export interface Character {
   targetCode: string;
   itemSet: ItemSetChoice | null;
   resistPenalty: ResistPenalty | null;
+  /** Mods every search result must carry, by your slot; missing on characters saved before it existed. */
+  mustHave?: Record<string, string[]>;
 }
 
 export interface CharacterBook {

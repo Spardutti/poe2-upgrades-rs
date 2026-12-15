@@ -8,6 +8,7 @@ return function(out)
 		lightning_res = out.LightningResist or 0,
 		chaos_res = out.ChaosResist or 0,
 		total_ehp = out.TotalEHP or 0,
+		spirit = out.Spirit or 0,
 		spirit_unreserved = out.SpiritUnreserved or 0,
 		missing_fire_res = out.MissingFireResist or 0,
 		missing_cold_res = out.MissingColdResist or 0,

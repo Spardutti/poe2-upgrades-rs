@@ -3,7 +3,7 @@ use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
 use super::search_mods::search_mods;
-use super::stat_groups::{count_group, required_groups, weight_group};
+use super::stat_groups::{count_group, must_have_groups, required_groups, weight_group};
 use super::target_mods::TargetMods;
 use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -111,11 +111,13 @@ fn query_for(
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
-    let (groups, order) = rare_stats(&mods, request, ranking);
+    let (mut groups, order) = rare_stats(&mods, request, ranking);
+    let (must, missing) = must_have_groups(&request.must_have, stats);
+    groups.extend(must);
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
-        skipped: mods.skipped,
+        skipped: mods.skipped.into_iter().chain(missing).collect(),
     })
 }
 

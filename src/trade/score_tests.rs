@@ -11,6 +11,7 @@ fn stats(dps: f64) -> BuildStats {
         lightning_res: 75.0,
         chaos_res: 0.0,
         total_ehp: 619.0,
+        spirit: 0.0,
         spirit_unreserved: 0.0,
         energy_shield: 0.0,
         missing_fire_res: 0.0,
@@ -20,6 +21,10 @@ fn stats(dps: f64) -> BuildStats {
         chaos_immune: false,
         attributes: crate::pob::Attributes::default(),
     }
+}
+
+fn hide_all(_: HideReason) -> bool {
+    true
 }
 
 fn trial(slot: &str, dps_after: f64) -> ItemTrial {
@@ -35,7 +40,8 @@ fn trial(slot: &str, dps_after: f64) -> ItemTrial {
 
 #[test]
 fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
-    let Score::Upgrade { gain, flags, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1")
+    let Score::Upgrade { gain, flags, .. } =
+        score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1", hide_all)
     else {
         panic!("expected an upgrade");
     };
@@ -48,7 +54,9 @@ fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
 
 #[test]
 fn a_shown_listing_carries_its_dps_total_1551_to_1586() {
-    let Score::Upgrade { totals, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1") else {
+    let Score::Upgrade { totals, .. } =
+        score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1", hide_all)
+    else {
         panic!("expected an upgrade");
     };
 
@@ -65,7 +73,7 @@ fn fire_7_to_20_on_a_shown_listing_carries_13_res_points() {
         trial.slots[0].stats.missing_fire_res,
     ) = (20.0, 55.0);
 
-    let Score::Upgrade { gain, .. } = score_of(Ok(trial), "Weapon 1") else {
+    let Score::Upgrade { gain, .. } = score_of(Ok(trial), "Weapon 1", hide_all) else {
         panic!("expected an upgrade");
     };
 
@@ -75,7 +83,7 @@ fn fire_7_to_20_on_a_shown_listing_carries_13_res_points() {
 #[test]
 fn weapon_1_trial_with_dps_1551_to_1087_is_not_upgrade_dps_loss_too_big() {
     assert_eq!(
-        score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1"),
+        score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1", hide_all),
         Score::NotUpgrade {
             reason: HideReason::DpsLossTooBig
         }
@@ -83,9 +91,20 @@ fn weapon_1_trial_with_dps_1551_to_1087_is_not_upgrade_dps_loss_too_big() {
 }
 
 #[test]
+fn dps_1551_to_1087_shows_with_that_loss_when_hides_says_no() {
+    let Score::Upgrade { gain, .. } =
+        score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1", |_| false)
+    else {
+        panic!("expected the listing shown");
+    };
+
+    assert_eq!((gain.dps_pct * 100.0).round() / 100.0, -29.92);
+}
+
+#[test]
 fn ring_trial_without_a_ring_1_entry_is_cant_score_does_not_fit_ring_1() {
     assert_eq!(
-        score_of(Ok(trial("Ring 2", 1600.0)), "Ring 1"),
+        score_of(Ok(trial("Ring 2", 1600.0)), "Ring 1", hide_all),
         Score::CantScore {
             message: "does not fit Ring 1".to_owned()
         }
@@ -95,7 +114,7 @@ fn ring_trial_without_a_ring_1_entry_is_cant_score_does_not_fit_ring_1() {
 #[test]
 fn unreadable_item_is_cant_score_with_the_unknown_base_message() {
     assert_eq!(
-        score_of(Err(PobError::UnreadableItem), "Weapon 1"),
+        score_of(Err(PobError::UnreadableItem), "Weapon 1", hide_all),
         Score::CantScore {
             message: "PoB does not know this item's base yet".to_owned()
         }
@@ -113,7 +132,7 @@ fn trial_needing_65_int_with_50_scores_upgrade_with_int_flag() {
 
     let Score::Upgrade {
         attribute_flags, ..
-    } = score_of(Ok(short), "Weapon 1")
+    } = score_of(Ok(short), "Weapon 1", hide_all)
     else {
         panic!("expected an upgrade");
     };
@@ -126,47 +145,6 @@ fn trial_needing_65_int_with_50_scores_upgrade_with_int_flag() {
             has: 50
         }]
     );
-}
-
-fn upgrade_at(dps_after: f64) -> Score {
-    score_of(Ok(trial("Boots", dps_after)), "Boots")
-}
-
-fn boots_at(speed: &str) -> Listing {
-    Listing {
-        explicits: vec![format!("{speed}% increased Movement Speed")],
-        ..crate::trade::test_listing::listing("a")
-    }
-}
-
-#[test]
-fn boots_listing_at_20_against_your_25_scores_slower() {
-    let mut score = upgrade_at(1586.0);
-
-    mark_slower(&mut score, &boots_at("20"), Some(25.0));
-
-    let Score::Upgrade { slower, .. } = score else {
-        panic!("expected an upgrade");
-    };
-    assert_eq!(
-        slower,
-        Some(SpeedDrop {
-            listing: 20.0,
-            yours: 25.0
-        })
-    );
-}
-
-#[test]
-fn no_your_speed_leaves_slower_none() {
-    let mut score = upgrade_at(1586.0);
-
-    mark_slower(&mut score, &boots_at("20"), None);
-
-    let Score::Upgrade { slower, .. } = score else {
-        panic!("expected an upgrade");
-    };
-    assert_eq!(slower, None);
 }
 
 #[test]
@@ -198,3 +176,6 @@ fn unique_copy_in_the_wrong_slot_is_cant_score() {
         }
     );
 }
+
+#[path = "score_speed_tests.rs"]
+mod speed;

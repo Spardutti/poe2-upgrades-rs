@@ -10,6 +10,7 @@ fn stats() -> BuildStats {
         lightning_res: 75.0,
         chaos_res: 0.0,
         total_ehp: 5000.0,
+        spirit: 0.0,
         spirit_unreserved: 30.0,
         energy_shield: 0.0,
         missing_fire_res: 68.0,

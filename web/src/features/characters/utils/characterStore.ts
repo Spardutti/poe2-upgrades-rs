@@ -80,7 +80,13 @@ function isCharacter(value: unknown): value is Character {
   }
   const strings = [value.id, value.name, value.myCode, value.targetCode].every((field) => typeof field === "string");
   const penalty = value.resistPenalty === null || parseResistPenalty(String(value.resistPenalty)) !== null;
-  return strings && penalty && (value.itemSet === null || isItemSet(value.itemSet));
+  const mustHave = !("mustHave" in value) || isMustHave(value.mustHave);
+  return strings && penalty && mustHave && (value.itemSet === null || isItemSet(value.itemSet));
+}
+
+function isMustHave(value: unknown): value is Record<string, string[]> {
+  return typeof value === "object" && value !== null
+    && Object.values(value).every((lines) => Array.isArray(lines) && lines.every((line) => typeof line === "string"));
 }
 
 function isItemSet(value: unknown): value is ItemSetChoice {

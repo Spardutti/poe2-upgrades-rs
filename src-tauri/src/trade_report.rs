@@ -30,6 +30,7 @@ pub(crate) fn report_of(found: SearchOutcome, board: Board, unique: Option<Strin
         skipped_mods: found.skipped_mods,
         wait_secs: found.wait_secs,
         unique,
+        spirit_gap: None,
         board,
     }
 }

@@ -65,7 +65,7 @@ impl StatIndex {
 }
 
 /// Numbers become # and their sign goes: "+30% to Fire Resistance" -> "#% to Fire Resistance".
-fn template(line: &str) -> String {
+pub(crate) fn template(line: &str) -> String {
     let mut out = String::with_capacity(line.len());
     let mut chars = line.chars().peekable();
     while let Some(c) = chars.next() {

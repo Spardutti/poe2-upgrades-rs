@@ -36,6 +36,7 @@ fn parses_stats_reply() {
         lightning_res: 70.0,
         chaos_res: -10.0,
         total_ehp: 9000.0,
+        spirit: 0.0,
         spirit_unreserved: 12.0,
         energy_shield: 0.0,
         missing_fire_res: 0.0,
