@@ -23,6 +23,15 @@ impl PobPaths {
         }
     }
 
+    /// A Windows install keeps PoB next to the exe; every other build reads the source tree.
+    pub fn for_this_build() -> std::io::Result<Self> {
+        if cfg!(all(windows, not(debug_assertions))) {
+            let exe = std::env::current_exe()?;
+            return Ok(Self::in_project(exe.parent().unwrap_or(Path::new(""))));
+        }
+        Ok(Self::in_project(Path::new(env!("CARGO_MANIFEST_DIR"))))
+    }
+
     pub fn check(&self) -> Result<(), PobError> {
         let wrapper = self.pob_root.join("src/HeadlessWrapper.lua");
         [&self.luajit, &wrapper, &self.lua_utf8, &self.bridge]

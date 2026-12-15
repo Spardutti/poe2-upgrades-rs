@@ -10,7 +10,7 @@ on:
       - src-tauri/tauri.windows.conf.json
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   installer:
@@ -34,7 +34,18 @@ jobs:
         with:
           name: windows-installer
           path: target/release/bundle/nsis/*.exe
-      - if: github.event_name == 'release'
-        env:
+
+  attach:
+    if: github.event_name == 'release'
+    needs: installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-installer
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" (Get-Item target/release/bundle/nsis/*.exe).FullName --clobber
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" ./*.exe --clobber --repo "$GITHUB_REPOSITORY"

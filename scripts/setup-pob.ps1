@@ -25,5 +25,7 @@ try { cmd /c msvcbuild.bat } finally { Pop-Location }
 
 # PoB's Windows release already ships a lua-utf8 built against LuaJIT's lua51.dll.
 Copy-Item (Join-Path $Pob "runtime\lua-utf8.dll") $Utf8
+# LuaJIT and lua-utf8 need the VC++ runtime, which a fresh Windows may lack.
+Copy-Item (Join-Path $Pob "runtime\vcruntime140.dll"), (Join-Path $Pob "runtime\vcruntime140_1.dll") (Join-Path $Luajit "src")
 
 Write-Host "PoB $PobTag ready in $Vendor"
