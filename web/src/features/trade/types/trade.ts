@@ -8,6 +8,7 @@ export type Currency = (typeof CURRENCIES)[number];
 export type Sellers = "instant_buyout" | "all";
 
 export type BaseMode = "similar" | "exact" | "any";
+export type UniqueMode = "copies" | "rares";
 
 export interface Budget {
   max: number;
@@ -62,9 +63,11 @@ export interface TradeForm {
   /** Boots only: search for at least your boots' movement speed. */
   keep_move_speed: boolean;
   base: BaseMode;
+  unique_mode: UniqueMode;
   /** A lower base the user agreed to search in place of the target's own. */
   base_override: string | null;
   resist_penalty: ResistPenalty | null;
+  must_have: string[];
 }
 
 export interface BaseChoice {
@@ -171,6 +174,8 @@ export interface TradeReport {
   wait_secs: number | null;
   /** The unique's name when the search listed copies of the target's unique. */
   unique: string | null;
+  /** Spirit the target build reserves that yours lacks; null when nothing is missing. */
+  spirit_gap: number | null;
   board: Board;
 }
 
@@ -180,3 +185,5 @@ export interface Progress {
 }
 
 export type ResultSort = "gain" | "price" | "dps" | "ehp";
+
+export type MustHaveOptions = { kind: "ready"; mods: string[] } | { kind: "failed"; message: string };

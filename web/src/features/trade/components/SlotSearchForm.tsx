@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { SlotPair } from "../../gear/types/gear";
 import type { SlotSearch } from "../hooks/useSlotSearch";
-import { CURRENCIES, type BaseMode, type League, type Sellers } from "../types/trade";
+import { CURRENCIES, type BaseMode, type League, type Sellers, type UniqueMode } from "../types/trade";
 import { isCurrency } from "../utils/tradeForm";
 import { maxSpendProblem } from "../utils/maxSpend";
 import { LeagueSelect } from "./LeagueSelect";
 import { Segmented } from "./Segmented";
+import { MustHaveField } from "./MustHaveField";
 
 interface SlotSearchFormProps {
   leagues: League[];
@@ -57,10 +58,12 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
       </div>
       <MaxSpendField search={search} />
       <Segmented legend="Sellers" options={SELLERS} value={fields.sellers} onChange={set.sellers} />
-      {unique ? (
-        <p className="note">Searches copies of {unique} only</p>
-      ) : (
-        <Segmented legend="Bases" options={BASES} value={fields.base} onChange={set.base} />
+      {unique && <UniqueField search={search} unique={unique} />}
+      {(!unique || fields.uniqueMode === "rares") && (
+        <>
+          <Segmented legend="Bases" options={BASES} value={fields.base} onChange={set.base} />
+          <MustHaveField form={search.form} chosen={search.mustHave} onChange={search.setMustHave} />
+        </>
       )}
       {pair.slot === "Boots" && <SpeedField search={search} />}
       <button className="go" type="submit" disabled={isPending}>
@@ -85,6 +88,14 @@ function MaxSpendField({ search }: { search: SlotSearch }): React.ReactNode {
       </span>
     </div>
   );
+}
+
+function UniqueField({ search, unique }: { search: SlotSearch; unique: string }): React.ReactNode {
+  const options = [
+    { value: "copies", label: `Copies of ${unique}` },
+    { value: "rares", label: "Rares instead" },
+  ] as const satisfies readonly { value: UniqueMode; label: string }[];
+  return <Segmented legend="Unique" options={options} value={search.fields.uniqueMode} onChange={search.set.uniqueMode} />;
 }
 
 function SpeedField({ search }: { search: SlotSearch }): React.ReactNode {

@@ -3,8 +3,8 @@ use crate::commands::wait;
 use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
-    BaseMode, Budget, Currency, ModWeights, Rates, SearchRequest, Sellers, item_move_speed,
-    price_cap, swap_base,
+    BaseMode, Budget, Currency, ModWeights, Rates, SearchRequest, Sellers, UniqueMode,
+    apply_unique_mode, item_move_speed, price_cap, spirit_gap, swap_base,
 };
 use serde::Deserialize;
 
@@ -23,9 +23,12 @@ pub struct TradeForm {
     pub sellers: Sellers,
     pub keep_move_speed: bool,
     pub base: BaseMode,
+    pub unique_mode: UniqueMode,
     /// A lower base the user agreed to search in place of the target's own.
     pub base_override: Option<String>,
     pub resist_penalty: Option<ResistPenalty>,
+    /// Templates every listing must carry, saved per slot.
+    pub must_have: Vec<String>,
 }
 
 pub fn check_budget(form: &TradeForm) -> Result<(), String> {
@@ -52,6 +55,7 @@ pub async fn read_form(
         .await
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("the target build has nothing in {}", form.target_slot))?;
+    apply_unique_mode(&mut target, form.unique_mode);
     if let Some(name) = &form.base_override {
         swap_base(&mut target, name).map_err(|e| e.to_string())?;
     }
@@ -64,6 +68,7 @@ pub async fn read_form(
         min_move_speed: None,
         base: form.base,
         weights: ModWeights::default(),
+        must_have: form.must_have.clone(),
     };
     Ok((current, request))
 }
@@ -86,4 +91,20 @@ pub async fn boots_speed(
         .await
         .map_err(|e| format!("your build: {e}"))?;
     Ok(Some(boots.as_ref().map_or(0.0, item_move_speed)))
+}
+
+/// Spirit the target build reserves beyond your build's total.
+pub async fn spirit_gap_for(
+    form: &TradeForm,
+    current: &BuildXml,
+    worker: &PobWorker,
+) -> Result<f64, String> {
+    let target = read_target(&form.target_code, form.target_item_set.as_deref())?;
+    let target = wait(worker.calc(target))
+        .await
+        .map_err(|e| format!("target build: {e}"))?;
+    let yours = wait(worker.calc(current.clone()))
+        .await
+        .map_err(|e| format!("your build: {e}"))?;
+    Ok(spirit_gap(&target, &yours))
 }

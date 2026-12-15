@@ -70,3 +70,8 @@ details > summary { cursor: pointer; }
   .res-mods ul { border-left: 0; padding-left: 0; }
   .price { align-items: flex-start; text-align: left; }
 }
+.must input { width: 260px; }
+.tags, .picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tags li { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--go); }
+.tags button { background: none; border: 0; color: var(--mut); cursor: pointer; padding: 0 4px; }
+.picks button { background: none; border: 0; color: var(--link); cursor: pointer; padding: 2px 0; text-align: left; font: inherit; font-size: 13px; }

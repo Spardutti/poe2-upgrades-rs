@@ -21,6 +21,9 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
           Checked {checked} of {report.total} copies of {report.unique}. Each shows what you would lose.
         </p>
       )}
+      {report.spirit_gap !== null && (
+        <p className="down">You need {report.spirit_gap} more spirit, so items with spirit rank higher.</p>
+      )}
       {report.skipped_mods.length > 0 && <p className="same">Not searched: {report.skipped_mods.join(", ")}</p>}
       {report.wait_secs !== null && (
         <p className="down">The trade site asked to wait {report.wait_secs} s, so the list stops early.</p>

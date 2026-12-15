@@ -71,4 +71,16 @@ describe("parseBook", () => {
 
     expect(parseBook(json)).toBeNull();
   });
+
+  it("a character with mustHave { Amulet: [3] } is null", () => {
+    const json = JSON.stringify({ characters: [{ ...character("A"), mustHave: { Amulet: [3] } }], lastId: null });
+
+    expect(parseBook(json)).toBeNull();
+  });
+
+  it("a character with mustHave { Amulet: ['# to Spirit'] } reads back", () => {
+    const saved = { ...character("A"), mustHave: { Amulet: ["# to Spirit"] } };
+
+    expect(parseBook(JSON.stringify({ characters: [saved], lastId: null }))).toEqual({ characters: [saved], lastId: null });
+  });
 });

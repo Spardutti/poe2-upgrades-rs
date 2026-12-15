@@ -5,6 +5,7 @@ mod character_commands;
 mod commands;
 mod icon_commands;
 mod login_commands;
+mod must_have_commands;
 mod trade_commands;
 mod trade_form;
 mod trade_report;
@@ -29,6 +30,7 @@ fn main() -> Result<(), tauri::Error> {
             icon_commands::item_icon,
             icon_commands::currency_icons,
             login_commands::open_login,
+            must_have_commands::must_have_options,
             trade_commands::login_status,
             trade_commands::trade_leagues,
             trade_commands::search_trade,
