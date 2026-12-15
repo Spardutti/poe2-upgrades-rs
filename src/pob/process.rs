@@ -4,6 +4,7 @@ use super::protocol::{
 };
 use super::{BuildStats, GearSlot, ItemTrial, PobError, PobPaths, SlotItem};
 use crate::build::{BuildXml, ItemText};
+use std::env::consts::DLL_EXTENSION;
 use std::io::{BufRead, BufReader, Write};
 use std::path::absolute;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -129,17 +130,31 @@ fn unexpected(reply: Reply) -> PobError {
 
 fn spawn(paths: &PobPaths) -> Result<Child, PobError> {
     let utf8_dir = paths.lua_utf8.parent().unwrap_or(&paths.pob_root);
-    Command::new(absolute(&paths.luajit)?)
+    let mut command = Command::new(absolute(&paths.luajit)?);
+    command
         .arg(absolute(&paths.bridge)?)
         .current_dir(paths.pob_root.join("src"))
         .env("LUA_PATH", LUA_PATH)
-        .env("LUA_CPATH", absolute(utf8_dir)?.join("?.so"))
+        .env(
+            "LUA_CPATH",
+            absolute(utf8_dir)?.join(format!("?.{DLL_EXTENSION}")),
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
-        .spawn()
-        .map_err(PobError::Spawn)
+        .stderr(Stdio::inherit());
+    hide_console(&mut command);
+    command.spawn().map_err(PobError::Spawn)
 }
+
+#[cfg(windows)]
+fn hide_console(command: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    command.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+fn hide_console(_command: &mut Command) {}
 
 fn read_lines(stdout: ChildStdout) -> Receiver<String> {
     let (sender, receiver) = mpsc::channel();
