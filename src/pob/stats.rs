@@ -13,6 +13,8 @@ pub struct BuildStats {
     pub lightning_res: f64,
     pub chaos_res: f64,
     pub total_ehp: f64,
+    #[serde(default)]
+    pub spirit: f64,
     pub spirit_unreserved: f64,
     pub missing_fire_res: f64,
     pub missing_cold_res: f64,

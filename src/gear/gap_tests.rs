@@ -11,6 +11,7 @@ fn stats(total_ehp: f64) -> BuildStats {
         lightning_res: 75.0,
         chaos_res: 0.0,
         total_ehp,
+        spirit: 0.0,
         spirit_unreserved: 0.0,
         energy_shield: 0.0,
         missing_fire_res: 0.0,
