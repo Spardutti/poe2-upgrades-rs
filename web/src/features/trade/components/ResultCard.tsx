@@ -1,5 +1,6 @@
 import type { Currency, ScoredListing } from "../types/trade";
 import { formatLosses } from "../utils/lossesText";
+import { spiritAdded } from "../utils/spiritAdded";
 import { formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { ListingHead } from "./ListingHead";
 import { ListingMods } from "./ListingMods";
@@ -38,7 +39,7 @@ export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: Result
           </div>
         ))}
         <TotalsList totals={upgrade.totals} />
-        {onUseForSpirit && (
+        {onUseForSpirit && spiritAdded(upgrade) > 0 && (
           <button type="button" onClick={() => onUseForSpirit(upgrade)}>
             Use this for spirit
           </button>

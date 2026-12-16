@@ -19,12 +19,14 @@ pub fn min_item_spirit(yours: Option<&SlotItem>, needed: f64) -> f64 {
 }
 
 pub(crate) fn spirit_group(min: f64, stats: &StatIndex) -> Option<Value> {
-    let ids = stats.find(ModKind::Explicit, "+1 to Spirit")?;
-    let filters: Vec<Value> = ids
-        .iter()
+    let filters: Vec<Value> = [ModKind::Explicit, ModKind::Implicit]
+        .into_iter()
+        .filter_map(|kind| stats.find(kind, "+1 to Spirit"))
+        .flatten()
         .map(|id| json!({ "id": id, "value": { "weight": 1 } }))
         .collect();
-    Some(json!({ "type": "weight", "value": { "min": min }, "filters": filters }))
+    (!filters.is_empty())
+        .then(|| json!({ "type": "weight", "value": { "min": min }, "filters": filters }))
 }
 
 #[cfg(test)]

@@ -78,3 +78,22 @@ fn spirit_group_is_none_when_the_site_has_no_spirit_id() {
 
     assert_eq!(spirit_group(55.0, &index), None);
 }
+
+#[test]
+fn spirit_group_also_sums_the_implicit_spirit_id() {
+    let json = format!(
+        r##"{{"result":[{{"id":"explicit","entries":[{{"id":"{SPIRIT_A}","text":"# to Spirit"}}]}},
+            {{"id":"implicit","entries":[{{"id":"implicit.stat_3981240776","text":"# to Spirit"}}]}}]}}"##
+    );
+    let index = StatIndex::from_json(&json).unwrap();
+
+    let group = spirit_group(55.0, &index).unwrap();
+
+    let ids: Vec<&str> = group["filters"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|filter| filter["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, [SPIRIT_A, "implicit.stat_3981240776"]);
+}

@@ -79,9 +79,15 @@ test("a copy losing 30 fire res shows 'You'd lose Fire res -30%'", () => {
   expect(html).toContain("You&#x27;d lose Fire res -30%. Cover these elsewhere first.");
 });
 
-test("a spirit gap of 60 gives each upgrade a 'Use this for spirit' button", () => {
-  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
+test("a spirit gap of 60 gives an upgrade adding 49 spirit a 'Use this for spirit' button", () => {
+  const adding = { ...upgrade("a"), totals: [{ stat: "Spirit" as const, before: 100, after: 149, change: 49 }] };
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([adding], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
   expect(html).toContain("Use this for spirit");
+});
+
+test("a spirit gap of 60 gives an upgrade adding no spirit no 'Use this for spirit' button", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
+  expect(html).not.toContain("Use this for spirit");
 });
 
 test("no spirit gap shows no 'Use this for spirit' button", () => {
