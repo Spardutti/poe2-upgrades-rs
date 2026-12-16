@@ -27,6 +27,7 @@ pub enum Stat {
     ColdRes,
     LightningRes,
     ChaosRes,
+    Spirit,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -37,7 +38,7 @@ pub struct StatChange {
     pub change: f64,
 }
 
-/// One row per stat, in sidebar order: DPS, life, energy shield, fire, cold, lightning, chaos.
+/// One row per stat, in sidebar order: DPS, life, energy shield, fire, cold, lightning, chaos, spirit.
 pub fn stat_changes(before: &BuildStats, after: &BuildStats) -> Vec<StatChange> {
     [
         (Stat::CombinedDps, before.combined_dps, after.combined_dps),
@@ -55,6 +56,7 @@ pub fn stat_changes(before: &BuildStats, after: &BuildStats) -> Vec<StatChange> 
             after.lightning_res,
         ),
         (Stat::ChaosRes, before.chaos_res, after.chaos_res),
+        (Stat::Spirit, before.spirit, after.spirit),
     ]
     .into_iter()
     .map(|(stat, before, after)| StatChange {
@@ -124,6 +126,7 @@ mod tests {
             Stat::ColdRes,
             Stat::LightningRes,
             Stat::ChaosRes,
+            Stat::Spirit,
         ];
         assert_eq!(order, expected);
     }
@@ -137,6 +140,7 @@ mod tests {
             cold_res: 10.0,
             lightning_res: 5.0,
             chaos_res: -10.0,
+            spirit: 35.0,
             ..stats()
         };
 
@@ -145,6 +149,6 @@ mod tests {
             .map(|row| row.change)
             .collect();
 
-        assert_eq!(changes, [449.25, 0.0, 136.0, 23.0, 16.0, 29.0, -10.0]);
+        assert_eq!(changes, [449.25, 0.0, 136.0, 23.0, 16.0, 29.0, -10.0, 35.0]);
     }
 }

@@ -23,6 +23,8 @@ pub struct SearchRequest {
     pub weights: ModWeights,
     /// Templates every listing must carry, at any value.
     pub must_have: Vec<String>,
+    /// Least spirit a listing must carry, summed over the site's spirit ids.
+    pub min_spirit: Option<f64>,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

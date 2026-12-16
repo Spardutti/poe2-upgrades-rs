@@ -1,5 +1,7 @@
 use crate::login_commands::session_of;
-use crate::trade_form::{TradeForm, boots_speed, check_budget, is_swap, read_form, spirit_gap_for};
+use crate::trade_form::{
+    TradeForm, boots_speed, check_budget, is_swap, min_spirit_for, read_form, spirit_gap_for,
+};
 use crate::trade_report::offer_or_error;
 use crate::trade_scoring::{Scoring, scored_reply};
 use poe2_upgrades::pob::PobWorker;
@@ -96,6 +98,7 @@ pub async fn search_trade(
     let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;
     let your_speed = boots_speed(&form, &current, &worker).await?;
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
+    request.min_spirit = min_spirit_for(&form, &current, &worker).await?;
     let spirit_gap = spirit_gap_for(&form, &current, &worker).await?;
     let state = state.inner().clone();
     let swap = is_swap(&form);

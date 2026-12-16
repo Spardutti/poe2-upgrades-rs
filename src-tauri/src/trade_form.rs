@@ -4,7 +4,7 @@ use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_expo
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     BaseMode, Budget, Currency, ModWeights, Rates, SearchRequest, Sellers, UniqueMode,
-    apply_unique_mode, item_move_speed, price_cap, spirit_gap, swap_base,
+    apply_unique_mode, item_move_speed, min_item_spirit, price_cap, spirit_gap, swap_base,
 };
 use serde::Deserialize;
 
@@ -29,6 +29,8 @@ pub struct TradeForm {
     pub resist_penalty: Option<ResistPenalty>,
     /// Templates every listing must carry, saved per slot.
     pub must_have: Vec<String>,
+    /// Spirit this slot's swap must add, left over after an item picked in another slot.
+    pub spirit_needed: Option<f64>,
 }
 
 pub fn check_budget(form: &TradeForm) -> Result<(), String> {
@@ -69,6 +71,7 @@ pub async fn read_form(
         base: form.base,
         weights: ModWeights::default(),
         must_have: form.must_have.clone(),
+        min_spirit: None,
     };
     Ok((current, request))
 }
@@ -91,6 +94,21 @@ pub async fn boots_speed(
         .await
         .map_err(|e| format!("your build: {e}"))?;
     Ok(Some(boots.as_ref().map_or(0.0, item_move_speed)))
+}
+
+/// Least spirit a listing must carry so the swap adds form.spirit_needed; None when no spirit is needed.
+pub async fn min_spirit_for(
+    form: &TradeForm,
+    current: &BuildXml,
+    worker: &PobWorker,
+) -> Result<Option<f64>, String> {
+    let Some(needed) = form.spirit_needed else {
+        return Ok(None);
+    };
+    let yours = wait(worker.slot_item(current.clone(), form.slot.clone()))
+        .await
+        .map_err(|e| format!("your build: {e}"))?;
+    Ok(Some(min_item_spirit(yours.as_ref(), needed)))
 }
 
 /// Spirit the target build reserves beyond your build's total.

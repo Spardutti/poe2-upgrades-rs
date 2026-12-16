@@ -49,6 +49,7 @@ fn request(target: SlotItem) -> SearchRequest {
         base: BaseMode::Any,
         weights: ModWeights::default(),
         must_have: Vec::new(),
+        min_spirit: None,
     }
 }
 

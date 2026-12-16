@@ -3,6 +3,7 @@ use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
 use super::search_mods::search_mods;
+use super::spirit_filter::spirit_group;
 use super::stat_groups::{count_group, must_have_groups, required_groups, weight_group};
 use super::target_mods::TargetMods;
 use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
@@ -112,13 +113,25 @@ fn query_for(
         return Err(TradeError::NoSearchableMods);
     }
     let (mut groups, order) = rare_stats(&mods, request, ranking);
-    let (must, missing) = must_have_groups(&request.must_have, stats);
+    let (must, missing) = must_carry_groups(request, stats);
     groups.extend(must);
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),
         skipped: mods.skipped.into_iter().chain(missing).collect(),
     })
+}
+
+/// The must-have groups plus the min spirit group; lines the site lacks come back.
+fn must_carry_groups(request: &SearchRequest, stats: &StatIndex) -> (Vec<Value>, Vec<String>) {
+    let (mut groups, mut missing) = must_have_groups(&request.must_have, stats);
+    if let Some(min) = request.min_spirit {
+        match spirit_group(min, stats) {
+            Some(group) => groups.push(group),
+            None => missing.push("+# to Spirit".to_owned()),
+        }
+    }
+    (groups, missing)
 }
 
 fn rare_stats(
