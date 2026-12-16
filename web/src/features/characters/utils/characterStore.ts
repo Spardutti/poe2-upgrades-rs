@@ -1,5 +1,5 @@
 import { parseResistPenalty } from "../../../shared/utils/resistPenalty";
-import type { Character, CharacterBook, ItemSetChoice } from "../types/character";
+import type { Character, CharacterBook, ItemSetChoice, SpiritPick } from "../types/character";
 import { characterId } from "./characterBook";
 
 export interface CharacterStore {
@@ -81,7 +81,19 @@ function isCharacter(value: unknown): value is Character {
   const strings = [value.id, value.name, value.myCode, value.targetCode].every((field) => typeof field === "string");
   const penalty = value.resistPenalty === null || parseResistPenalty(String(value.resistPenalty)) !== null;
   const mustHave = !("mustHave" in value) || isMustHave(value.mustHave);
-  return strings && penalty && mustHave && (value.itemSet === null || isItemSet(value.itemSet));
+  const spiritPick = !("spiritPick" in value) || value.spiritPick === null || isSpiritPick(value.spiritPick)
+    || isOldSpiritPick(value.spiritPick);
+  return strings && penalty && mustHave && spiritPick && (value.itemSet === null || isItemSet(value.itemSet));
+}
+
+/** Picks saved on 2026-12-16 before `added` held a `needed` that goes stale; they load and are never applied. */
+function isOldSpiritPick(value: unknown): boolean {
+  return typeof value === "object" && value !== null && "needed" in value && !("myCode" in value);
+}
+
+function isSpiritPick(value: unknown): value is SpiritPick {
+  return typeof value === "object" && value !== null && "slot" in value && "added" in value && "myCode" in value
+    && typeof value.slot === "string" && typeof value.added === "number" && typeof value.myCode === "string";
 }
 
 function isMustHave(value: unknown): value is Record<string, string[]> {

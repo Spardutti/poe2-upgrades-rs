@@ -1,4 +1,5 @@
-import type { TradeReport } from "../types/trade";
+import type { ScoredListing, TradeReport } from "../types/trade";
+import { spiritAdded } from "../utils/spiritAdded";
 import { BoardSummary } from "./BoardSummary";
 import { CantScoreList } from "./CantScoreList";
 import { LosesResList } from "./LosesResList";
@@ -6,8 +7,14 @@ import { PickCards } from "./PickCards";
 import { UpgradeList } from "./UpgradeList";
 
 /** The summary, the pick cards and the upgrades, then those that lose resistance, then what PoB could not score. */
-export function BoardView({ report }: { report: TradeReport }): React.ReactNode {
-  const { board } = report;
+interface BoardViewProps {
+  report: TradeReport;
+  onPickSpirit: (added: number) => void;
+}
+
+export function BoardView({ report, onPickSpirit }: BoardViewProps): React.ReactNode {
+  const { board, spirit_gap: gap } = report;
+  const onUseForSpirit = gap === null ? null : (upgrade: ScoredListing) => onPickSpirit(spiritAdded(upgrade));
   return (
     <section>
       <BoardSummary report={report} />
@@ -16,7 +23,7 @@ export function BoardView({ report }: { report: TradeReport }): React.ReactNode 
       ) : (
         <>
           <PickCards board={board} />
-          <UpgradeList board={board} />
+          <UpgradeList board={board} onUseForSpirit={onUseForSpirit} />
         </>
       )}
       <LosesResList board={board} />

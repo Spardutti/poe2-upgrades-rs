@@ -35,7 +35,7 @@ export function SlotTrade({ character, pair }: { character: Character; pair: Slo
     <>
       <SlotSearchForm leagues={leagues} pair={pair} search={search} isPending={isPending} onSearch={() => runForm(search.form)} />
       <section className="out" aria-label="Trade results">
-        <TradeResultView result={result} isPending={isPending} progress={progress} onSearch={runForm} />
+        <TradeResultView result={result} isPending={isPending} progress={progress} onSearch={runForm} onPickSpirit={search.spirit.save} />
       </section>
     </>
   );

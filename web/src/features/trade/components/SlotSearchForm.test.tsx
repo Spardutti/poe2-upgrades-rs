@@ -9,11 +9,12 @@ import { SlotSearchForm } from "./SlotSearchForm";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefined), Channel: class {} }));
 
 const search: SlotSearch = {
-  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies" },
-  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, base: () => undefined, uniqueMode: () => undefined },
+  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies", spiritNeeded: "" },
+  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined },
   form: {} as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,
+  spirit: { pick: null, save: () => undefined },
 };
 
 function form(slot: string, unique = false, uniqueMode: UniqueMode = "copies"): string {
@@ -47,6 +48,10 @@ describe("SlotSearchForm", () => {
 
   it("a unique target in Copies shows no Must have box", () => {
     expect(form("Amulet", true)).not.toContain("Must have");
+  });
+
+  it("a rare target shows Spirit to add", () => {
+    expect(form("Amulet")).toContain("Spirit to add");
   });
 
   it("a rare target shows Bases", () => {

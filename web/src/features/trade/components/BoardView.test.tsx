@@ -54,27 +54,43 @@ function report(upgrades: ScoredListing[], losesRes: ScoredListing[]): TradeRepo
 }
 
 test("no upgrades but 1 that loses resistance reads 'No upgrade that keeps your resistances.'", () => {
-  const html = renderToStaticMarkup(<BoardView report={report([], [upgrade("a")])} />);
+  const html = renderToStaticMarkup(<BoardView report={report([], [upgrade("a")])} onPickSpirit={() => undefined} />);
   expect(html).toContain("No upgrade that keeps your resistances.");
 });
 
 test("no upgrades and none that lose resistance reads 'No upgrade found in these listings.'", () => {
-  const html = renderToStaticMarkup(<BoardView report={report([], [])} />);
+  const html = renderToStaticMarkup(<BoardView report={report([], [])} onPickSpirit={() => undefined} />);
   expect(html).toContain("No upgrade found in these listings.");
 });
 
 test("a spirit gap of 60 reads 'You need 60 more spirit'", () => {
-  const html = renderToStaticMarkup(<BoardView report={{ ...report([], []), spirit_gap: 60 }} />);
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
   expect(html).toContain("You need 60 more spirit, so items with spirit rank higher.");
 });
 
 test("a unique search of 1 copy reads 'Checked 1 of 10 copies of Birthright Buckle'", () => {
-  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), unique: "Birthright Buckle" }} />);
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), unique: "Birthright Buckle" }} onPickSpirit={() => undefined} />);
   expect(html).toContain("Checked 1 of 10 copies of Birthright Buckle. Each shows what you would lose.");
 });
 
 test("a copy losing 30 fire res shows 'You'd lose Fire res -30%'", () => {
   const copy = { ...upgrade("a"), losses: [{ stat: "FireRes" as const, before: 75, after: 45, change: -30 }] };
-  const html = renderToStaticMarkup(<BoardView report={{ ...report([copy], []), unique: "Birthright Buckle" }} />);
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([copy], []), unique: "Birthright Buckle" }} onPickSpirit={() => undefined} />);
   expect(html).toContain("You&#x27;d lose Fire res -30%. Cover these elsewhere first.");
+});
+
+test("a spirit gap of 60 gives an upgrade adding 49 spirit a 'Use this for spirit' button", () => {
+  const adding = { ...upgrade("a"), totals: [{ stat: "Spirit" as const, before: 100, after: 149, change: 49 }] };
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([adding], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
+  expect(html).toContain("Use this for spirit");
+});
+
+test("a spirit gap of 60 gives an upgrade adding no spirit no 'Use this for spirit' button", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
+  expect(html).not.toContain("Use this for spirit");
+});
+
+test("no spirit gap shows no 'Use this for spirit' button", () => {
+  const html = renderToStaticMarkup(<BoardView report={report([upgrade("a")], [])} onPickSpirit={() => undefined} />);
+  expect(html).not.toContain("Use this for spirit");
 });

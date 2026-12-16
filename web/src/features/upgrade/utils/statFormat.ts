@@ -24,6 +24,8 @@ export function describeStat(stat: Stat): StatLook {
       return { label: "Lightning res", decimals: 0, unit: "%" };
     case "ChaosRes":
       return { label: "Chaos res", decimals: 0, unit: "%" };
+    case "Spirit":
+      return { label: "Spirit", decimals: 0, unit: "" };
     default:
       return assertNever(stat);
   }

@@ -16,6 +16,14 @@ export interface Character {
   resistPenalty: ResistPenalty | null;
   /** Mods every search result must carry, by your slot; missing on characters saved before it existed. */
   mustHave?: Record<string, string[]>;
+  spiritPick?: SpiritPick | null;
+}
+
+/** A listing picked for spirit in one slot, made on the build code myCode; a new code means it was bought. */
+export interface SpiritPick {
+  slot: string;
+  added: number;
+  myCode: string;
 }
 
 export interface CharacterBook {

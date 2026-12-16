@@ -28,3 +28,42 @@ fn must_have_the_site_does_not_list_comes_back_skipped() {
 
     assert_eq!(query.skipped, ["# to Nonsense"]);
 }
+
+#[test]
+fn min_spirit_55_adds_a_weight_group_of_both_spirit_ids_last() {
+    let request = SearchRequest {
+        min_spirit: Some(55.0),
+        ..request(ring(&["+30% to Fire Resistance"]))
+    };
+
+    let body = build_query(&request, &stats(), Sort::Likeness)
+        .unwrap()
+        .body;
+
+    let expected = json!({
+        "type": "weight",
+        "value": { "min": 55.0 },
+        "filters": [
+            { "id": SPIRIT_A, "value": { "weight": 1 } },
+            { "id": SPIRIT_B, "value": { "weight": 1 } }
+        ]
+    });
+    let groups = body["query"]["stats"].as_array().unwrap();
+    assert_eq!((groups.len(), &groups[1]), (2, &expected));
+}
+
+#[test]
+fn min_spirit_without_a_spirit_id_on_the_site_comes_back_skipped() {
+    let request = SearchRequest {
+        min_spirit: Some(55.0),
+        ..request(ring(&["+30% to Fire Resistance"]))
+    };
+    let no_spirit = StatIndex::from_json(&format!(
+        r##"{{"result":[{{"id":"explicit","entries":[{{"id":"{FIRE}","text":"#% to Fire Resistance"}}]}}]}}"##
+    ))
+    .unwrap();
+
+    let query = build_query(&request, &no_spirit, Sort::Likeness).unwrap();
+
+    assert_eq!(query.skipped, ["+# to Spirit"]);
+}

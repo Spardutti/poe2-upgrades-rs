@@ -1,5 +1,6 @@
 import type { Currency, ScoredListing } from "../types/trade";
 import { formatLosses } from "../utils/lossesText";
+import { spiritAdded } from "../utils/spiritAdded";
 import { formatAttributeFlag, formatFlag, formatGain, formatSpeedDrop } from "../utils/upgradeText";
 import { ListingHead } from "./ListingHead";
 import { ListingMods } from "./ListingMods";
@@ -10,9 +11,11 @@ interface ResultCardProps {
   upgrade: ScoredListing;
   currency: Currency;
   badges: string[];
+  /** Set when your spirit is short: saves this listing as the spirit pick. */
+  onUseForSpirit?: ((upgrade: ScoredListing) => void) | null;
 }
 
-export function ResultCard({ upgrade, currency, badges }: ResultCardProps): React.ReactNode {
+export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: ResultCardProps): React.ReactNode {
   const { listing } = upgrade;
   const warnings = [
     ...upgrade.flags.map((flag) => `Warning: ${formatFlag(flag)}`),
@@ -36,6 +39,11 @@ export function ResultCard({ upgrade, currency, badges }: ResultCardProps): Reac
           </div>
         ))}
         <TotalsList totals={upgrade.totals} />
+        {onUseForSpirit && spiritAdded(upgrade) > 0 && (
+          <button type="button" onClick={() => onUseForSpirit(upgrade)}>
+            Use this for spirit
+          </button>
+        )}
       </div>
       <div className="res-mods">
         <ListingMods listing={listing} />
