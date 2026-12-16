@@ -75,3 +75,4 @@ details > summary { cursor: pointer; }
 .tags li { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--go); }
 .tags button { background: none; border: 0; color: var(--mut); cursor: pointer; padding: 0 4px; }
 .picks button { background: none; border: 0; color: var(--link); cursor: pointer; padding: 2px 0; text-align: left; font: inherit; font-size: 13px; }
+.spirit p { max-width: 260px; font-size: 12px; }

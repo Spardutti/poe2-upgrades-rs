@@ -1,10 +1,11 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import type { League, LeagueList, MustHaveOptions, Progress, SearchReply, TradeForm } from "../types/trade";
+import type { League, LeagueList, MustHaveOptions, Progress, SearchReply, SpiritGap, TradeForm } from "../types/trade";
 
 export const LOGIN_CLOSED_EVENT = "login-window-closed";
 
 let leagues: Promise<LeagueList> | null = null;
 const mustHaveOptions = new Map<string, Promise<MustHaveOptions>>();
+const spiritGaps = new Map<string, Promise<SpiritGap>>();
 
 export function openLogin(): Promise<void> {
   return invoke<void>("open_login");
@@ -50,5 +51,20 @@ export function loadMustHaveOptions(form: TradeForm): Promise<MustHaveOptions> {
     (error: unknown): MustHaveOptions => ({ kind: "failed", message: String(error) }),
   );
   mustHaveOptions.set(key, loading);
+  return loading;
+}
+
+/** One request per pair of builds per app run; never rejects, so Suspense can settle. */
+export function loadSpiritGap(form: TradeForm): Promise<SpiritGap> {
+  const key = JSON.stringify([form.current_code, form.target_code, form.target_item_set, form.resist_penalty]);
+  const cached = spiritGaps.get(key);
+  if (cached) {
+    return cached;
+  }
+  const loading = invoke<number>("spirit_gap", { form }).then(
+    (gap): SpiritGap => ({ kind: "ready", gap }),
+    (error: unknown): SpiritGap => ({ kind: "failed", message: String(error) }),
+  );
+  spiritGaps.set(key, loading);
   return loading;
 }

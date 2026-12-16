@@ -12,10 +12,11 @@ interface TradeResultViewProps {
   isPending: boolean;
   progress: Progress | null;
   onSearch: (form: TradeForm) => void;
+  onPickSpirit: (added: number) => void;
 }
 
 /** The search, then a "Scored 30 of 100" line while PoB works, then the board, a lower-base question, or the error. */
-export function TradeResultView({ result, isPending, progress, onSearch }: TradeResultViewProps): React.ReactNode {
+export function TradeResultView({ result, isPending, progress, onSearch, onPickSpirit }: TradeResultViewProps): React.ReactNode {
   if (isPending) {
     return <Pending progress={progress} />;
   }
@@ -27,7 +28,7 @@ export function TradeResultView({ result, isPending, progress, onSearch }: Trade
     case "failed":
       return <SearchFailed message={result.message} onRetry={() => onSearch(result.form)} />;
     case "done":
-      return <BoardView report={result.report} />;
+      return <BoardView report={result.report} onPickSpirit={onPickSpirit} />;
     case "lowerBase":
       return <LowerBaseQuestion offer={result.offer} onSearch={(base) => onSearch(withBase(result.form, base))} />;
     case "listed":

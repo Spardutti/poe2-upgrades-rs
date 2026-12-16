@@ -68,6 +68,7 @@ export interface TradeForm {
   base_override: string | null;
   resist_penalty: ResistPenalty | null;
   must_have: string[];
+  spirit_needed: number | null;
 }
 
 export interface BaseChoice {
@@ -185,5 +186,7 @@ export interface Progress {
 }
 
 export type ResultSort = "gain" | "price" | "dps" | "ehp";
+
+export type SpiritGap = { kind: "ready"; gap: number } | { kind: "failed"; message: string };
 
 export type MustHaveOptions = { kind: "ready"; mods: string[] } | { kind: "failed"; message: string };

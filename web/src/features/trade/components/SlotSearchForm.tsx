@@ -7,6 +7,7 @@ import { maxSpendProblem } from "../utils/maxSpend";
 import { LeagueSelect } from "./LeagueSelect";
 import { Segmented } from "./Segmented";
 import { MustHaveField } from "./MustHaveField";
+import { SpiritField } from "./SpiritField";
 
 interface SlotSearchFormProps {
   leagues: League[];
@@ -26,6 +27,8 @@ const BASES = [
   { value: "exact", label: "Same" },
   { value: "any", label: "Any" },
 ] as const satisfies readonly { value: BaseMode; label: string }[];
+
+const SPIRIT_MOD = "# to Spirit";
 
 const SPEED = [
   { value: "keep", label: "Same or more" },
@@ -63,6 +66,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
         <>
           <Segmented legend="Bases" options={BASES} value={fields.base} onChange={set.base} />
           <MustHaveField form={search.form} chosen={search.mustHave} onChange={search.setMustHave} />
+          <SpiritField value={fields.spiritNeeded} onChange={set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD)} />
         </>
       )}
       {pair.slot === "Boots" && <SpeedField search={search} />}
