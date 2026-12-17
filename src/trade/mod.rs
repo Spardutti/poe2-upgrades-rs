@@ -1,3 +1,4 @@
+mod avoid;
 mod base_mode;
 mod board;
 mod category;

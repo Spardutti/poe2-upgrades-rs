@@ -81,6 +81,7 @@ fn request(rarity: Rarity) -> SearchRequest {
         base: BaseMode::Any,
         weights: ModWeights::default(),
         must_have: Vec::new(),
+        avoid: Vec::new(),
         min_spirit: None,
     }
 }

@@ -31,6 +31,7 @@ function bootsForm(baseOverride: string | null): TradeForm {
     base_override: baseOverride,
     resist_penalty: null,
     must_have: [],
+    avoid: [],
     spirit_needed: null,
   };
 }

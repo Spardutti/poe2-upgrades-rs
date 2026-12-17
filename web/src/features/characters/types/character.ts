@@ -16,6 +16,8 @@ export interface Character {
   resistPenalty: ResistPenalty | null;
   /** Mods every search result must carry, by your slot; missing on characters saved before it existed. */
   mustHave?: Record<string, string[]>;
+  /** Mods no search result may carry, by your slot. */
+  avoid?: Record<string, string[]>;
   spiritPick?: SpiritPick | null;
 }
 

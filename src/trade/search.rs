@@ -23,6 +23,8 @@ pub struct SearchRequest {
     pub weights: ModWeights,
     /// Templates every listing must carry, at any value.
     pub must_have: Vec<String>,
+    /// Templates no listing may carry, and that are never weighed.
+    pub avoid: Vec<String>,
     /// Least spirit a listing must carry, summed over the site's spirit ids.
     pub min_spirit: Option<f64>,
 }

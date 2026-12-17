@@ -29,6 +29,8 @@ pub struct TradeForm {
     pub resist_penalty: Option<ResistPenalty>,
     /// Templates every listing must carry, saved per slot.
     pub must_have: Vec<String>,
+    /// Templates no listing may carry, saved per slot.
+    pub avoid: Vec<String>,
     /// Spirit this slot's swap must add, left over after an item picked in another slot.
     pub spirit_needed: Option<f64>,
 }
@@ -71,6 +73,7 @@ pub async fn read_form(
         base: form.base,
         weights: ModWeights::default(),
         must_have: form.must_have.clone(),
+        avoid: form.avoid.clone(),
         min_spirit: None,
     };
     Ok((current, request))

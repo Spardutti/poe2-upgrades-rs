@@ -68,6 +68,7 @@ export interface TradeForm {
   base_override: string | null;
   resist_penalty: ResistPenalty | null;
   must_have: string[];
+  avoid: string[];
   spirit_needed: number | null;
 }
 

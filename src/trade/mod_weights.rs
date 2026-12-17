@@ -1,5 +1,6 @@
 use super::StatIndex;
 use super::rollable_weights::weigh_rollable;
+use super::stat_index::template;
 use super::target_mods::read_target_mods;
 use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{BuildStats, ItemTrial, PobError, PobWorker, Rarity, SlotItem};
@@ -20,6 +21,14 @@ impl ModWeights {
 
     pub(crate) fn is_empty(&self) -> bool {
         self.0.is_empty()
+    }
+
+    pub(crate) fn without(&self, avoid: &[String]) -> Self {
+        let kept = self
+            .0
+            .iter()
+            .filter(|(line, _)| !avoid.contains(&template(line)));
+        Self(kept.map(|(line, weight)| (line.clone(), *weight)).collect())
     }
 
     /// Target and rollable lines alike, in no set order.

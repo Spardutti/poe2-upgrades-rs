@@ -65,7 +65,8 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
       {(!unique || fields.uniqueMode === "rares") && (
         <>
           <Segmented legend="Bases" options={BASES} value={fields.base} onChange={set.base} />
-          <MustHaveField form={search.form} chosen={search.mustHave} onChange={search.setMustHave} />
+          <MustHaveField label="Must have" id="must" form={search.form} chosen={search.mustHave} onChange={search.setMustHave} />
+          <MustHaveField label="Avoid" id="avoid" form={search.form} chosen={search.avoid} onChange={search.setAvoid} />
           <SpiritField value={fields.spiritNeeded} onChange={set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD)} />
         </>
       )}
