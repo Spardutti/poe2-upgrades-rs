@@ -1,3 +1,4 @@
+use super::avoid::{avoid_group, without_avoided};
 use super::base_mode::defence_filters;
 use super::category::trade_category;
 use super::move_speed::speed_group;
@@ -108,7 +109,8 @@ fn query_for(
         Ranking::Likeness(weights) => weights,
         Ranking::Price => &no_rollable,
     };
-    let mods = search_mods(target, stats, weights);
+    let target = without_avoided(target, &request.avoid);
+    let mods = search_mods(&target, stats, &weights.without(&request.avoid));
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
@@ -122,15 +124,18 @@ fn query_for(
     })
 }
 
-/// The must-have groups plus the min spirit group; lines the site lacks come back.
+/// The must-have groups, the min spirit group, then the avoid group; lines the site lacks come back.
 fn must_carry_groups(request: &SearchRequest, stats: &StatIndex) -> (Vec<Value>, Vec<String>) {
     let (mut groups, mut missing) = must_have_groups(&request.must_have, stats);
+    let (avoid, unknown) = avoid_group(&request.avoid, stats);
     if let Some(min) = request.min_spirit {
         match spirit_group(min, stats) {
             Some(group) => groups.push(group),
             None => missing.push("+# to Spirit".to_owned()),
         }
     }
+    groups.extend(avoid);
+    missing.extend(unknown);
     (groups, missing)
 }
 
