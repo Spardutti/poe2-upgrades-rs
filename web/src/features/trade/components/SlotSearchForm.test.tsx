@@ -14,6 +14,8 @@ const search: SlotSearch = {
   form: {} as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,
+  avoid: ["#% to Chaos Resistance"],
+  setAvoid: () => undefined,
   spirit: { pick: null, save: () => undefined },
 };
 
@@ -48,6 +50,14 @@ describe("SlotSearchForm", () => {
 
   it("a unique target in Copies shows no Must have box", () => {
     expect(form("Amulet", true)).not.toContain("Must have");
+  });
+
+  it("a rare target shows its avoided '#% to Chaos Resistance' with a remove button", () => {
+    expect(form("Amulet")).toContain('aria-label="Remove #% to Chaos Resistance"');
+  });
+
+  it("a unique target in Copies shows no Avoid box", () => {
+    expect(form("Amulet", true)).not.toContain(">Avoid<");
   });
 
   it("a rare target shows Spirit to add", () => {

@@ -4,6 +4,8 @@ import type { TradeForm } from "../types/trade";
 import { mustHaveMatches } from "../utils/mustHaveMatch";
 
 interface MustHaveFieldProps {
+  label: string;
+  id: string;
   form: TradeForm;
   chosen: string[];
   onChange: (mods: string[]) => void;
@@ -11,8 +13,8 @@ interface MustHaveFieldProps {
 
 export function MustHaveField(props: MustHaveFieldProps): React.ReactNode {
   return (
-    <div className="fld must">
-      <label htmlFor="must">Must have</label>
+    <div className={`fld must ${props.id}`}>
+      <label htmlFor={props.id}>{props.label}</label>
       <ChosenMods chosen={props.chosen} onChange={props.onChange} />
       <Suspense fallback={<p className="same">Loading the mods this slot can roll…</p>}>
         <MustHavePicker {...props} />
@@ -21,7 +23,7 @@ export function MustHaveField(props: MustHaveFieldProps): React.ReactNode {
   );
 }
 
-function MustHavePicker({ form, chosen, onChange }: MustHaveFieldProps): React.ReactNode {
+function MustHavePicker({ id, form, chosen, onChange }: MustHaveFieldProps): React.ReactNode {
   const options = use(loadMustHaveOptions(form));
   const [query, setQuery] = useState("");
   if (options.kind === "failed") {
@@ -36,7 +38,7 @@ function MustHavePicker({ form, chosen, onChange }: MustHaveFieldProps): React.R
   };
   return (
     <>
-      <input id="must" placeholder="Type a mod, e.g. spirit" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input id={id} placeholder="Type a mod" value={query} onChange={(e) => setQuery(e.target.value)} />
       <ul className="picks" aria-label="Matching mods">
         {mustHaveMatches(options.mods, chosen, query).map((mod) => (
           <li key={mod}>
@@ -50,7 +52,7 @@ function MustHavePicker({ form, chosen, onChange }: MustHaveFieldProps): React.R
   );
 }
 
-function ChosenMods({ chosen, onChange }: Omit<MustHaveFieldProps, "form">): React.ReactNode {
+function ChosenMods({ chosen, onChange }: Pick<MustHaveFieldProps, "chosen" | "onChange">): React.ReactNode {
   if (chosen.length === 0) {
     return null;
   }

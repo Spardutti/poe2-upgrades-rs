@@ -70,7 +70,11 @@ details > summary { cursor: pointer; }
   .res-mods ul { border-left: 0; padding-left: 0; }
   .price { align-items: flex-start; text-align: left; }
 }
+.must { position: relative; }
 .must input { width: 260px; }
+.must .picks { position: absolute; top: 100%; left: 0; z-index: 10; width: 360px; margin-top: 4px; padding: 6px 10px; background: var(--panel2); border: 1px solid var(--edge); border-radius: var(--r); }
+.must .picks:empty { display: none; }
+.avoid .tags li { color: var(--bad); }
 .tags, .picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .tags li { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--go); }
 .tags button { background: none; border: 0; color: var(--mut); cursor: pointer; padding: 0 4px; }

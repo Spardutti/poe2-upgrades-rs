@@ -84,6 +84,18 @@ describe("parseBook", () => {
     expect(parseBook(JSON.stringify({ characters: [saved], lastId: null }))).toEqual({ characters: [saved], lastId: null });
   });
 
+  it("a character with avoid { Amulet: [3] } is null", () => {
+    const json = JSON.stringify({ characters: [{ ...character("A"), avoid: { Amulet: [3] } }], lastId: null });
+
+    expect(parseBook(json)).toBeNull();
+  });
+
+  it("a character with avoid { Amulet: ['#% to Chaos Resistance'] } reads back", () => {
+    const saved = { ...character("A"), avoid: { Amulet: ["#% to Chaos Resistance"] } };
+
+    expect(parseBook(JSON.stringify({ characters: [saved], lastId: null }))).toEqual({ characters: [saved], lastId: null });
+  });
+
   it("a character with spiritPick { slot: 'Amulet', added: '49' } is null", () => {
     const pick = { slot: "Amulet", added: "49", myCode: "my-code" };
     const json = JSON.stringify({ characters: [{ ...character("A"), spiritPick: pick }], lastId: null });

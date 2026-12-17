@@ -80,10 +80,11 @@ function isCharacter(value: unknown): value is Character {
   }
   const strings = [value.id, value.name, value.myCode, value.targetCode].every((field) => typeof field === "string");
   const penalty = value.resistPenalty === null || parseResistPenalty(String(value.resistPenalty)) !== null;
-  const mustHave = !("mustHave" in value) || isMustHave(value.mustHave);
+  const mustHave = !("mustHave" in value) || isModsBySlot(value.mustHave);
+  const avoid = !("avoid" in value) || isModsBySlot(value.avoid);
   const spiritPick = !("spiritPick" in value) || value.spiritPick === null || isSpiritPick(value.spiritPick)
     || isOldSpiritPick(value.spiritPick);
-  return strings && penalty && mustHave && spiritPick && (value.itemSet === null || isItemSet(value.itemSet));
+  return strings && penalty && mustHave && avoid && spiritPick && (value.itemSet === null || isItemSet(value.itemSet));
 }
 
 /** Picks saved on 2026-12-16 before `added` held a `needed` that goes stale; they load and are never applied. */
@@ -96,7 +97,7 @@ function isSpiritPick(value: unknown): value is SpiritPick {
     && typeof value.slot === "string" && typeof value.added === "number" && typeof value.myCode === "string";
 }
 
-function isMustHave(value: unknown): value is Record<string, string[]> {
+function isModsBySlot(value: unknown): value is Record<string, string[]> {
   return typeof value === "object" && value !== null
     && Object.values(value).every((lines) => Array.isArray(lines) && lines.every((line) => typeof line === "string"));
 }
