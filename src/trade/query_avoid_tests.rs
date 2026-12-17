@@ -67,3 +67,22 @@ fn an_avoided_mod_the_site_does_not_list_comes_back_skipped() {
 
     assert_eq!(query.skipped, ["# to Nonsense"]);
 }
+
+#[test]
+fn avoided_chaos_res_also_blocks_its_implicit_id() {
+    let json = format!(
+        r##"{{"result":[
+            {{"id":"explicit","entries":[{{"id":"{FIRE}","text":"#% to Fire Resistance"}},{{"id":"explicit.chaos","text":"#% to Chaos Resistance"}}]}},
+            {{"id":"implicit","entries":[{{"id":"implicit.chaos","text":"#% to Chaos Resistance"}}]}}]}}"##
+    );
+    let stats = StatIndex::from_json(&json).unwrap();
+    let request = avoiding(
+        ring(&["+30% to Fire Resistance"]),
+        &["#% to Chaos Resistance"],
+    );
+
+    let body = build_query(&request, &stats, Sort::Likeness).unwrap().body;
+
+    let expected = json!({ "type": "not", "filters": [{ "id": "explicit.chaos" }, { "id": "implicit.chaos" }] });
+    assert_eq!(body["query"]["stats"][1], expected);
+}

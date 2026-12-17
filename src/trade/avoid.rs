@@ -19,15 +19,20 @@ pub(super) fn without_avoided(target: &SlotItem, avoid: &[String]) -> SlotItem {
     }
 }
 
-/// One not group of every avoided template's ids; templates the site lacks come back.
+/// One not group of every avoided template's explicit and implicit ids; templates the site lacks come back.
 pub(super) fn avoid_group(avoid: &[String], stats: &StatIndex) -> (Option<Value>, Vec<String>) {
     let mut filters = Vec::new();
     let mut missing = Vec::new();
     for shape in avoid {
-        match stats.find(ModKind::Explicit, shape) {
-            Some(ids) => filters.extend(ids.iter().map(|id| json!({ "id": id }))),
-            None => missing.push(shape.clone()),
+        let ids: Vec<&String> = [ModKind::Explicit, ModKind::Implicit]
+            .into_iter()
+            .filter_map(|kind| stats.find(kind, shape))
+            .flatten()
+            .collect();
+        if ids.is_empty() {
+            missing.push(shape.clone());
         }
+        filters.extend(ids.into_iter().map(|id| json!({ "id": id })));
     }
     let group = (!filters.is_empty()).then(|| json!({ "type": "not", "filters": filters }));
     (group, missing)
