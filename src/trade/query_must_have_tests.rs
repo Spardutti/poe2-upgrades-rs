@@ -67,3 +67,28 @@ fn min_spirit_without_a_spirit_id_on_the_site_comes_back_skipped() {
 
     assert_eq!(query.skipped, ["+# to Spirit"]);
 }
+
+#[test]
+fn must_have_chaos_res_also_accepts_its_implicit_id() {
+    let json = format!(
+        r##"{{"result":[
+            {{"id":"explicit","entries":[{{"id":"{FIRE}","text":"#% to Fire Resistance"}},{{"id":"explicit.chaos","text":"#% to Chaos Resistance"}}]}},
+            {{"id":"implicit","entries":[{{"id":"implicit.chaos","text":"#% to Chaos Resistance"}}]}}]}}"##
+    );
+    let stats = StatIndex::from_json(&json).unwrap();
+
+    let body = build_query(
+        &must_have(&["#% to Chaos Resistance"]),
+        &stats,
+        Sort::Likeness,
+    )
+    .unwrap()
+    .body;
+
+    let expected = json!({
+        "type": "count",
+        "value": { "min": 1 },
+        "filters": [{ "id": "explicit.chaos" }, { "id": "implicit.chaos" }]
+    });
+    assert_eq!(body["query"]["stats"][1], expected);
+}
