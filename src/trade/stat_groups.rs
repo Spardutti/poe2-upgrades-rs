@@ -38,7 +38,7 @@ pub(super) fn required_groups(mods: &TargetMods) -> impl Iterator<Item = Value> 
     })
 }
 
-/// One group per must-have template, so a listing must carry it at any value; templates the site lacks come back.
+/// One group per must-have template, explicit or implicit, so a listing must carry it at any value; templates the site lacks come back.
 pub(super) fn must_have_groups(
     must_have: &[String],
     stats: &StatIndex,
@@ -46,12 +46,16 @@ pub(super) fn must_have_groups(
     let mut groups = Vec::new();
     let mut missing = Vec::new();
     for shape in must_have {
-        match stats.find(ModKind::Explicit, shape) {
-            Some(ids) => {
-                let filters: Vec<Value> = ids.iter().map(|id| json!({ "id": id })).collect();
-                groups.push(json!({ "type": "count", "value": { "min": 1 }, "filters": filters }));
-            }
-            None => missing.push(shape.clone()),
+        let filters: Vec<Value> = [ModKind::Explicit, ModKind::Implicit]
+            .into_iter()
+            .filter_map(|kind| stats.find(kind, shape))
+            .flatten()
+            .map(|id| json!({ "id": id }))
+            .collect();
+        if filters.is_empty() {
+            missing.push(shape.clone());
+        } else {
+            groups.push(json!({ "type": "count", "value": { "min": 1 }, "filters": filters }));
         }
     }
     (groups, missing)

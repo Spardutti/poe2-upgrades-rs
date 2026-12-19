@@ -29,6 +29,11 @@
   ],
   "lessons": [
     {
+      "id": "stat-filter-all-kinds",
+      "files": "^src/trade/.*\\.rs$",
+      "message": "A filter that requires or forbids a mod on a listing must look up both ModKind::Explicit and ModKind::Implicit ids, as avoid_group in src/trade/avoid.rs does (spirit_filter and avoid_group both shipped explicit-only first)."
+    },
+    {
       "id": "comment-budget",
       "files": "\\.(rs|lua|sh|ts|tsx)$",
       "message": "Keep comments under 5% of the file's lines: no file headers, no doc comment on a field or function whose name already says it (src/pob/stats.rs and lua/bridge.lua broke this)."
