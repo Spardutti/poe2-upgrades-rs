@@ -90,5 +90,6 @@ fn must_have_chaos_res_also_accepts_its_implicit_id() {
         "value": { "min": 1 },
         "filters": [{ "id": "explicit.chaos" }, { "id": "implicit.chaos" }]
     });
-    assert_eq!(body["query"]["stats"][1], expected);
+    let groups = body["query"]["stats"].as_array().unwrap();
+    assert_eq!((groups.len(), &groups[1]), (2, &expected));
 }
