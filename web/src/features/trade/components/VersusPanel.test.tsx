@@ -9,9 +9,9 @@ test("both items' mods show, and only the shared life mod is highlighted on each
 
   const html = renderToStaticMarkup(<VersusPanel pair={{ slot: "Amulet", target_slot: "Amulet", yours, target, placement: "scored" }} />);
 
-  expect(html.match(/<li class="match"[^>]*>[^<]*<\/li>/g)).toEqual([
-    '<li class="match" title="Both items roll this">+40 to maximum Life</li>',
-    '<li class="match" title="Both items roll this">+92 to maximum Life</li>',
+  expect(html.match(/<li [^>]*title="Both items roll this">[^<]*<\/li>/g)?.map((li) => li.replace(/<[^>]+>/g, ""))).toEqual([
+    "+40 to maximum Life",
+    "+92 to maximum Life",
   ]);
   expect(html).toContain("<li>35% increased Spell Damage</li>");
 });

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Button } from "@/shared/components/ui/button";
+import { Notice } from "./Notice";
 
 interface RateLimitWaitProps {
   seconds: number;
@@ -14,13 +16,14 @@ export function RateLimitWait({ seconds, onRetry }: RateLimitWaitProps): React.R
     const tick = setTimeout(() => setLeft(left - 1), 1000);
     return () => clearTimeout(tick);
   }, [left]);
+  const action = (
+    <Button disabled={left > 0} onClick={onRetry}>
+      Search again
+    </Button>
+  );
   return (
-    <div className="empty" role="status">
-      <b>The trade site asked us to slow down</b>
+    <Notice title="The trade site asked us to slow down" role="status" action={action}>
       {left > 0 ? `You can search again in ${left} s.` : "You can search again now."}
-      <button type="button" className="btn" disabled={left > 0} onClick={onRetry}>
-        Search again
-      </button>
-    </div>
+    </Notice>
   );
 }

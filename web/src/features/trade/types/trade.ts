@@ -186,7 +186,7 @@ export interface Progress {
   total: number;
 }
 
-export type ResultSort = "gain" | "price" | "dps" | "ehp";
+export type ResultSort = "gain" | "price" | "dps" | "ehp" | "res" | "value";
 
 export type SpiritGap = { kind: "ready"; gap: number } | { kind: "failed"; message: string };
 

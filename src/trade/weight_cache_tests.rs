@@ -13,6 +13,9 @@ fn temp_file(name: &str) -> PathBuf {
 
 fn item(life_line: &str) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Gale Loop".to_owned(),
         base: "Sapphire Ring".to_owned(),

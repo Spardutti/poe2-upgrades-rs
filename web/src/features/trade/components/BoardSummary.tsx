@@ -12,21 +12,21 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
   return (
     <>
       {report.unique === null ? (
-        <p>
+        <p className="text-sm text-muted-foreground">
           Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat your
           build, {board.loses_res.length} lose resistance, {hiddenText(board.hidden)}.
         </p>
       ) : (
-        <p>
+        <p className="text-sm text-muted-foreground">
           Checked {checked} of {report.total} copies of {report.unique}. Each shows what you would lose.
         </p>
       )}
       {report.spirit_gap !== null && (
-        <p className="down">You need {report.spirit_gap} more spirit, so items with spirit rank higher.</p>
+        <p className="text-sm text-loss">You need {report.spirit_gap} more spirit, so items with spirit rank higher.</p>
       )}
-      {report.skipped_mods.length > 0 && <p className="same">Not searched: {report.skipped_mods.join(", ")}</p>}
+      {report.skipped_mods.length > 0 && <p className="text-sm text-muted-foreground">Not searched: {report.skipped_mods.join(", ")}</p>}
       {report.wait_secs !== null && (
-        <p className="down">The trade site asked to wait {report.wait_secs} s, so the list stops early.</p>
+        <p className="text-sm text-loss">The trade site asked to wait {report.wait_secs} s, so the list stops early.</p>
       )}
     </>
   );

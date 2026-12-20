@@ -5,13 +5,13 @@ import { ResistPenaltySelect } from "./ResistPenaltySelect";
 
 function selectedLabel(value: ResistPenalty | null): string | undefined {
   const html = renderToStaticMarkup(<ResistPenaltySelect value={value} onChange={() => undefined} />);
-  return /<option[^>]*selected=""[^>]*>([^<]*)<\/option>/.exec(html)?.[1];
+  return /data-slot="select-value"[^>]*>([^<]*)</.exec(html)?.[1];
 }
 
-test('"Act3" shows "Act 3 (-20%)" as the selected option', () => {
+test('"Act3" shows "Act 3 (-20%)" in the dropdown', () => {
   expect(selectedLabel("Act3")).toBe("Act 3 (-20%)");
 });
 
-test('no penalty shows "From the build" as the selected option', () => {
+test('no penalty shows "From the build" in the dropdown', () => {
   expect(selectedLabel(null)).toBe("From the build");
 });

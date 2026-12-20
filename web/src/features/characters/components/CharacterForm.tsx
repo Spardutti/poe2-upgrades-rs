@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@/shared/components/ui/button";
 import type { Character, CharacterDraft } from "../types/character";
 import { draftProblems, type Problem } from "../utils/draftProblems";
 import { CharacterFields } from "./CharacterFields";
@@ -21,12 +22,12 @@ export function CharacterForm(props: CharacterFormProps): React.ReactNode {
     }
   };
   return (
-    <form className="form" noValidate onSubmit={submit}>
+    <form className="grid gap-5" noValidate onSubmit={submit}>
       <Problems problems={problems} />
       <CharacterFields draft={draft} withPenalty={props.mode === "settings"} onEdit={(change) => setDraft({ ...draft, ...change })} />
-      <button className="go" type="submit">
+      <Button type="submit" size="lg" className="justify-self-start">
         {props.mode === "new" ? "Add character" : `Save ${props.character.name}'s settings`}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -44,12 +45,12 @@ function Problems({ problems }: { problems: Problem[] }): React.ReactNode {
     return null;
   }
   return (
-    <div className="errs" role="alert">
-      <b>Fix {problems.length === 1 ? "1 thing" : `${problems.length} things`} to save</b>
-      <ul>
+    <div className="rounded-lg border border-loss bg-loss-soft px-4 py-3 text-sm" role="alert">
+      <b className="font-semibold">Fix {problems.length === 1 ? "1 thing" : `${problems.length} things`} to save</b>
+      <ul className="mt-1 list-disc pl-5">
         {problems.map((problem) => (
           <li key={problem.field}>
-            <a href={`#${problem.field}`}>{problem.text}</a>
+            <a className="text-loss underline" href={`#${problem.field}`}>{problem.text}</a>
           </li>
         ))}
       </ul>

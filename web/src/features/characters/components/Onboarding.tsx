@@ -1,24 +1,29 @@
+import { ArrowUpIcon } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import type { CharacterDraft } from "../types/character";
 import { CharacterForm } from "./CharacterForm";
 
-interface OnboardingProps {
-  onAdd: (draft: CharacterDraft) => void;
-  onCancel: (() => void) | null;
-}
-
-export function Onboarding({ onAdd, onCancel }: OnboardingProps): React.ReactNode {
+export function Onboarding({ onAdd }: { onAdd: (draft: CharacterDraft) => void }): React.ReactNode {
   return (
-    <div className="onb">
-      <section className="onb-card" aria-label="Add a character">
-        <h1 className="cond">Add a character</h1>
-        <p className="mut">Paste your build and the build guide you follow. The app compares your gear to it, slot by slot.</p>
-        <CharacterForm mode="new" onSave={onAdd} />
-        {onCancel && (
-          <button type="button" className="link" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
-      </section>
+    <div className="min-h-screen overflow-auto bg-sunken px-6 py-12">
+      <div className="mx-auto grid max-w-xl gap-6">
+        <div className="flex items-center gap-2 text-lg font-bold">
+          <ArrowUpIcon className="size-6 text-primary" strokeWidth={2.6} />
+          PoE2 Upgrades
+        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">Find your next upgrade</CardTitle>
+            <CardDescription>
+              Paste your Path of Building code and the build you follow. Each gear slot is scored against it, then you can
+              shop the trade site for the slot that is furthest behind.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CharacterForm mode="new" onSave={onAdd} />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

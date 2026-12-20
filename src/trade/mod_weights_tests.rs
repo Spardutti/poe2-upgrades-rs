@@ -3,6 +3,10 @@ use crate::pob::Attributes;
 
 fn stats() -> BuildStats {
     BuildStats {
+        mana: 0.0,
+        evasion: 0.0,
+        armour: 0.0,
+        movement_speed_mod: 1.0,
         combined_dps: 1000.0,
         life: 600.0,
         fire_res: 7.0,
@@ -24,6 +28,9 @@ fn stats() -> BuildStats {
 
 fn ring() -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Gale Loop".to_owned(),
         base: "Sapphire Ring".to_owned(),

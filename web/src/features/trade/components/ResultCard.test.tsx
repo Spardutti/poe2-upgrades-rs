@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ListingPreview } from "../hooks/listingPreview";
 import type { Listing, ScoredListing } from "../types/trade";
 import { ResultCard } from "./ResultCard";
 
@@ -10,11 +11,11 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
       rarity: "Rare",
       name: "Behemoth Hoof",
       base: "Elaborate Sandals",
-      properties: [],
+      properties: ["Evasion Rating: 154", "Energy Shield: 64"],
       enchants: [],
       runes: [],
       implicits: [],
-      explicits: [],
+      explicits: ["+14% to Lightning Resistance"],
       price: { amount: 1, currency: "chaos" },
       seller: "Tuhacrt#7924",
       query_id: "q",
@@ -30,12 +31,14 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
     slower: null,
     losses: [],
     totals: [],
-    price: 5.9,
+    price: 32.1,
   };
 }
 
-function card(upgrade: ScoredListing): string {
-  return renderToStaticMarkup(<ResultCard upgrade={upgrade} currency="exalted" badges={[]} />);
+const text = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+function card(upgrade: ScoredListing, badges: string[] = []): string {
+  return renderToStaticMarkup(<ResultCard upgrade={upgrade} currency="exalted" badges={badges} />);
 }
 
 describe("ResultCard", () => {
@@ -43,29 +46,53 @@ describe("ResultCard", () => {
     expect(card(hoof())).toContain("Elaborate Sandals · item level 61 · requires level 54");
   });
 
-  it("a gain of dps 0, ehp 32.1, res 51 reads '+0.0% DPS, +32.1% EHP, +51 res'", () => {
-    expect(card(hoof())).toContain('<div class="gl">+0.0% DPS, +32.1% EHP, +51 res</div>');
+  it("shows its defences from the listing's properties", () => {
+    expect(text(card(hoof()))).toContain("Evasion Rating 154 Energy Shield 64");
   });
 
-  it("a 1 chaos listing priced 5.9 exalted shows both", () => {
-    const html = card(hoof());
-
-    const tag = (amount: string, currency: string): string =>
-      `<span class="price-tag">${amount}<span class="cur-name">${currency}</span></span>`;
-    expect([html.includes(`<b>${tag("5.9", "exalted")}</b>`), html.includes(`listed at ${tag("1", "chaos")}`)]).toEqual([true, true]);
+  it("labels each gain: DPS +0.0%, EHP +32.1%, Resistance points +51", () => {
+    expect(text(card(hoof()))).toContain("DPS +0.0% EHP +32.1% Resistance points +51");
   });
 
-  it("a cold flag shows as a red warning line", () => {
-    expect(card(hoof())).toContain('<div class="warn">Warning: drops cold resistance below cap</div>');
+  it("32.1% EHP for 32.1 exalted costs 1 exalted per 1% EHP", () => {
+    expect(text(card(hoof()))).toContain("Cost per 1% EHP 1 exalted");
   });
 
-  it("a listing without item_level leaves the item level part out", () => {
-    expect(card(hoof({ item_level: null }))).toContain("Elaborate Sandals · requires level 54");
+  it("an unknown price shows a dash for cost per 1% EHP", () => {
+    expect(text(card({ ...hoof(), price: null }))).toContain("Cost per 1% EHP —");
   });
 
-  it("mods sit in their own column, with no Show mods button", () => {
-    const html = card(hoof({ explicits: ["+14% to Lightning Resistance"] }));
+  it("a cold flag shows as a warning line", () => {
+    expect(text(card(hoof()))).toContain("Warning: drops cold resistance below cap");
+  });
 
-    expect([html.includes('<div class="res-mods"><ul><li>+14% to Lightning Resistance</li>'), html.includes("Show mods")]).toEqual([true, false]);
+  it("a Best EHP badge shows next to the name", () => {
+    expect(text(card(hoof(), ["Best EHP"]))).toContain("Behemoth Hoof Best EHP");
+  });
+
+  it("a listing with a hideout token gets a Visit hideout button", () => {
+    expect(card(hoof({ hideout_token: "t" }))).toContain("Visit hideout");
+  });
+
+  it("a listing without a hideout token gets no Visit hideout button", () => {
+    expect(card(hoof())).not.toContain("Visit hideout");
+  });
+
+  it("offers 'Show in my stats' only inside the stats preview", () => {
+    const inside = renderToStaticMarkup(
+      <ListingPreview value={() => undefined}>
+        <ResultCard upgrade={hoof()} currency="exalted" badges={[]} />
+      </ListingPreview>,
+    );
+
+    expect([inside.includes("Show in my stats"), card(hoof()).includes("Show in my stats")]).toEqual([true, false]);
+  });
+});
+
+describe("ResultCard properties", () => {
+  it("a weapon's damage and attack speed lines show on the card", () => {
+    const html = text(card(hoof({ properties: ["Physical Damage: 50-100", "Attacks per Second: 1.4", "Energy Shield: 64"] })));
+
+    expect([html.includes("Physical Damage: 50-100"), html.includes("Attacks per Second: 1.4")]).toEqual([true, true]);
   });
 });

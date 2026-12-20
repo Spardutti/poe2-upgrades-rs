@@ -16,10 +16,10 @@ export function BoardView({ report, onPickSpirit }: BoardViewProps): React.React
   const { board, spirit_gap: gap } = report;
   const onUseForSpirit = gap === null ? null : (upgrade: ScoredListing) => onPickSpirit(spiritAdded(upgrade));
   return (
-    <section>
+    <section className="grid gap-4">
       <BoardSummary report={report} />
       {board.upgrades.length === 0 ? (
-        <p>{board.loses_res.length > 0 ? "No upgrade that keeps your resistances." : "No upgrade found in these listings."}</p>
+        <p className="rounded-xl border bg-card px-5 py-4 text-sm">{board.loses_res.length > 0 ? "No upgrade that keeps your resistances." : "No upgrade found in these listings."}</p>
       ) : (
         <>
           <PickCards board={board} />

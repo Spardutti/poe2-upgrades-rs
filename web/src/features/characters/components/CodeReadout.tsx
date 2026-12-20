@@ -7,7 +7,7 @@ export function CodeReadout({ code }: { code: string }): React.ReactNode {
     return null;
   }
   return (
-    <Suspense fallback={<p className="dec mut">Reading the code…</p>}>
+    <Suspense fallback={<p className="text-xs text-muted-foreground">Reading the code…</p>}>
       <Readout code={code} />
     </Suspense>
   );
@@ -16,9 +16,7 @@ export function CodeReadout({ code }: { code: string }): React.ReactNode {
 function Readout({ code }: { code: string }): React.ReactNode {
   const summary = use(summarizeBuild(code));
   if (summary === null) {
-    return (
-      <p className="dec bad">Can't read this code yet. Copy the whole code from Path of Building's Import/Export tab.</p>
-    );
+    return <p className="text-xs text-loss">Can't read this code yet. Copy the whole code from Path of Building's Import/Export tab.</p>;
   }
-  return <p className="dec">Reads as {buildSummaryText(summary)}</p>;
+  return <p className="text-xs text-gain">Reads as {buildSummaryText(summary)}</p>;
 }

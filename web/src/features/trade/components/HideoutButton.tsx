@@ -1,4 +1,5 @@
 import { useActionState } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { visitHideout } from "../api/trade";
 
 type Travel = { kind: "idle" } | { kind: "sent" } | { kind: "failed"; message: string };
@@ -14,12 +15,12 @@ export function HideoutButton({ listingId, queryId }: { listingId: string; query
     }
   }, { kind: "idle" });
   return (
-    <form action={go} className="hideout">
-      <button type="submit" disabled={isPending || travel.kind === "sent"}>
+    <form action={go} className="flex items-center gap-3">
+      {travel.kind === "sent" && <span className="text-sm text-gain">Sent — check the game</span>}
+      {travel.kind === "failed" && <span className="text-sm text-loss">{travel.message}</span>}
+      <Button type="submit" disabled={isPending || travel.kind === "sent"}>
         {isPending ? "Travelling…" : "Visit hideout"}
-      </button>
-      {travel.kind === "sent" && <span className="up"> Sent — check the game</span>}
-      {travel.kind === "failed" && <span className="down"> {travel.message}</span>}
+      </Button>
     </form>
   );
 }

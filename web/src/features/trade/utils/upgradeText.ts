@@ -20,6 +20,6 @@ export function formatSpeedDrop(drop: SpeedDrop): string {
   return `${drop.listing}% movement speed, your boots have ${drop.yours}%`;
 }
 
-function signed(pct: number): string {
+export function signed(pct: number): string {
   return `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
 }

@@ -24,17 +24,10 @@ fn stats() -> StatIndex {
 
 fn ring(explicits: &[&str]) -> SlotItem {
     SlotItem {
-        rarity: Rarity::Rare,
-        name: "Gale Loop".to_owned(),
         base: "Sapphire Ring".to_owned(),
         base_level: 0,
-        item_type: "Ring".to_owned(),
-        enchants: Vec::new(),
-        runes: Vec::new(),
-        implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
-        same_kind_bases: Vec::new(),
-        sub_type: None,
+        ..SlotItem::for_test("Gale Loop")
     }
 }
 

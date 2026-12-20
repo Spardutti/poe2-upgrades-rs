@@ -28,6 +28,50 @@ pub struct SlotItem {
     pub same_kind_bases: Vec<BaseChoice>,
     /// PoB's defence subtype, like "Armour/Evasion"; None for jewellery and most weapons.
     pub sub_type: Option<String>,
+    pub item_level: Option<u32>,
+    pub defences: ItemDefences,
+    pub requirements: ItemRequirements,
+}
+
+impl SlotItem {
+    #[cfg(test)]
+    pub(crate) fn for_test(name: &str) -> Self {
+        Self {
+            rarity: Rarity::Rare,
+            name: name.to_owned(),
+            base: "Topaz Ring".to_owned(),
+            base_level: 1,
+            item_type: "Ring".to_owned(),
+            enchants: Vec::new(),
+            runes: Vec::new(),
+            implicits: Vec::new(),
+            explicits: Vec::new(),
+            same_kind_bases: Vec::new(),
+            sub_type: None,
+            item_level: None,
+            defences: ItemDefences::default(),
+            requirements: ItemRequirements::default(),
+        }
+    }
+}
+
+/// The item's own defences as its tooltip shows them; 0 when it has none.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemDefences {
+    pub armour: f64,
+    pub evasion: f64,
+    pub energy_shield: f64,
+}
+
+/// What the item asks of the character, after its own mods; 0 when it asks nothing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemRequirements {
+    pub level: u32,
+    pub str: u32,
+    pub dex: u32,
+    pub int: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -36,3 +80,7 @@ pub struct BaseChoice {
     pub name: String,
     pub level: u8,
 }
+
+#[cfg(test)]
+#[path = "slot_item_tests.rs"]
+mod tests;

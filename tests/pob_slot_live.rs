@@ -98,3 +98,35 @@ fn fixture_build_ring_1_leaves_out_unbuyable_golden_hoop() {
         .collect();
     assert!(!names.contains(&"Golden Hoop"), "{names:?}");
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_body_armour_reports_defences_and_requirements() {
+    let item = start()
+        .slot_item(&fixture_build(), "Body Armour")
+        .unwrap()
+        .unwrap();
+
+    let read = (
+        item.name.as_str(),
+        item.item_level,
+        item.defences.energy_shield,
+        item.requirements.level,
+        item.requirements.int,
+    );
+    assert_eq!(read, ("Chimeric Ward", Some(17), 63.0, 13, 11));
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn fixture_build_reports_mana_evasion_armour_and_speed() {
+    let stats = start().calc(&fixture_build()).unwrap();
+
+    let read = (
+        stats.mana,
+        stats.evasion,
+        stats.armour,
+        stats.movement_speed_mod,
+    );
+    assert_eq!(read, (381.0, 120.0, 0.0, 1.067));
+}

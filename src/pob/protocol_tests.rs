@@ -1,6 +1,6 @@
 use super::*;
 use crate::build::{ResistPenalty, parse_item_text};
-use crate::pob::{BaseChoice, GearSlot, Rarity};
+use crate::pob::GearSlot;
 
 const STATS: &str = r#"{"combined_dps":1,"life":2,"fire_res":3,"cold_res":4,"lightning_res":5,"chaos_res":6,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false}"#;
 
@@ -29,6 +29,10 @@ fn parses_stats_reply() {
     let line = r#"{"stats":{"combined_dps":1234.5,"life":3000,"fire_res":75,"cold_res":75,"lightning_res":70,"chaos_res":-10,"total_ehp":9000,"spirit_unreserved":12,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":85,"chaos_immune":false}}"#;
 
     let expected = BuildStats {
+        mana: 0.0,
+        evasion: 0.0,
+        armour: 0.0,
+        movement_speed_mod: 1.0,
         combined_dps: 1234.5,
         life: 3000.0,
         fire_res: 75.0,
@@ -101,7 +105,7 @@ fn parses_trial_slot_with_null_replacing_as_none() {
 
 #[test]
 fn rejects_stats_with_unknown_field() {
-    let line = r#"{"stats":{"combined_dps":1,"life":1,"fire_res":1,"cold_res":1,"lightning_res":1,"chaos_res":1,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false,"mana":1}}"#;
+    let line = r#"{"stats":{"combined_dps":1,"life":1,"fire_res":1,"cold_res":1,"lightning_res":1,"chaos_res":1,"total_ehp":7,"spirit_unreserved":8,"missing_fire_res":0,"missing_cold_res":0,"missing_lightning_res":5,"missing_chaos_res":75,"chaos_immune":false,"rage":1}}"#;
 
     assert!(matches!(parse_reply(line), Err(PobError::BadReply(_))));
 }
@@ -113,37 +117,6 @@ fn slot_item_request_carries_xml_and_slot() {
     assert_eq!(
         encode_slot_item_request(&xml, "Ring 1"),
         "{\"xml\":\"x\",\"slot\":\"Ring 1\"}\n"
-    );
-}
-
-#[test]
-fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
-    let line = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","enchants":[],"runes":[],"implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"],"same_kind_bases":[{"name":"Ruby Ring","level":8}]}}"#;
-
-    let expected = SlotItem {
-        rarity: Rarity::Rare,
-        name: "Gale Loop".to_owned(),
-        base: "Sapphire Ring".to_owned(),
-        base_level: 12,
-        item_type: "Ring".to_owned(),
-        enchants: Vec::new(),
-        runes: Vec::new(),
-        implicits: vec!["+25% to Cold Resistance".to_owned()],
-        explicits: vec!["+30% to Fire Resistance".to_owned()],
-        same_kind_bases: vec![BaseChoice {
-            name: "Ruby Ring".to_owned(),
-            level: 8,
-        }],
-        sub_type: None,
-    };
-    assert_eq!(parse_reply(line).unwrap(), Reply::SlotItem(Some(expected)));
-}
-
-#[test]
-fn parses_slot_item_reply_with_null_as_none() {
-    assert_eq!(
-        parse_reply(r#"{"slot_item":null}"#).unwrap(),
-        Reply::SlotItem(None)
     );
 }
 

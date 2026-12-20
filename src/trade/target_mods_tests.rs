@@ -21,6 +21,9 @@ fn stats() -> StatIndex {
 
 fn item(item_type: &str, explicits: &[&str]) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Sorrow Roar".to_owned(),
         base: "Gelid Staff".to_owned(),
