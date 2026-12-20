@@ -18,6 +18,13 @@ describe("StatsPanel", () => {
     expect(panel(amulet)).toContain("Spirit 130 (20 free)");
   });
 
+  it("movement speed keeps its decimal: 6.7%", () => {
+    const stats = characterStats({ movement_speed: 6.7 });
+    const html = text(renderToStaticMarkup(<StatsPanel state={{ kind: "done", slots: [], stats }} preview={null} onClearPreview={() => undefined} />));
+
+    expect(html).toContain("Movement speed 6.7%");
+  });
+
   it("with a listing, evasion is not shown, because listings are not scored for it", () => {
     expect([panel(null).includes("Evasion 1,850"), panel(amulet).includes("Evasion")]).toEqual([true, false]);
   });

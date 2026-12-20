@@ -67,7 +67,7 @@ function Totals({ now, preview }: { now: CharacterStats; preview: ScoredListing 
             {Math.round(shown.spirit)} <span className="font-normal text-muted-foreground">({Math.round(shown.spirit_unreserved)} free)</span>
           </dd>
         </div>
-        {preview === null && <Total label="Movement speed" value={shown.movement_speed} before={now.movement_speed} unit="%" />}
+        {preview === null && <Total label="Movement speed" value={shown.movement_speed} before={now.movement_speed} unit="%" decimals={1} />}
       </dl>
       {preview && <p className="mt-2 text-xs text-muted-foreground">Mana, evasion, armour and movement speed are not scored for listings.</p>}
       <h3 className="mt-6 font-semibold">Resistances</h3>
@@ -81,12 +81,20 @@ function Totals({ now, preview }: { now: CharacterStats; preview: ScoredListing 
   );
 }
 
-function Total({ label, value, before, unit = "" }: { label: string; value: number; before: number; unit?: string }): React.ReactNode {
+interface TotalProps {
+  label: string;
+  value: number;
+  before: number;
+  unit?: string;
+  decimals?: number;
+}
+
+function Total({ label, value, before, unit = "", decimals = 0 }: TotalProps): React.ReactNode {
   return (
     <div className="flex justify-between py-2 text-sm">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-semibold">
-        {Math.round(value).toLocaleString()}
+        {Number(value.toFixed(decimals)).toLocaleString()}
         {unit}
         <Change value={value} before={before} />
       </dd>

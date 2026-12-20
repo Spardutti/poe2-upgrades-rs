@@ -39,6 +39,18 @@ describe("statRows", () => {
     expect(statRows(adds, null)).toEqual([]);
   });
 
+  it("a flat '+60 to Armour' mod gets its own label next to the Armour defence", () => {
+    const plate = item("Plate", { explicits: ["+60 to Armour"], defences: { armour: 450, evasion: 0, energy_shield: 0 } });
+
+    expect(statRows(plate, null).map((row) => row.label)).toEqual(["Armour", "Armour (mod)"]);
+  });
+
+  it("+0.1% and +0.2% of one stat add up to 0.3, with no float noise", () => {
+    const tiny = item("Tiny", { explicits: ["+0.1% to Fire Resistance", "+0.2% to Fire Resistance"] });
+
+    expect(statRows(tiny, null)[0]?.yours).toBe(0.3);
+  });
+
   it("an empty slot against nothing has no rows", () => {
     expect(statRows(null, null)).toEqual([]);
   });
