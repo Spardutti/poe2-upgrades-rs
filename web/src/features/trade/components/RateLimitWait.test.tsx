@@ -11,5 +11,5 @@ test("24 s to wait shows the countdown and a disabled button", () => {
 test("0 s to wait enables the button", () => {
   const html = renderToStaticMarkup(<RateLimitWait seconds={0} onRetry={() => undefined} />);
 
-  expect([html.includes("You can search again now."), html.includes("disabled")]).toEqual([true, false]);
+  expect([html.includes("You can search again now."), html.includes('disabled=""')]).toEqual([true, false]);
 });

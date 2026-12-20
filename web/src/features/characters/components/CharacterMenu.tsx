@@ -1,64 +1,64 @@
-import { useState } from "react";
+import { CheckIcon, ChevronDownIcon, PlusIcon, SettingsIcon } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
 import type { Characters } from "../hooks/useCharacters";
 import type { Character } from "../types/character";
 import { ClassLine } from "./ClassLine";
 
 interface CharacterMenuProps {
   characters: Characters;
+  current: Character;
   onAdd: () => void;
+  onSettings: () => void;
 }
 
-export function CharacterMenu({ characters, onAdd }: CharacterMenuProps): React.ReactNode {
-  const [open, setOpen] = useState(false);
-  const { current, book, select } = characters;
-  if (current === null) {
-    return null;
-  }
-  const close = (then: () => void) => () => {
-    setOpen(false);
-    then();
-  };
+export function CharacterMenu({ characters, current, onAdd, onSettings }: CharacterMenuProps): React.ReactNode {
   return (
-    <div className="who-menu">
-      <Trigger character={current} open={open} onToggle={() => setOpen(!open)} />
-      {open && (
-        <ul className="menu">
-          {book.characters.map((character) => (
-            <li key={character.id}>
-              <button type="button" aria-current={character.id === current.id ? "true" : undefined} onClick={close(() => select(character.id))}>
-                {character.name}{" "}
-                <span className="mut small">
-                  <ClassLine code={character.myCode} />
-                </span>
-              </button>
-            </li>
-          ))}
-          <li>
-            <button type="button" onClick={close(onAdd)}>
-              + Add a character
-            </button>
-          </li>
-        </ul>
-      )}
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" className="h-11 gap-2.5 px-2.5" />}>
+        <Avatar name={current.name} />
+        <span className="min-w-0 text-left leading-tight">
+          <b className="block max-w-56 truncate font-semibold">{current.name}</b>
+          <span className="text-xs text-muted-foreground">
+            <ClassLine code={current.myCode} />
+          </span>
+        </span>
+        <ChevronDownIcon className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-72">
+        {characters.book.characters.map((character) => (
+          <DropdownMenuItem key={character.id} onClick={() => characters.select(character.id)}>
+            <span className="min-w-0 flex-1">
+              <b className="block truncate font-medium">{character.name}</b>
+              <span className="text-xs text-muted-foreground">
+                <ClassLine code={character.myCode} />
+              </span>
+            </span>
+            {character.id === current.id && <CheckIcon className="text-primary" />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onAdd}>
+          <PlusIcon /> New character
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onSettings}>
+          <SettingsIcon /> Settings for {current.name}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function Trigger({ character, open, onToggle }: { character: Character; open: boolean; onToggle: () => void }): React.ReactNode {
+function Avatar({ name }: { name: string }): React.ReactNode {
   return (
-    <button type="button" className="char" aria-expanded={open} onClick={onToggle}>
-      <span className="av" aria-hidden="true">
-        {character.name.slice(0, 1).toUpperCase()}
-      </span>
-      <span>
-        <b title={character.name}>{character.name}</b>
-        <small>
-          <ClassLine code={character.myCode} />
-        </small>
-      </span>
-      <span className="mut" aria-hidden="true">
-        ▾
-      </span>
-    </button>
+    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-primary" aria-hidden="true">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
   );
 }

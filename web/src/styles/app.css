@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@source "..";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-brand-soft: var(--brand-soft);
+  --color-sunken: var(--sunken);
+  --color-fire: var(--fire);
+  --color-cold: var(--cold);
+  --color-lightning: var(--lightning);
+  --color-chaos: var(--chaos);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.625rem;
+  --background: #0b0c0f;
+  --sunken: #060709;
+  --foreground: #e6e8ec;
+  --card: #14161b;
+  --popover: #1b1e24;
+  --secondary: #1b1e24;
+  --muted: #20242b;
+  --muted-foreground: #9aa1ac;
+  --accent: #272b33;
+  --primary: #e3a857;
+  --primary-foreground: #1a1205;
+  --brand-soft: #3a2b14;
+  --destructive: #f38f8f;
+  --border: #272b33;
+  --input: #2d323a;
+  --ring: #e3a857;
+  --gain: #3ee08a;
+  --gain-soft: #123222;
+  --loss: #f38f8f;
+  --loss-soft: #3a1b1d;
+  --warn: #e8c26a;
+  --warn-soft: #3a3014;
+  --fire: #f0915a;
+  --cold: #7cc4f0;
+  --lightning: #f0d65a;
+  --chaos: #c48af0;
+}
+
+@layer base {
+  * { @apply border-border; }
+  input[type="number"] { appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  body { @apply bg-background text-foreground antialiased; font-size: 14.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .price-tag { @apply inline-flex items-center gap-1 whitespace-nowrap; }
+  .cur { @apply size-[1.3em] object-contain; }
+  .pic { @apply block max-h-full max-w-full object-contain; }
+}

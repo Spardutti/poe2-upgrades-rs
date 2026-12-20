@@ -1,11 +1,13 @@
+import { LoaderCircleIcon } from "lucide-react";
 import { assertNever } from "../../upgrade/utils/assertNever";
 import type { Progress, TradeForm, TradeResult } from "../types/trade";
 import { withBase } from "../utils/tradeForm";
 import { waitSeconds } from "../utils/waitSeconds";
 import { BoardView } from "./BoardView";
 import { ListedView } from "./ListedView";
-import { RateLimitWait } from "./RateLimitWait";
 import { LowerBaseQuestion } from "./LowerBaseQuestion";
+import { Notice } from "./Notice";
+import { RateLimitWait } from "./RateLimitWait";
 
 interface TradeResultViewProps {
   result: TradeResult;
@@ -22,9 +24,13 @@ export function TradeResultView({ result, isPending, progress, onSearch, onPickS
   }
   switch (result.kind) {
     case "empty":
-      return <NoSearchYet />;
+      return (
+        <Notice title="No search yet">
+          Set your limits above, then press Search trade. Listings show here, scored in your build, biggest gain first.
+        </Notice>
+      );
     case "stale":
-      return <p role="status" className="same">Inputs changed, run again.</p>;
+      return <p role="status" className="text-sm text-muted-foreground">Inputs changed, run again.</p>;
     case "failed":
       return <SearchFailed message={result.message} onRetry={() => onSearch(result.form)} />;
     case "done":
@@ -44,32 +50,24 @@ function SearchFailed({ message, onRetry }: { message: string; onRetry: () => vo
     return <RateLimitWait seconds={seconds} onRetry={onRetry} />;
   }
   return (
-    <div className="empty" role="alert">
-      <b>The search did not finish</b>
+    <Notice title="The search did not finish" tone="bad" role="alert">
       {message}
-    </div>
+    </Notice>
   );
 }
 
 function Pending({ progress }: { progress: Progress | null }): React.ReactNode {
   return (
-    <div className="empty" role="status">
-      <span className="spin" aria-hidden="true" />
-      <b>{progress ? `Scoring listings in your build: ${progress.scored} of ${progress.total}` : "Searching the trade site…"}</b>
+    <div className="grid gap-3 rounded-xl border bg-card px-5 py-4" role="status">
+      <p className="flex items-center gap-2 font-medium">
+        <LoaderCircleIcon className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+        {progress ? `Scoring listings in your build: ${progress.scored} of ${progress.total}` : "Searching the trade site…"}
+      </p>
       {progress && (
-        <div className="bar">
-          <i style={{ width: `${(progress.scored * 100) / Math.max(progress.total, 1)}%` }} />
+        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(progress.scored * 100) / Math.max(progress.total, 1)}%` }} />
         </div>
       )}
-    </div>
-  );
-}
-
-function NoSearchYet(): React.ReactNode {
-  return (
-    <div className="empty">
-      <b>No search yet</b>
-      Set your limits above, then press Search trade. Listings show here, scored in your build, biggest gain first.
     </div>
   );
 }

@@ -3,12 +3,9 @@ import type { Listing } from "../types/trade";
 export function ListingMods({ listing }: { listing: Listing }): React.ReactNode {
   const quiet = [...listing.enchants, ...listing.runes, ...listing.implicits];
   return (
-    <ul>
-      {listing.properties.map((line, at) => (
-        <li key={`property-${at}-${line}`}>{line}</li>
-      ))}
+    <ul className="grid gap-0.5 text-sm">
       {quiet.map((line, at) => (
-        <li key={`quiet-${at}-${line}`} className="same">
+        <li key={`quiet-${at}-${line}`} className="text-muted-foreground">
           {line}
         </li>
       ))}

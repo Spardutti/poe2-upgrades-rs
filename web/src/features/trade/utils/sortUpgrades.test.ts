@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { ScoredListing } from "../types/trade";
-import { sortUpgrades } from "./sortUpgrades";
+import { costPerEhp, sortUpgrades } from "./sortUpgrades";
 
 function upgrade(id: string, dps: number, ehp: number, price: number | null, res = 0): ScoredListing {
   return {
@@ -68,4 +68,23 @@ test("dps: dps 2 and 8 come back 8 first, whatever the ehp", () => {
 test("ehp: ehp 10 with 20 res (score 20) beats ehp 15 with no res (score 15)", () => {
   const list = [upgrade("a", 0, 15, 1), upgrade("b", 0, 10, 1, 20)];
   expect(ids(sortUpgrades(list, "ehp"))).toEqual(["b", "a"]);
+});
+
+test("res: 4 and 12 res points come back 12 first", () => {
+  const list = [upgrade("a", 0, 0, 1, 4), upgrade("b", 0, 0, 1, 12)];
+  expect(ids(sortUpgrades(list, "res"))).toEqual(["b", "a"]);
+});
+
+test("value: 10% EHP for 20 (2 each) beats 8% EHP for 40 (5 each), and an unknown price comes last", () => {
+  const list = [upgrade("a", 0, 8, 40), upgrade("b", 0, 50, null), upgrade("c", 0, 10, 20)];
+  expect(ids(sortUpgrades(list, "value"))).toEqual(["c", "a", "b"]);
+});
+
+test.each([
+  { desc: "14% EHP for 28", ehp: 14, price: 28, cost: 2 },
+  { desc: "an unknown price", ehp: 14, price: null, cost: null },
+  { desc: "0% EHP", ehp: 0, price: 28, cost: null },
+  { desc: "a tiny 0.01% EHP", ehp: 0.01, price: 1, cost: 100 },
+])("costPerEhp of $desc is $cost", ({ ehp, price, cost }) => {
+  expect(costPerEhp(upgrade("a", 0, ehp, price))).toBe(cost);
 });

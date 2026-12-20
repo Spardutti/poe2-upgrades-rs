@@ -21,7 +21,7 @@ describe("PickCards", () => {
   it("best_dps null shows a 'Best DPS' card reading 'No DPS gain'", () => {
     const html = renderToStaticMarkup(<PickCards board={board()} />);
 
-    expect(html).toMatch(/Best DPS<\/small><span class="mut">No DPS gain<\/span>/);
+    expect(html).toContain('Best DPS</small><span class="text-sm text-muted-foreground">No DPS gain</span>');
   });
 
   it("best_ehp pointing at Behemoth Hoof shows its name, gain and price", () => {
@@ -48,7 +48,7 @@ describe("PickCards", () => {
     const html = renderToStaticMarkup(<PickCards board={board({ upgrades: [hoof], labels: { ...NO_LABELS, best_ehp: 0 } })} />);
 
     expect(html).toContain(
-      'Behemoth Hoof</b><small>+0.0% DPS, +32.1% EHP, +51 res · <span class="price-tag">5.9<span class="cur-name">exalted</span></span></small>',
+      'Behemoth Hoof</b><small class="block text-xs text-muted-foreground">+0.0% DPS, +32.1% EHP, +51 res · <span class="price-tag">5.9<span class="cur-name">exalted</span></span></small>',
     );
   });
 });

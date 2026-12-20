@@ -29,12 +29,12 @@ export function SlotTrade({ character, pair }: { character: Character; pair: Slo
   const result = resultFor(ran, searchKey(search.form), { empty: EMPTY, stale: STALE });
   const runForm = (form: TradeForm): void => startTransition(() => submit(form));
   if (list.kind === "failed") {
-    return <p className="bad">Could not load the trade leagues: {list.message}</p>;
+    return <p className="text-loss">Could not load the trade leagues: {list.message}</p>;
   }
   return (
     <>
       <SlotSearchForm leagues={leagues} pair={pair} search={search} isPending={isPending} onSearch={() => runForm(search.form)} />
-      <section className="out" aria-label="Trade results">
+      <section className="grid gap-4" aria-label="Trade results">
         <TradeResultView result={result} isPending={isPending} progress={progress} onSearch={runForm} onPickSpirit={search.spirit.save} />
       </section>
     </>

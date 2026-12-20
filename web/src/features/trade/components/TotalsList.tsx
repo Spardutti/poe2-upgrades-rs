@@ -8,12 +8,12 @@ export function TotalsList({ totals }: { totals: StatChange[] }): React.ReactNod
     return null;
   }
   return (
-    <ul className="totals" aria-label="Your totals with this item">
+    <ul className="grid gap-0.5 text-sm" aria-label="Your totals with this item">
       {moved.map((row) => {
         const look = describeStat(row.stat);
         return (
-          <li key={row.stat} className={row.change > 0 ? "up" : "down"}>
-            <span className="tl">{look.label}</span> {formatValue(row.before, look)} → <b>{formatValue(row.after, look)}</b> (
+          <li key={row.stat} className={row.change > 0 ? "text-gain" : "text-loss"}>
+            <span className="text-muted-foreground">{look.label}</span> {formatValue(row.before, look)} → <b className="font-semibold">{formatValue(row.after, look)}</b> (
             {formatChange(row.change, look)})
           </li>
         );

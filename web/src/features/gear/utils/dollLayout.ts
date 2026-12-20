@@ -2,11 +2,6 @@ import type { SlotView } from "../types/gear";
 
 export type DollArea = "w1" | "w2" | "hm" | "bd" | "gl" | "bt" | "am" | "r1" | "r2" | "be";
 
-export interface BandGroup {
-  caption: string;
-  gaps: SlotView[];
-}
-
 const AREAS: Record<string, DollArea> = {
   "Weapon 1": "w1",
   "Weapon 2": "w2",
@@ -33,19 +28,6 @@ export function dollArea(slot: string): DollArea | null {
 
 export function slotLabel(slot: string): string {
   return slot.startsWith("Jewel ") ? "Jewel" : (LABELS[slot] ?? slot);
-}
-
-export function bandGroups(gaps: SlotView[]): BandGroup[] {
-  const pick = (test: (slot: string) => boolean): SlotView[] => gaps.filter((gap) => test(gap.pair.slot));
-  const charms = pick((slot) => slot.startsWith("Charm "));
-  const open = charms.filter((gap) => gap.pair.placement !== "locked").length;
-  const groups: BandGroup[] = [
-    { caption: "Weapon swap", gaps: pick((slot) => slot.endsWith(" Swap")) },
-    { caption: "Flasks", gaps: pick((slot) => slot.startsWith("Flask ")) },
-    { caption: `Charms · belt has ${open} of ${charms.length}`, gaps: charms },
-    { caption: "Jewels in your passive tree", gaps: pick((slot) => slot.startsWith("Jewel ")) },
-  ];
-  return groups.filter((group) => group.gaps.length > 0);
 }
 
 export function farthestSlot(gaps: SlotView[]): SlotView | null {

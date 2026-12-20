@@ -1,21 +1,27 @@
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { openLogin } from "../api/trade";
 import { useLoginStatus } from "../hooks/useLoginStatus";
 
-/** "Logged in", or a "Log in" button that opens the login window. */
 export function LoginBar(): React.ReactNode {
   const status = useLoginStatus();
   if (status === "checking") {
-    return <p className="same">Checking your pathofexile.com login…</p>;
+    return <Badge variant="flat">Checking your trade login…</Badge>;
   }
   if (status === "logged-in") {
-    return <p className="up">Logged in to pathofexile.com.</p>;
+    return (
+      <Badge variant="gain">
+        <span className="size-1.5 rounded-full bg-gain" aria-hidden="true" />
+        Logged in to the trade site
+      </Badge>
+    );
   }
   return (
-    <p className="login">
-      Not logged in, so the trade site allows smaller searches. Log in, then close that window.
-      <button type="button" onClick={() => void openLogin()}>
+    <span className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Badge variant="warn">Not logged in: smaller searches</Badge>
+      <Button size="sm" variant="outline" onClick={() => void openLogin()}>
         Log in
-      </button>
-    </p>
+      </Button>
+    </span>
   );
 }
