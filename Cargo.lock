@@ -2165,7 +2165,7 @@ dependencies = [
 
 [[package]]
 name = "poe2-upgrades"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -2177,7 +2177,7 @@ dependencies = [
 
 [[package]]
 name = "poe2-upgrades-app"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "poe2-upgrades",
  "serde",
