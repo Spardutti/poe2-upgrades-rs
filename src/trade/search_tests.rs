@@ -62,6 +62,9 @@ fn request(rarity: Rarity) -> SearchRequest {
     SearchRequest {
         league: "Standard".to_owned(),
         target: SlotItem {
+            item_level: None,
+            defences: Default::default(),
+            requirements: Default::default(),
             rarity,
             name: "Gale Loop".to_owned(),
             base: "Sapphire Ring".to_owned(),

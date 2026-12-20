@@ -9,6 +9,9 @@ fn base(name: &str, level: u8) -> BaseChoice {
 
 fn boots(bases: &[(&str, u8)]) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Storm Track".to_owned(),
         base: "Ironclad Greaves".to_owned(),

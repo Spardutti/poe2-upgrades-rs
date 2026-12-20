@@ -2,6 +2,9 @@ use super::*;
 
 fn belt(rarity: Rarity) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity,
         name: "Ingenuity".to_owned(),
         base: "Heavy Belt".to_owned(),

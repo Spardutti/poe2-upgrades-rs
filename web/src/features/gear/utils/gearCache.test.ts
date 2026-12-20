@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { slotGap } from "../test/gaps";
+import { characterStats, slotGap } from "../test/gaps";
 import type { GearForm, GearState } from "../types/gear";
 import { createGearCache, withEvent } from "./gearCache";
 import { createSavedGaps } from "./savedGaps";
@@ -15,21 +15,29 @@ function noneSaved() {
 }
 
 test("an unstarted key reads as comparing with no slots", () => {
-  expect(createGearCache(vi.fn(), noneSaved()).read("k")).toEqual({ kind: "comparing", slots: [] });
+  expect(createGearCache(vi.fn(), noneSaved()).read("k")).toEqual({ kind: "comparing", slots: [], stats: null });
 });
 
 test("the pairs event shows every slot with no gap yet", () => {
-  const state = withEvent({ kind: "comparing", slots: [] }, { kind: "pairs", pairs: [boots.pair, ring.pair] });
+  const state = withEvent({ kind: "comparing", slots: [], stats: null }, { kind: "pairs", pairs: [boots.pair, ring.pair] });
 
-  expect(state).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }, { pair: ring.pair, gap: null }] });
+  expect(state).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }, { pair: ring.pair, gap: null }], stats: null });
 });
 
 test("a gap event at index 1 fills only Ring 1", () => {
-  const before: GearState = { kind: "comparing", slots: [{ pair: boots.pair, gap: null }, { pair: ring.pair, gap: null }] };
+  const before: GearState = { kind: "comparing", slots: [{ pair: boots.pair, gap: null }, { pair: ring.pair, gap: null }], stats: null };
 
   const state = withEvent(before, { kind: "gap", index: 1, gap: ring.gap });
 
-  expect(state).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }, ring] });
+  expect(state).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }, ring], stats: null });
+});
+
+test("the stats event keeps the slots and adds your totals", () => {
+  const before: GearState = { kind: "comparing", slots: [{ pair: boots.pair, gap: null }], stats: null };
+
+  const state = withEvent(before, { kind: "stats", stats: characterStats() });
+
+  expect(state).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }], stats: characterStats() });
 });
 
 test("events streamed by the compare reach the cache", () => {
@@ -40,7 +48,7 @@ test("events streamed by the compare reach the cache", () => {
 
   cache.start("k", form);
 
-  expect(cache.read("k")).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }] });
+  expect(cache.read("k")).toEqual({ kind: "comparing", slots: [{ pair: boots.pair, gap: null }], stats: null });
 });
 
 test("starting the same key twice compares once", () => {
@@ -59,7 +67,23 @@ test("a finished compare reads as done with its gaps", async () => {
   cache.start("k", form);
   await Promise.resolve();
 
-  expect(cache.read("k")).toEqual({ kind: "done", slots: [boots] });
+  expect(cache.read("k")).toEqual({ kind: "done", slots: [boots], stats: null });
+});
+
+test("stats streamed before the end stay on the done state and are saved", async () => {
+  const saved = noneSaved();
+  const cache = createGearCache((_form, onEvent) => {
+    onEvent({ kind: "stats", stats: characterStats() });
+    return Promise.resolve([boots]);
+  }, saved);
+
+  cache.start("k", form);
+  await Promise.resolve();
+
+  expect([cache.read("k"), saved.read("k")]).toEqual([
+    { kind: "done", slots: [boots], stats: characterStats() },
+    { gaps: [boots], stats: characterStats() },
+  ]);
 });
 
 test("a rejected compare reads as failed with its message", async () => {
@@ -83,13 +107,13 @@ test("retry compares the same key again", () => {
 
 test("a compare saved last launch reads as done without comparing", () => {
   const saved = noneSaved();
-  saved.save("k", [boots]);
+  saved.save("k", { gaps: [boots], stats: characterStats() });
   const compare = vi.fn(pending);
 
   const cache = createGearCache(compare, saved);
   cache.start("k", form);
 
-  expect([cache.read("k"), compare.mock.calls.length]).toEqual([{ kind: "done", slots: [boots] }, 0]);
+  expect([cache.read("k"), compare.mock.calls.length]).toEqual([{ kind: "done", slots: [boots], stats: characterStats() }, 0]);
 });
 
 test("a finished compare is saved for the next launch", async () => {
@@ -99,12 +123,12 @@ test("a finished compare is saved for the next launch", async () => {
   cache.start("k", form);
   await Promise.resolve();
 
-  expect(saved.read("k")).toEqual([boots]);
+  expect(saved.read("k")).toEqual({ gaps: [boots], stats: null });
 });
 
 test("retry compares again even when a compare was saved", () => {
   const saved = noneSaved();
-  saved.save("k", [boots]);
+  saved.save("k", { gaps: [boots], stats: null });
   const compare = vi.fn(pending);
   const cache = createGearCache(compare, saved);
 

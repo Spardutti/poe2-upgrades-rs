@@ -24,6 +24,20 @@ return function(dkjson, same_kind_bases)
 		return item.type
 	end
 
+	-- The tooltip's own numbers: local mods and quality applied, the per-level part at the character's level.
+	local function defences_of(item, level)
+		return {
+			armour = item:GetArmourDataValue("Armour", level),
+			evasion = item:GetArmourDataValue("Evasion", level),
+			energy_shield = item:GetArmourDataValue("EnergyShield", level),
+		}
+	end
+
+	local function requirements_of(item)
+		local req = item.requirements or {}
+		return { level = req.level or 0, str = req.strMod or 0, dex = req.dexMod or 0, int = req.intMod or 0 }
+	end
+
 	return function(items_tab, slot)
 		local slot_control = items_tab.slots[slot]
 		if not slot_control then
@@ -45,6 +59,9 @@ return function(dkjson, same_kind_bases)
 			explicits = rolled_lines(item.explicitModLines),
 			same_kind_bases = same_kind_bases(item),
 			sub_type = item.base and item.base.subType or dkjson.null,
+			item_level = item.itemLevel or dkjson.null,
+			defences = defences_of(item, items_tab.build.characterLevel),
+			requirements = requirements_of(item),
 		}
 	end
 end

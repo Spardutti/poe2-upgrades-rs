@@ -3,16 +3,17 @@ use poe2_upgrades::build::{
     BuildXml, ItemSetChoice, ResistPenalty, decode_export_code, item_sets, with_item_set,
 };
 use poe2_upgrades::gear::{Gap, GapJob, SlotGap, SlotPair, pair_gear, slot_gaps};
-use poe2_upgrades::pob::PobWorker;
+use poe2_upgrades::pob::{CharacterStats, PobWorker};
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
-/// What the doll hears while comparing: every pair first, then each slot's gap as it is known.
+/// What the screen hears while comparing: every pair, your totals, then each slot's gap as it is known.
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum GearEvent {
     Pairs { pairs: Vec<SlotPair> },
+    Stats { stats: CharacterStats },
     Gap { index: usize, gap: Gap },
 }
 
@@ -52,6 +53,12 @@ pub async fn compare_gear(
     let pairs = pair_gear(yours, theirs);
     let _ = on_event.send(GearEvent::Pairs {
         pairs: pairs.clone(),
+    });
+    let stats = wait(worker.calc(current.clone()))
+        .await
+        .map_err(|e| format!("your build: {e}"))?;
+    let _ = on_event.send(GearEvent::Stats {
+        stats: CharacterStats::from(&stats),
     });
     tauri::async_runtime::spawn_blocking(move || {
         slot_gaps(

@@ -74,6 +74,10 @@ mod tests {
 
     fn stats() -> BuildStats {
         BuildStats {
+            mana: 0.0,
+            evasion: 0.0,
+            armour: 0.0,
+            movement_speed_mod: 1.0,
             combined_dps: 1550.75,
             life: 591.0,
             fire_res: 7.0,

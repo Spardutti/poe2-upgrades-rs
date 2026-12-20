@@ -7,6 +7,9 @@ const SPIRIT_B: &str = "explicit.stat_2704225257";
 
 fn armour(explicits: &[&str]) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Doom Shell".to_owned(),
         base: "Garment".to_owned(),

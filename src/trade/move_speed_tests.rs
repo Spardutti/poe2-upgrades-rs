@@ -4,6 +4,9 @@ use crate::trade::test_listing::listing;
 
 fn boots(explicits: &[&str]) -> SlotItem {
     SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
         rarity: Rarity::Rare,
         name: "Storm Track".to_owned(),
         base: "Lizardscale Boots".to_owned(),

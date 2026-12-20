@@ -4,6 +4,10 @@ use crate::upgrade::{Element, Stat};
 
 fn stats(dps: f64) -> BuildStats {
     BuildStats {
+        mana: 0.0,
+        evasion: 0.0,
+        armour: 0.0,
+        movement_speed_mod: 1.0,
         combined_dps: dps,
         life: 591.0,
         fire_res: 75.0,

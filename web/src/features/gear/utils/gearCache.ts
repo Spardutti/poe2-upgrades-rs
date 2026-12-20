@@ -1,4 +1,4 @@
-import type { GearEvent, GearForm, GearState, SlotGap, SlotView } from "../types/gear";
+import type { CharacterStats, GearEvent, GearForm, GearState, SlotGap, SlotView } from "../types/gear";
 import type { SavedGaps } from "./savedGaps";
 
 type Compare = (form: GearForm, onEvent: (event: GearEvent) => void) => Promise<SlotGap[]>;
@@ -10,7 +10,7 @@ export interface GearCache {
   subscribe: (listener: () => void) => () => void;
 }
 
-const STARTING: GearState = { kind: "comparing", slots: [] };
+const STARTING: GearState = { kind: "comparing", slots: [], stats: null };
 
 /** One compare per form, kept in saved across launches; retry always compares again. */
 export function createGearCache(compare: Compare, saved: SavedGaps): GearCache {
@@ -47,10 +47,11 @@ function runCompare({ compare, saved, states, set }: Runner, key: string, form: 
   set(key, STARTING);
   compare(form, (event) => set(key, withEvent(states.get(key) ?? STARTING, event))).then(
     (gaps) => {
+      const stats = statsOf(states.get(key));
       if (!gaps.some((slot) => slot.gap.kind === "cant_score")) {
-        saved.save(key, gaps);
+        saved.save(key, { gaps, stats });
       }
-      set(key, { kind: "done", slots: gaps });
+      set(key, { kind: "done", slots: gaps, stats });
     },
     (error: unknown) => set(key, { kind: "failed", message: String(error) }),
   );
@@ -67,7 +68,7 @@ function startCompare({ saved, set, run }: Starter, key: string, form: GearForm)
   if (known === null) {
     run(key, form);
   } else {
-    set(key, { kind: "done", slots: known });
+    set(key, { kind: "done", slots: known.gaps, stats: known.stats });
   }
 }
 
@@ -76,8 +77,15 @@ export function withEvent(state: GearState, event: GearEvent): GearState {
     return state;
   }
   if (event.kind === "pairs") {
-    return { kind: "comparing", slots: event.pairs.map((pair): SlotView => ({ pair, gap: null })) };
+    return { ...state, slots: event.pairs.map((pair): SlotView => ({ pair, gap: null })) };
+  }
+  if (event.kind === "stats") {
+    return { ...state, stats: event.stats };
   }
   const slots = state.slots.map((slot, at) => (at === event.index ? { ...slot, gap: event.gap } : slot));
-  return { kind: "comparing", slots };
+  return { ...state, slots };
+}
+
+function statsOf(state: GearState | undefined): CharacterStats | null {
+  return state?.kind === "comparing" ? state.stats : null;
 }

@@ -13,6 +13,39 @@ export interface SlotItem {
   implicits: string[];
   explicits: string[];
   sub_type: string | null;
+  item_level: number | null;
+  defences: ItemDefences;
+  requirements: ItemRequirements;
+}
+
+/** The item's own defences as its tooltip shows them; 0 when it has none. */
+export interface ItemDefences {
+  armour: number;
+  evasion: number;
+  energy_shield: number;
+}
+
+export interface ItemRequirements {
+  level: number;
+  str: number;
+  dex: number;
+  int: number;
+}
+
+/** Mirrors the Rust `pob::CharacterStats`; movement_speed is the % increase, 20 for 20%. */
+export interface CharacterStats {
+  life: number;
+  energy_shield: number;
+  mana: number;
+  spirit: number;
+  spirit_unreserved: number;
+  evasion: number;
+  armour: number;
+  movement_speed: number;
+  fire_res: number;
+  cold_res: number;
+  lightning_res: number;
+  chaos_res: number;
 }
 
 export type Placement = "scored" | "swap_only" | "no_socket" | "locked";
@@ -51,9 +84,12 @@ export interface SlotView {
 }
 
 /** Mirrors the Rust `GearEvent`. */
-export type GearEvent = { kind: "pairs"; pairs: SlotPair[] } | { kind: "gap"; index: number; gap: Gap };
+export type GearEvent =
+  | { kind: "pairs"; pairs: SlotPair[] }
+  | { kind: "stats"; stats: CharacterStats }
+  | { kind: "gap"; index: number; gap: Gap };
 
 export type GearState =
-  | { kind: "comparing"; slots: SlotView[] }
-  | { kind: "done"; slots: SlotView[] }
+  | { kind: "comparing"; slots: SlotView[]; stats: CharacterStats | null }
+  | { kind: "done"; slots: SlotView[]; stats: CharacterStats | null }
   | { kind: "failed"; message: string };
