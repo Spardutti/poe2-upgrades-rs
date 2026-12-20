@@ -16,14 +16,14 @@ export function CharacterFields({ draft, withPenalty, onEdit }: CharacterFieldsP
   return (
     <>
       <Field id="fPob" label="Your Path of Building code">
-        <Textarea id="fPob" rows={2} className="font-mono text-xs" value={draft.myCode} onChange={(e) => onEdit({ myCode: e.target.value })} />
+        <Textarea id="fPob" rows={2} className="max-h-16 font-mono text-xs" value={draft.myCode} onChange={(e) => onEdit({ myCode: e.target.value })} />
         <CodeReadout code={draft.myCode} />
       </Field>
       <Field id="fName" label="Character name">
         <Input id="fName" value={draft.name} onChange={(e) => onEdit({ name: e.target.value })} />
       </Field>
       <Field id="fTgt" label="Target build's Path of Building code">
-        <Textarea id="fTgt" rows={2} className="font-mono text-xs" value={draft.targetCode} onChange={(e) => onEdit({ targetCode: e.target.value, itemSet: null })} />
+        <Textarea id="fTgt" rows={2} className="max-h-16 font-mono text-xs" value={draft.targetCode} onChange={(e) => onEdit({ targetCode: e.target.value, itemSet: null })} />
         <CodeReadout code={draft.targetCode} />
       </Field>
       <VariantPicker targetCode={draft.targetCode} value={draft.itemSet} onChange={(itemSet) => onEdit({ itemSet })} />
