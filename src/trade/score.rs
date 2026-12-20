@@ -1,7 +1,6 @@
 use super::Listing;
 use super::item_text::listing_item_text;
 use super::move_speed::{SpeedDrop, speed_drop};
-use super::must_have::stays_hidden;
 use crate::build::{BuildXml, parse_item_text};
 use crate::pob::{BuildStats, ItemTrial, PobError, PobWorker};
 use crate::upgrade::{
@@ -52,8 +51,6 @@ pub struct ScoreJob<'a> {
     /// Your boots' speed when the slot is Boots; None skips the speed check.
     pub your_speed: Option<f64>,
     pub mode: ScoreMode,
-    /// Must-have templates; a listing carrying one is shown despite a bad trade.
-    pub must_have: Vec<String>,
 }
 
 /// One PoB trial per listing, in order; progress hears after each one.
@@ -75,9 +72,7 @@ pub fn score_listings(
         let trial = worker.try_item(job.current.clone(), item).recv();
         let trial = trial.unwrap_or(Err(PobError::WorkerGone));
         match job.mode {
-            ScoreMode::Upgrades => score_of(trial, job.slot, |reason| {
-                stays_hidden(reason, listing, &job.must_have)
-            }),
+            ScoreMode::Upgrades => score_of(trial, job.slot),
             ScoreMode::UniqueCopies => copy_score_of(trial, job.slot),
         }
     };
@@ -100,19 +95,13 @@ fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
     }
 }
 
-/// judge() on the trial's entry for slot, unless hides says no; a PoB error or a misfit is CantScore.
-fn score_of(
-    trial: Result<ItemTrial, PobError>,
-    slot: &str,
-    hides: impl Fn(HideReason) -> bool,
-) -> Score {
+/// judge() on the trial's entry for slot; a PoB error or a misfit is CantScore.
+fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
     let (before, after) = match fitting(trial, slot) {
         Ok(pair) => pair,
         Err(message) => return Score::CantScore { message },
     };
-    if let Verdict::Hidden { reason } = judge(&before, &after)
-        && hides(reason)
-    {
+    if let Verdict::Hidden { reason } = judge(&before, &after) {
         return Score::NotUpgrade { reason };
     }
     Score::Upgrade {

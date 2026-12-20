@@ -1,7 +1,7 @@
 use super::*;
 
 fn upgrade_at(dps_after: f64) -> Score {
-    score_of(Ok(trial("Boots", dps_after)), "Boots", hide_all)
+    score_of(Ok(trial("Boots", dps_after)), "Boots")
 }
 
 fn boots_at(speed: &str) -> Listing {

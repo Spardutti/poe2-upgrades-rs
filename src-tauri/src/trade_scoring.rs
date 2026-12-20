@@ -32,7 +32,6 @@ pub(crate) fn scored_reply(
         listings: std::mem::take(&mut found.listings),
         your_speed: scoring.your_speed,
         mode: score_mode(scoring.target),
-        must_have: scoring.form.must_have.clone(),
     };
     let mode = job.mode;
     let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {
