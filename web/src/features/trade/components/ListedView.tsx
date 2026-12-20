@@ -5,7 +5,7 @@ import { listingMeta } from "../utils/listingMeta";
 import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
-import { DefenceLine } from "./ResultParts";
+import { PropertyLines } from "./ResultParts";
 
 export function ListedView({ report }: { report: ListedReport }): React.ReactNode {
   return (
@@ -23,7 +23,7 @@ export function ListedView({ report }: { report: ListedReport }): React.ReactNod
               <h3 className="font-semibold">{listing.name}</h3>
               <p className="text-[13px] text-muted-foreground">{listingMeta(listing)}</p>
             </div>
-            <DefenceLine properties={listing.properties} />
+            <PropertyLines properties={listing.properties} />
             <ListingMods listing={listing} />
           </div>
           <div className="grid shrink-0 content-start justify-items-end gap-2">

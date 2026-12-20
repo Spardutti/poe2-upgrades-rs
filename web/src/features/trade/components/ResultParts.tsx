@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { TriangleAlertIcon } from "lucide-react";
 import type { Gain, ScoredListing } from "../types/trade";
-import { listingDefences } from "../utils/listingDefences";
+import { listingDefences, otherProperties } from "../utils/listingDefences";
 import { formatLosses } from "../utils/lossesText";
 import { costPerEhp } from "../utils/sortUpgrades";
 import { formatAttributeFlag, formatFlag, formatSpeedDrop, signed } from "../utils/upgradeText";
@@ -37,19 +37,19 @@ function resText(gain: Gain): string {
   return `${points > 0 ? "+" : ""}${points}`;
 }
 
-export function DefenceLine({ properties }: { properties: string[] }): React.ReactNode {
-  const stats = listingDefences(properties);
-  if (stats.length === 0) {
-    return null;
-  }
+export function PropertyLines({ properties }: { properties: string[] }): React.ReactNode {
+  const others = otherProperties(properties);
   return (
-    <p className="flex flex-wrap gap-x-4 text-sm">
-      {stats.map((stat) => (
-        <span key={stat.label}>
-          <span className="text-muted-foreground">{stat.label}</span> <b className="font-semibold">{stat.value}</b>
-        </span>
-      ))}
-    </p>
+    <>
+      <p className="flex flex-wrap gap-x-4 text-sm">
+        {listingDefences(properties).map((stat) => (
+          <span key={stat.label}>
+            <span className="text-muted-foreground">{stat.label}</span> <b className="font-semibold">{stat.value}</b>
+          </span>
+        ))}
+      </p>
+      {others.length > 0 && <p className="text-[13px] text-muted-foreground">{others.join(" · ")}</p>}
+    </>
   );
 }
 

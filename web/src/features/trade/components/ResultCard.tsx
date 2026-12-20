@@ -11,7 +11,7 @@ import { spiritAdded } from "../utils/spiritAdded";
 import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
-import { DefenceLine, GainTiles, Warnings } from "./ResultParts";
+import { PropertyLines, GainTiles, Warnings } from "./ResultParts";
 import { TotalsList } from "./TotalsList";
 
 export interface ResultCardProps {
@@ -41,7 +41,7 @@ export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: Result
             ))}
           </div>
           <p className="text-[13px] text-muted-foreground">{listingMeta(listing)}</p>
-          <DefenceLine properties={listing.properties} />
+          <PropertyLines properties={listing.properties} />
         </div>
         <div className="grid shrink-0 content-start justify-items-end gap-1 text-right">
           <span className="text-xl font-bold text-warn">

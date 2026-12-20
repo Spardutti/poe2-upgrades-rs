@@ -12,11 +12,11 @@ interface StatsPanelProps {
 }
 
 const TOTALS = [
-  ["Life", "life"],
-  ["Energy Shield", "energy_shield"],
-  ["Mana", "mana"],
-  ["Evasion", "evasion"],
-  ["Armour", "armour"],
+  ["Life", "life", true],
+  ["Energy Shield", "energy_shield", true],
+  ["Mana", "mana", false],
+  ["Evasion", "evasion", false],
+  ["Armour", "armour", false],
 ] as const;
 
 const RESISTS = [
@@ -58,7 +58,7 @@ function Totals({ now, preview }: { now: CharacterStats; preview: ScoredListing 
   return (
     <>
       <dl className="mt-4 divide-y">
-        {TOTALS.map(([label, key]) => (
+        {TOTALS.filter(([, , scored]) => preview === null || scored).map(([label, key]) => (
           <Total key={key} label={label} value={shown[key]} before={now[key]} />
         ))}
         <div className="flex justify-between py-2 text-sm">
@@ -67,8 +67,9 @@ function Totals({ now, preview }: { now: CharacterStats; preview: ScoredListing 
             {Math.round(shown.spirit)} <span className="font-normal text-muted-foreground">({Math.round(shown.spirit_unreserved)} free)</span>
           </dd>
         </div>
-        <Total label="Movement speed" value={shown.movement_speed} before={now.movement_speed} unit="%" />
+        {preview === null && <Total label="Movement speed" value={shown.movement_speed} before={now.movement_speed} unit="%" />}
       </dl>
+      {preview && <p className="mt-2 text-xs text-muted-foreground">Mana, evasion, armour and movement speed are not scored for listings.</p>}
       <h3 className="mt-6 font-semibold">Resistances</h3>
       <p className="text-xs text-muted-foreground">Cap is {RES_CAP}%.</p>
       <div className="mt-3 grid gap-3">

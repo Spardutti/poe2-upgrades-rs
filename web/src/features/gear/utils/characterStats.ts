@@ -20,6 +20,9 @@ export function withChanges(stats: CharacterStats, changes: StatChange[]): Chara
     if (key) {
       next[key] = change.after;
     }
+    if (change.stat === "Spirit") {
+      next.spirit_unreserved += change.change;
+    }
   }
   return next;
 }

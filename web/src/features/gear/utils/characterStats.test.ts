@@ -14,6 +14,14 @@ describe("withChanges", () => {
     expect(after).toEqual({ ...before, fire_res: 75, life: 2187 });
   });
 
+  it("30 more spirit also frees 30 spirit", () => {
+    const before = characterStats({ spirit: 100, spirit_unreserved: -10 });
+
+    const after = withChanges(before, [{ stat: "Spirit", before: 100, after: 130, change: 30 }]);
+
+    expect([after.spirit, after.spirit_unreserved]).toEqual([130, 20]);
+  });
+
   it("a DPS change has no total to move, so the stats stay as they are", () => {
     const before = characterStats();
 

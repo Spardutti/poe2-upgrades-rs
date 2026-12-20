@@ -88,3 +88,11 @@ describe("ResultCard", () => {
     expect([inside.includes("Show in my stats"), card(hoof()).includes("Show in my stats")]).toEqual([true, false]);
   });
 });
+
+describe("ResultCard properties", () => {
+  it("a weapon's damage and attack speed lines show on the card", () => {
+    const html = text(card(hoof({ properties: ["Physical Damage: 50-100", "Attacks per Second: 1.4", "Energy Shield: 64"] })));
+
+    expect([html.includes("Physical Damage: 50-100"), html.includes("Attacks per Second: 1.4")]).toEqual([true, true]);
+  });
+});
