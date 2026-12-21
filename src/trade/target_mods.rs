@@ -46,24 +46,15 @@ pub(crate) fn read_target_mods(target: &SlotItem, stats: &StatIndex) -> TargetMo
         read.mods.push(TargetMod {
             line: line.clone(),
             ids: ids.to_vec(),
-            value: line_value(&line_on_site),
-            required: is_skill_levels(line) || line.starts_with(GRANTS_LEVEL),
+            value: line_value(line),
+            required: is_skill_levels(line) || line.starts_with("Grants Skill: "),
         });
     }
     read
 }
 
-const GRANTS_LEVEL: &str = "Grants Skill: Level ";
-
 /// Staves now roll "more Spell Damage"; PoB builds made before that still say "increased".
-/// The site lists a Bloodmark "Grants Skill: Level 18 Heart of Ice" without its level.
-fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
-    if let Some((_, skill)) = line
-        .strip_prefix(GRANTS_LEVEL)
-        .and_then(|rest| rest.split_once(' '))
-    {
-        return Cow::Owned(format!("Grants Skill: {skill}"));
-    }
+pub(super) fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
     match line.strip_suffix("% increased Spell Damage") {
         Some(amount) if item_type == "Staff" && amount.parse::<f64>().is_ok() => {
             Cow::Owned(format!("{amount}% more Spell Damage"))
