@@ -6,7 +6,9 @@ fn stats() -> StatIndex {
         r##"{"result":[{"id":"explicit","entries":[
             {"id":"explicit.a","text":"# to Spirit"},
             {"id":"explicit.b","text":"# to maximum Life"},
-            {"id":"explicit.c","text":"#% increased effect of Archon Buffs on you"}]}]}"##,
+            {"id":"explicit.c","text":"#% increased effect of Archon Buffs on you"},
+            {"id":"explicit.d","text":"#% increased Spell Damage"},
+            {"id":"explicit.e","text":"#% more Spell Damage"}]}]}"##,
     )
     .unwrap()
 }
@@ -44,6 +46,14 @@ fn choices_add_the_targets_desecrated_archon_line_no_base_rolls() {
             "#% increased effect of Archon Buffs on you"
         ]
     );
+}
+
+#[test]
+fn a_staffs_own_increased_spell_damage_is_offered_as_more_spell_damage() {
+    let mut target = belt(&["100% increased Spell Damage"]);
+    target.item_type = "Staff".to_owned();
+
+    assert_eq!(choices(&[], &target, &stats()), ["#% more Spell Damage"]);
 }
 
 fn belt(explicits: &[&str]) -> SlotItem {

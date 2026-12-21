@@ -54,7 +54,7 @@ pub(crate) fn read_target_mods(target: &SlotItem, stats: &StatIndex) -> TargetMo
 }
 
 /// Staves now roll "more Spell Damage"; PoB builds made before that still say "increased".
-fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
+pub(super) fn trade_line<'a>(item_type: &str, line: &'a str) -> Cow<'a, str> {
     match line.strip_suffix("% increased Spell Damage") {
         Some(amount) if item_type == "Staff" && amount.parse::<f64>().is_ok() => {
             Cow::Owned(format!("{amount}% more Spell Damage"))
