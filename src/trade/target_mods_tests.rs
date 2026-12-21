@@ -5,6 +5,7 @@ const SPELL_LEVELS: &str = "explicit.stat_124131830";
 const MORE_SPELL: [&str; 2] = ["explicit.stat_2886964002", "explicit.stat_586295982"];
 const INCREASED_SPELL: &str = "explicit.stat_2974417149";
 const MANA: &str = "explicit.stat_1050105434";
+const HEART_OF_ICE: &str = "explicit.stat_309313137";
 
 fn stats() -> StatIndex {
     let json = format!(
@@ -13,7 +14,8 @@ fn stats() -> StatIndex {
             {{"id":"{}","text":"#% more Spell Damage"}},
             {{"id":"{}","text":"#% more Spell Damage"}},
             {{"id":"{INCREASED_SPELL}","text":"#% increased Spell Damage"}},
-            {{"id":"{MANA}","text":"# to maximum Mana"}}]}}]}}"##,
+            {{"id":"{MANA}","text":"# to maximum Mana"}},
+            {{"id":"{HEART_OF_ICE}","text":"Grants Skill: Heart of Ice"}}]}}]}}"##,
         MORE_SPELL[0], MORE_SPELL[1]
     );
     StatIndex::from_json(&json).unwrap()
@@ -63,6 +65,21 @@ fn plus_3_spell_levels_is_required_with_value_3() {
         line: "+3 to Level of all Spell Skills".to_owned(),
         ids: vec![SPELL_LEVELS.to_owned()],
         value: Some(3.0),
+        required: true,
+    };
+    assert_eq!(read.mods, [expected]);
+}
+
+#[test]
+fn grants_level_18_heart_of_ice_is_required_with_no_value() {
+    let line = "Grants Skill: Level 18 Heart of Ice";
+
+    let read = read_target_mods(&item("Body Armour", &[line]), &stats());
+
+    let expected = TargetMod {
+        line: line.to_owned(),
+        ids: vec![HEART_OF_ICE.to_owned()],
+        value: None,
         required: true,
     };
     assert_eq!(read.mods, [expected]);
