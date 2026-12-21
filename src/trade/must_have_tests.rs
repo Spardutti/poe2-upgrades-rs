@@ -1,10 +1,12 @@
 use super::*;
+use crate::pob::Rarity;
 
 fn stats() -> StatIndex {
     StatIndex::from_json(
         r##"{"result":[{"id":"explicit","entries":[
             {"id":"explicit.a","text":"# to Spirit"},
-            {"id":"explicit.b","text":"# to maximum Life"}]}]}"##,
+            {"id":"explicit.b","text":"# to maximum Life"},
+            {"id":"explicit.c","text":"#% increased effect of Archon Buffs on you"}]}]}"##,
     )
     .unwrap()
 }
@@ -18,7 +20,7 @@ fn choices_of_two_spirit_rolls_and_life_are_life_then_spirit_once() {
     ];
 
     assert_eq!(
-        choices(&lines, &stats()),
+        choices(&lines, &belt(&[]), &stats()),
         ["# to Spirit", "# to maximum Life"]
     );
 }
@@ -27,5 +29,38 @@ fn choices_of_two_spirit_rolls_and_life_are_life_then_spirit_once() {
 fn choices_drop_a_line_the_trade_site_does_not_list() {
     let lines = ["+20% to Fire Resistance".to_owned()];
 
-    assert_eq!(choices(&lines, &stats()), Vec::<String>::new());
+    assert_eq!(choices(&lines, &belt(&[]), &stats()), Vec::<String>::new());
+}
+
+#[test]
+fn choices_add_the_targets_desecrated_archon_line_no_base_rolls() {
+    let lines = ["+80 to maximum Life".to_owned()];
+    let target = belt(&["39% increased effect of Archon Buffs on you"]);
+
+    assert_eq!(
+        choices(&lines, &target, &stats()),
+        [
+            "# to maximum Life",
+            "#% increased effect of Archon Buffs on you"
+        ]
+    );
+}
+
+fn belt(explicits: &[&str]) -> SlotItem {
+    SlotItem {
+        item_level: None,
+        defences: Default::default(),
+        requirements: Default::default(),
+        rarity: Rarity::Rare,
+        name: "Carrion Girdle".to_owned(),
+        base: "Mail Belt".to_owned(),
+        base_level: 0,
+        item_type: "Belt".to_owned(),
+        enchants: Vec::new(),
+        runes: Vec::new(),
+        implicits: Vec::new(),
+        explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
+        same_kind_bases: Vec::new(),
+        sub_type: None,
+    }
 }
