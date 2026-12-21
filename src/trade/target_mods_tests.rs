@@ -71,8 +71,8 @@ fn plus_3_spell_levels_is_required_with_value_3() {
 }
 
 #[test]
-fn grants_level_18_heart_of_ice_is_required_with_no_value() {
-    let line = "Grants Skill: Level 18 Heart of Ice";
+fn fractured_grants_heart_of_ice_is_required_with_no_value() {
+    let line = "Grants Skill: Heart of Ice";
 
     let read = read_target_mods(&item("Body Armour", &[line]), &stats());
 
