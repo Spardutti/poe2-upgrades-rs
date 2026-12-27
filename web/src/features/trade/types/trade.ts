@@ -70,6 +70,8 @@ export interface TradeForm {
   must_have: string[];
   avoid: string[];
   spirit_needed: number | null;
+  /** Score listings as if your slot were empty. */
+  ignore_equipped: boolean;
 }
 
 export interface BaseChoice {
@@ -178,6 +180,7 @@ export interface TradeReport {
   unique: string | null;
   /** Spirit the target build reserves that yours lacks; null when nothing is missing. */
   spirit_gap: number | null;
+  empty_slot: boolean;
   board: Board;
 }
 

@@ -31,6 +31,7 @@ pub(crate) fn report_of(found: SearchOutcome, board: Board, unique: Option<Strin
         wait_secs: found.wait_secs,
         unique,
         spirit_gap: None,
+        empty_slot: false,
         board,
     }
 }

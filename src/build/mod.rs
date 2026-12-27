@@ -5,12 +5,14 @@ use std::io::Read;
 use thiserror::Error;
 
 mod build_tag;
+mod empty_slot;
 mod item;
 mod item_sets;
 mod level;
 mod penalty;
 mod summary;
 
+pub use empty_slot::without_item;
 pub use item::{ItemText, parse_item_text};
 pub use item_sets::{ItemSetChoice, item_sets, with_item_set};
 pub use level::character_level;
@@ -62,6 +64,8 @@ pub enum BuildError {
     NotPobXml,
     #[error("the item text is empty")]
     EmptyItem,
+    #[error("the build has no gear slot named {0}")]
+    NoSlot(String),
     #[error("the target build has no item set {0}")]
     NoItemSet(String),
 }

@@ -42,6 +42,7 @@ function report(upgrades: ScoredListing[], losesRes: ScoredListing[]): TradeRepo
     wait_secs: null,
     unique: null,
     spirit_gap: null,
+    empty_slot: false,
     board: {
       currency: "exalted",
       upgrades,
@@ -66,6 +67,16 @@ test("no upgrades and none that lose resistance reads 'No upgrade found in these
 test("a spirit gap of 60 reads 'You need 60 more spirit'", () => {
   const html = renderToStaticMarkup(<BoardView report={{ ...report([], []), spirit_gap: 60 }} onPickSpirit={() => undefined} />);
   expect(html).toContain("You need 60 more spirit, so items with spirit rank higher.");
+});
+
+test("a search against an empty slot reads 'Compared with an empty slot.'", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([], []), empty_slot: true }} onPickSpirit={() => undefined} />);
+  expect(html).toContain("Compared with an empty slot.");
+});
+
+test("a normal search does not mention an empty slot", () => {
+  const html = renderToStaticMarkup(<BoardView report={report([], [])} onPickSpirit={() => undefined} />);
+  expect(html).not.toContain("Compared with an empty slot.");
 });
 
 test("a unique search of 1 copy reads 'Checked 1 of 10 copies of Birthright Buckle'", () => {

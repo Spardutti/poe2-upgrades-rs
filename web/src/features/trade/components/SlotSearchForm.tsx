@@ -5,6 +5,7 @@ import type { SlotPair } from "../../gear/types/gear";
 import type { SlotSearch } from "../hooks/useSlotSearch";
 import type { League } from "../types/trade";
 import { maxSpendProblem } from "../utils/maxSpend";
+import { EmptySlotCheckbox } from "./EmptySlotCheckbox";
 import { MustHaveField } from "./MustHaveField";
 import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SpeedCheckbox, UniqueField } from "./SearchFields";
 import { SpiritField } from "./SpiritField";
@@ -64,6 +65,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <SellerSwitch search={search} />
             {pair.slot === "Boots" && <SpeedCheckbox search={search} />}
+            <EmptySlotCheckbox pair={pair} search={search} />
             <Button type="submit" size="lg" className="ml-auto" disabled={isPending}>
               {isPending ? "Searching…" : "Search trade"}
             </Button>

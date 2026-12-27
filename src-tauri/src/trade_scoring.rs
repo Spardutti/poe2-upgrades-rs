@@ -40,6 +40,7 @@ pub(crate) fn scored_reply(
     let board = board_for(mode, scores, (scoring.rates, scoring.form.currency));
     let unique = (mode == ScoreMode::UniqueCopies).then(|| scoring.target.name.clone());
     let report = TradeReport {
+        empty_slot: scoring.form.ignore_equipped,
         spirit_gap: Some(scoring.spirit_gap).filter(|gap| *gap > 0.0),
         ..report_of(found, board, unique)
     };

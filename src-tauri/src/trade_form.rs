@@ -1,6 +1,8 @@
 use crate::character_commands::read_target;
 use crate::commands::wait;
-use poe2_upgrades::build::{BuildXml, ResistPenalty, character_level, decode_export_code};
+use poe2_upgrades::build::{
+    BuildXml, ResistPenalty, character_level, decode_export_code, without_item,
+};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     BaseMode, Budget, Currency, ModWeights, Rates, SearchRequest, Sellers, UniqueMode,
@@ -33,6 +35,8 @@ pub struct TradeForm {
     pub avoid: Vec<String>,
     /// Spirit this slot's swap must add, left over after an item picked in another slot.
     pub spirit_needed: Option<f64>,
+    /// Score listings as if your slot were empty.
+    pub ignore_equipped: bool,
 }
 
 pub fn check_budget(form: &TradeForm) -> Result<(), String> {
@@ -77,6 +81,14 @@ pub async fn read_form(
         min_spirit: None,
     };
     Ok((current, request))
+}
+
+/// The build listings are scored against: yours, or yours with form.slot emptied.
+pub fn scored_build(form: &TradeForm, current: &BuildXml) -> Result<BuildXml, String> {
+    if !form.ignore_equipped {
+        return Ok(current.clone());
+    }
+    without_item(current.clone(), &form.slot).map_err(|e| format!("your build: {e}"))
 }
 
 /// PoB counts your main weapon set only, so a swap slot is listed, not scored.
