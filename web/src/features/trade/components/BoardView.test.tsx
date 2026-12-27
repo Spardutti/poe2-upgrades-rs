@@ -74,6 +74,12 @@ test("a search against an empty slot reads 'Compared with an empty slot.'", () =
   expect(html).toContain("Compared with an empty slot.");
 });
 
+test("1 upgrade against an empty slot reads '1 beat an empty slot', not your build", () => {
+  const html = renderToStaticMarkup(<BoardView report={{ ...report([upgrade("a")], []), empty_slot: true }} onPickSpirit={() => undefined} />);
+  expect(html).toContain("1 beat an empty slot,");
+  expect(html).not.toContain("beat your build");
+});
+
 test("a normal search does not mention an empty slot", () => {
   const html = renderToStaticMarkup(<BoardView report={report([], [])} onPickSpirit={() => undefined} />);
   expect(html).not.toContain("Compared with an empty slot.");
