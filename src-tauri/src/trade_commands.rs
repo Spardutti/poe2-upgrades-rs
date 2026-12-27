@@ -1,7 +1,7 @@
 use crate::login_commands::session_of;
 use crate::trade_form::{
     TradeForm, boots_speed, check_budget, is_swap, min_spirit_for, read_form, scored_build,
-    spirit_gap_for,
+    spirit_gap_for, worn_stats,
 };
 use crate::trade_report::offer_or_error;
 use crate::trade_scoring::{Scoring, scored_reply};
@@ -102,6 +102,7 @@ pub async fn search_trade(
     request.min_spirit = min_spirit_for(&form, &current, &worker).await?;
     let spirit_gap = spirit_gap_for(&form, &current, &worker).await?;
     let scored = scored_build(&form, &current)?;
+    let worn = worn_stats(&form, &current, &worker).await?;
     let state = state.inner().clone();
     let swap = is_swap(&form);
     blocking(move || {
@@ -132,6 +133,7 @@ pub async fn search_trade(
             your_speed,
             rates: rates.as_ref(),
             spirit_gap,
+            worn,
         };
         Ok(scored_reply(&app, scoring, found, &on_progress))
     })

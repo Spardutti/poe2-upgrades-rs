@@ -1,7 +1,7 @@
 use crate::trade_form::TradeForm;
 use crate::trade_report::{board_for, report_of, score_mode};
 use poe2_upgrades::build::BuildXml;
-use poe2_upgrades::pob::{PobWorker, SlotItem};
+use poe2_upgrades::pob::{BuildStats, PobWorker, SlotItem};
 use poe2_upgrades::trade::{
     Progress, Rates, ScoreJob, ScoreMode, SearchOutcome, SearchReply, TradeReport, score_listings,
 };
@@ -17,6 +17,7 @@ pub(crate) struct Scoring<'a> {
     pub your_speed: Option<f64>,
     pub rates: Option<&'a Rates>,
     pub spirit_gap: f64,
+    pub worn: Option<BuildStats>,
 }
 
 /// Scores each found listing in your build, then builds the board and the report.
@@ -32,6 +33,7 @@ pub(crate) fn scored_reply(
         listings: std::mem::take(&mut found.listings),
         your_speed: scoring.your_speed,
         mode: score_mode(scoring.target),
+        worn: scoring.worn,
     };
     let mode = job.mode;
     let scores = score_listings(&app.state::<PobWorker>(), job, |progress| {

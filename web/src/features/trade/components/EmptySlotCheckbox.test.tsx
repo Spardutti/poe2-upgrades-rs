@@ -22,7 +22,7 @@ test("ignoreEquipped true shows the choice ticked", () => {
   expect(checkbox("Amulet", item("Phoenix Idol"), true)).toContain('aria-checked="true"');
 });
 
-test.each(["Jewel 123", "Weapon 1 Swap"])("slot %s shows no choice", (slot) => {
+test.each(["Jewel 123", "Weapon 1 Swap", "Weapon 1", "Weapon 2"])("slot %s shows no choice", (slot) => {
   expect(checkbox(slot, item("Phoenix Idol"))).toBe("");
 });
 

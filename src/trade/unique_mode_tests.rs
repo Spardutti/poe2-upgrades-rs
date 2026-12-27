@@ -62,3 +62,19 @@ fn rares_mode_leaves_a_rare_unchanged() {
 
     assert_eq!(target, belt(Rarity::Rare));
 }
+
+#[test]
+fn rares_mode_drops_the_skill_a_unique_amulet_grants() {
+    let mut target = SlotItem {
+        item_type: "Amulet".to_owned(),
+        implicits: vec![
+            "20% increased Stun Threshold".to_owned(),
+            "Grants Skill: Level 20 Lightning Bolt".to_owned(),
+        ],
+        ..belt(Rarity::Unique)
+    };
+
+    apply_unique_mode(&mut target, UniqueMode::Rares);
+
+    assert_eq!(target.implicits, ["20% increased Stun Threshold"]);
+}

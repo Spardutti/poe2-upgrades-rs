@@ -21,7 +21,7 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
           Checked {checked} of {report.total} copies of {report.unique}. Each shows what you would lose.
         </p>
       )}
-      {report.empty_slot && <p className="text-sm text-warn">Compared with an empty slot.</p>}
+      {report.empty_slot && <p className="text-sm text-warn">Compared with an empty slot. &quot;Your totals&quot; still count from the item you wear.</p>}
       {report.spirit_gap !== null && (
         <p className="text-sm text-loss">You need {report.spirit_gap} more spirit, so items with spirit rank higher.</p>
       )}

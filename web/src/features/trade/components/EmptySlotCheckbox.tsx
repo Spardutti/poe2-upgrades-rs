@@ -9,7 +9,7 @@ export interface EmptySlotCheckboxProps {
 }
 
 export function EmptySlotCheckbox({ pair, search }: EmptySlotCheckboxProps): React.ReactNode {
-  const canEmpty = pair.yours !== null && !pair.slot.startsWith("Jewel ") && !pair.slot.endsWith(" Swap");
+  const canEmpty = pair.yours !== null && !pair.slot.startsWith("Jewel ") && !pair.slot.startsWith("Weapon ");
   if (!canEmpty) {
     return null;
   }

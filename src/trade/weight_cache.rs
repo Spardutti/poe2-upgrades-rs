@@ -8,7 +8,7 @@ use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-const FORMAT: u8 = 2;
+const FORMAT: u8 = 3;
 
 /// One set of weights per slot, saved to a file; a new build or target overwrites that slot's set.
 #[derive(Debug)]
