@@ -179,3 +179,19 @@ fn a_listing_without_icon_or_requirements_has_neither() {
         (None, None, None)
     );
 }
+
+#[test]
+fn a_granted_skill_is_listed_after_the_properties() {
+    let json = r#"{"result":[{"id":"x","listing":{"account":{"name":"s"}},
+        "item":{"rarity":"Rare","name":"Honour Gorget","typeLine":"Absent Amulet","baseType":"Absent Amulet",
+        "properties":[{"name":"Quality","values":[["+50%",1]]}],
+        "grantedSkills":[{"name":"Grants Skill","values":[["Level 20 Cast on Elemental Ailment",25]]}]}}]}"#;
+
+    assert_eq!(
+        parse_fetch(json).unwrap()[0].properties,
+        [
+            "Quality: +50%",
+            "Grants Skill: Level 20 Cast on Elemental Ailment"
+        ]
+    );
+}

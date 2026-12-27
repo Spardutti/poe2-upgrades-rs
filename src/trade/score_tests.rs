@@ -40,7 +40,8 @@ fn trial(slot: &str, dps_after: f64) -> ItemTrial {
 
 #[test]
 fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
-    let Score::Upgrade { gain, flags, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1")
+    let Score::Upgrade { gain, flags, .. } =
+        score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1", None)
     else {
         panic!("expected an upgrade");
     };
@@ -53,7 +54,8 @@ fn weapon_1_trial_with_dps_1551_to_1586_is_an_upgrade_of_2_26_pct() {
 
 #[test]
 fn a_shown_listing_carries_its_dps_total_1551_to_1586() {
-    let Score::Upgrade { totals, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1") else {
+    let Score::Upgrade { totals, .. } = score_of(Ok(trial("Weapon 1", 1586.0)), "Weapon 1", None)
+    else {
         panic!("expected an upgrade");
     };
 
@@ -70,7 +72,7 @@ fn fire_7_to_20_on_a_shown_listing_carries_13_res_points() {
         trial.slots[0].stats.missing_fire_res,
     ) = (20.0, 55.0);
 
-    let Score::Upgrade { gain, .. } = score_of(Ok(trial), "Weapon 1") else {
+    let Score::Upgrade { gain, .. } = score_of(Ok(trial), "Weapon 1", None) else {
         panic!("expected an upgrade");
     };
 
@@ -80,7 +82,7 @@ fn fire_7_to_20_on_a_shown_listing_carries_13_res_points() {
 #[test]
 fn weapon_1_trial_with_dps_1551_to_1087_is_not_upgrade_dps_loss_too_big() {
     assert_eq!(
-        score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1"),
+        score_of(Ok(trial("Weapon 1", 1087.0)), "Weapon 1", None),
         Score::NotUpgrade {
             reason: HideReason::DpsLossTooBig
         }
@@ -90,7 +92,7 @@ fn weapon_1_trial_with_dps_1551_to_1087_is_not_upgrade_dps_loss_too_big() {
 #[test]
 fn ring_trial_without_a_ring_1_entry_is_cant_score_does_not_fit_ring_1() {
     assert_eq!(
-        score_of(Ok(trial("Ring 2", 1600.0)), "Ring 1"),
+        score_of(Ok(trial("Ring 2", 1600.0)), "Ring 1", None),
         Score::CantScore {
             message: "does not fit Ring 1".to_owned()
         }
@@ -100,7 +102,7 @@ fn ring_trial_without_a_ring_1_entry_is_cant_score_does_not_fit_ring_1() {
 #[test]
 fn unreadable_item_is_cant_score_with_the_unknown_base_message() {
     assert_eq!(
-        score_of(Err(PobError::UnreadableItem), "Weapon 1"),
+        score_of(Err(PobError::UnreadableItem), "Weapon 1", None),
         Score::CantScore {
             message: "PoB does not know this item's base yet".to_owned()
         }
@@ -118,7 +120,7 @@ fn trial_needing_65_int_with_50_scores_upgrade_with_int_flag() {
 
     let Score::Upgrade {
         attribute_flags, ..
-    } = score_of(Ok(short), "Weapon 1")
+    } = score_of(Ok(short), "Weapon 1", None)
     else {
         panic!("expected an upgrade");
     };
@@ -139,7 +141,7 @@ fn unique_copy_losing_30_fire_res_below_cap_is_shown_with_that_loss() {
     let after = &mut trial.slots[0].stats;
     (after.fire_res, after.missing_fire_res, after.total_ehp) = (45.0, 30.0, 500.0);
 
-    let Score::Upgrade { flags, losses, .. } = copy_score_of(Ok(trial), "Belt") else {
+    let Score::Upgrade { flags, losses, .. } = copy_score_of(Ok(trial), "Belt", None) else {
         panic!("expected the copy shown");
     };
 
@@ -156,7 +158,7 @@ fn unique_copy_losing_30_fire_res_below_cap_is_shown_with_that_loss() {
 #[test]
 fn unique_copy_in_the_wrong_slot_is_cant_score() {
     assert_eq!(
-        copy_score_of(Ok(trial("Ring 2", 1551.0)), "Belt"),
+        copy_score_of(Ok(trial("Ring 2", 1551.0)), "Belt", None),
         Score::CantScore {
             message: "does not fit Belt".to_owned()
         }
@@ -165,3 +167,6 @@ fn unique_copy_in_the_wrong_slot_is_cant_score() {
 
 #[path = "score_speed_tests.rs"]
 mod speed;
+
+#[path = "score_worn_tests.rs"]
+mod worn;

@@ -6,6 +6,7 @@ const MORE_SPELL: [&str; 2] = ["explicit.stat_2886964002", "explicit.stat_586295
 const INCREASED_SPELL: &str = "explicit.stat_2974417149";
 const MANA: &str = "explicit.stat_1050105434";
 const HEART_OF_ICE: &str = "explicit.stat_309313137";
+const CAST_ON_AILMENT: &str = "skill.cast_on_elemental_ailment";
 
 fn stats() -> StatIndex {
     let json = format!(
@@ -15,7 +16,9 @@ fn stats() -> StatIndex {
             {{"id":"{}","text":"#% more Spell Damage"}},
             {{"id":"{INCREASED_SPELL}","text":"#% increased Spell Damage"}},
             {{"id":"{MANA}","text":"# to maximum Mana"}},
-            {{"id":"{HEART_OF_ICE}","text":"Grants Skill: Heart of Ice"}}]}}]}}"##,
+            {{"id":"{HEART_OF_ICE}","text":"Grants Skill: Heart of Ice"}}]}},
+            {{"id":"skill","entries":[
+            {{"id":"{CAST_ON_AILMENT}","text":"Grants Skill: Level # Cast on Elemental Ailment"}}]}}]}}"##,
         MORE_SPELL[0], MORE_SPELL[1]
     );
     StatIndex::from_json(&json).unwrap()
@@ -83,6 +86,36 @@ fn fractured_grants_heart_of_ice_is_required_with_no_value() {
         required: true,
     };
     assert_eq!(read.mods, [expected]);
+}
+
+#[test]
+fn an_amulets_level_20_cast_on_elemental_ailment_is_required_by_its_skill_id() {
+    let line = "Grants Skill: Level 20 Cast on Elemental Ailment";
+    let amulet = SlotItem {
+        implicits: vec![line.to_owned()],
+        ..item("Amulet", &[])
+    };
+
+    let read = read_target_mods(&amulet, &stats());
+
+    let expected = TargetMod {
+        line: line.to_owned(),
+        ids: vec![CAST_ON_AILMENT.to_owned()],
+        value: Some(20.0),
+        required: true,
+    };
+    assert_eq!(read.mods, [expected]);
+}
+
+#[test]
+fn a_staffs_granted_skill_stays_skipped() {
+    let line = "Grants Skill: Level 20 Cast on Elemental Ailment";
+    let staff = SlotItem {
+        implicits: vec![line.to_owned()],
+        ..item("Staff", &[])
+    };
+
+    assert_eq!(read_target_mods(&staff, &stats()).skipped, [line]);
 }
 
 #[test]

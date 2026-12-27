@@ -33,6 +33,7 @@ function bootsForm(baseOverride: string | null): TradeForm {
     must_have: [],
     avoid: [],
     spirit_needed: null,
+    ignore_equipped: false,
   };
 }
 
@@ -54,6 +55,10 @@ test("'alch' is not a currency", () => {
 
 test("searchKey of a form with base_override 'Iron Greaves' equals searchKey of the same form with base_override null", () => {
   expect(searchKey(bootsForm("Iron Greaves"))).toBe(searchKey(bootsForm(null)));
+});
+
+test("searchKey changes when ignore_equipped is ticked", () => {
+  expect(searchKey({ ...bootsForm(null), ignore_equipped: true })).not.toBe(searchKey(bootsForm(null)));
 });
 
 test("searchKey changes when slot goes from 'Boots' to 'Gloves'", () => {

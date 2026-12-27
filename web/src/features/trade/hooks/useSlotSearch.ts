@@ -16,6 +16,7 @@ export interface SlotSearchFields {
   base: BaseMode;
   uniqueMode: UniqueMode;
   spiritNeeded: string;
+  ignoreEquipped: boolean;
 }
 
 export type SlotSearchSetters = { [Field in keyof SlotSearchFields]: (value: SlotSearchFields[Field]) => void };
@@ -40,9 +41,10 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const { avoid, setAvoid } = useAvoid(character, pair.slot);
   const spirit = useSpiritPick(character, pair.slot);
   const [spiritNeeded, setSpiritNeeded] = useState("");
+  const [ignoreEquipped, setIgnoreEquipped] = useState(false);
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { league, max, currency, sellers, keepMoveSpeed, base, uniqueMode, spiritNeeded };
-  const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded };
+  const fields = { league, max, currency, sellers, keepMoveSpeed, base, uniqueMode, spiritNeeded, ignoreEquipped };
+  const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
   const form = tradeForm({ character, pair, fields, mustHave, avoid });
   return { fields, set, form, mustHave, setMustHave, avoid, setAvoid, spirit };
 }
@@ -74,5 +76,6 @@ function tradeForm({ character, pair, fields, mustHave, avoid }: FormParts): Tra
     must_have: mustHave,
     avoid,
     spirit_needed: fields.spiritNeeded.trim() === "" ? null : Number(fields.spiritNeeded),
+    ignore_equipped: fields.ignoreEquipped,
   };
 }

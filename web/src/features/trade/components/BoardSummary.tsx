@@ -13,14 +13,15 @@ export function BoardSummary({ report }: { report: TradeReport }): React.ReactNo
     <>
       {report.unique === null ? (
         <p className="text-sm text-muted-foreground">
-          Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat your
-          build, {board.loses_res.length} lose resistance, {hiddenText(board.hidden)}.
+          Checked {checked} of {report.total} listings, {SORT_TEXT[report.sort]}. {board.upgrades.length} beat{" "}
+          {report.empty_slot ? "an empty slot" : "your build"}, {board.loses_res.length} lose resistance, {hiddenText(board.hidden)}.
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
           Checked {checked} of {report.total} copies of {report.unique}. Each shows what you would lose.
         </p>
       )}
+      {report.empty_slot && <p className="text-sm text-warn">Compared with an empty slot. &quot;Your totals&quot; still count from the item you wear.</p>}
       {report.spirit_gap !== null && (
         <p className="text-sm text-loss">You need {report.spirit_gap} more spirit, so items with spirit rank higher.</p>
       )}

@@ -49,6 +49,8 @@ pub struct TradeReport {
     pub unique: Option<String>,
     /// Spirit the target build reserves that yours lacks; None when nothing is missing.
     pub spirit_gap: Option<f64>,
+    /// Scored against your build with nothing in the slot.
+    pub empty_slot: bool,
     pub board: Board,
 }
 

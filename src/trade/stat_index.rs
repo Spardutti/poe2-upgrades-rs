@@ -6,14 +6,16 @@ use std::collections::HashMap;
 pub enum ModKind {
     Implicit,
     Explicit,
+    Skill,
 }
 
-/// The trade site's mod list, keyed by text template, for the implicit and explicit groups.
+/// The trade site's mod list, keyed by text template, for the implicit, explicit and skill groups.
 /// A template can hold two ids, e.g. "# to Spirit" local to a sceptre and global elsewhere.
 #[derive(Debug)]
 pub struct StatIndex {
     implicit: HashMap<String, Vec<String>>,
     explicit: HashMap<String, Vec<String>>,
+    skill: HashMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -40,11 +42,13 @@ impl StatIndex {
         let mut index = Self {
             implicit: HashMap::new(),
             explicit: HashMap::new(),
+            skill: HashMap::new(),
         };
         for group in reply.result {
             let map = match group.id.as_str() {
                 "implicit" => &mut index.implicit,
                 "explicit" => &mut index.explicit,
+                "skill" => &mut index.skill,
                 _ => continue,
             };
             for entry in group.entries {
@@ -59,6 +63,7 @@ impl StatIndex {
         let map = match kind {
             ModKind::Implicit => &self.implicit,
             ModKind::Explicit => &self.explicit,
+            ModKind::Skill => &self.skill,
         };
         map.get(&template(line)).map(Vec::as_slice)
     }

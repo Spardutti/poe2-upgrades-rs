@@ -9,8 +9,8 @@ import { SlotSearchForm } from "./SlotSearchForm";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefined), Channel: class {} }));
 
 const search: SlotSearch = {
-  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies", spiritNeeded: "" },
-  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined },
+  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
+  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
   form: {} as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,

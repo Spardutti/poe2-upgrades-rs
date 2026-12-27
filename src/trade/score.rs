@@ -51,6 +51,8 @@ pub struct ScoreJob<'a> {
     /// Your boots' speed when the slot is Boots; None skips the speed check.
     pub your_speed: Option<f64>,
     pub mode: ScoreMode,
+    /// Your real build's stats when current has the slot emptied; None when current is your real build.
+    pub worn: Option<BuildStats>,
 }
 
 /// One PoB trial per listing, in order; progress hears after each one.
@@ -72,8 +74,8 @@ pub fn score_listings(
         let trial = worker.try_item(job.current.clone(), item).recv();
         let trial = trial.unwrap_or(Err(PobError::WorkerGone));
         match job.mode {
-            ScoreMode::Upgrades => score_of(trial, job.slot),
-            ScoreMode::UniqueCopies => copy_score_of(trial, job.slot),
+            ScoreMode::Upgrades => score_of(trial, job.slot, job.worn.as_ref()),
+            ScoreMode::UniqueCopies => copy_score_of(trial, job.slot, job.worn.as_ref()),
         }
     };
     let mut scored = Vec::with_capacity(total);
@@ -95,12 +97,16 @@ fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
     }
 }
 
-/// judge() on the trial's entry for slot; a PoB error or a misfit is CantScore.
-fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
-    let (before, after) = match fitting(trial, slot) {
+/// judge() on the trial's entry for slot, spirit against worn when given; a PoB error or a misfit is CantScore.
+fn score_of(trial: Result<ItemTrial, PobError>, slot: &str, worn: Option<&BuildStats>) -> Score {
+    let (mut before, after) = match fitting(trial, slot) {
         Ok(pair) => pair,
         Err(message) => return Score::CantScore { message },
     };
+    let totals = stat_changes(worn.unwrap_or(&before), &after);
+    if let Some(worn) = worn {
+        before.spirit_unreserved = worn.spirit_unreserved;
+    }
     if let Verdict::Hidden { reason } = judge(&before, &after) {
         return Score::NotUpgrade { reason };
     }
@@ -110,23 +116,28 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
         attribute_flags: attribute_flags(&before, &after),
         slower: None,
         losses: Vec::new(),
-        totals: stat_changes(&before, &after),
+        totals,
     }
 }
 
 /// Like score_of, but never hides the copy for a bad trade.
-fn copy_score_of(trial: Result<ItemTrial, PobError>, slot: &str) -> Score {
+fn copy_score_of(
+    trial: Result<ItemTrial, PobError>,
+    slot: &str,
+    worn: Option<&BuildStats>,
+) -> Score {
     let (before, after) = match fitting(trial, slot) {
         Ok(pair) => pair,
         Err(message) => return Score::CantScore { message },
     };
+    let yours = worn.unwrap_or(&before);
     Score::Upgrade {
         gain: Gain::between(&before, &after),
         flags: resist_flags(&before, &after),
         attribute_flags: attribute_flags(&before, &after),
         slower: None,
-        losses: losses(&before, &after),
-        totals: stat_changes(&before, &after),
+        losses: losses(yours, &after),
+        totals: stat_changes(yours, &after),
     }
 }
 

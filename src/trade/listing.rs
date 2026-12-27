@@ -71,6 +71,8 @@ struct Item {
     #[serde(default)]
     properties: Vec<Property>,
     #[serde(default)]
+    granted_skills: Vec<Property>,
+    #[serde(default)]
     enchant_mods: Vec<Mod>,
     #[serde(default)]
     rune_mods: Vec<Mod>,
@@ -118,7 +120,12 @@ fn listing(entry: Entry) -> Listing {
             item.name
         },
         base: item.base_type,
-        properties: item.properties.iter().filter_map(property_line).collect(),
+        properties: item
+            .properties
+            .iter()
+            .chain(&item.granted_skills)
+            .filter_map(property_line)
+            .collect(),
         implicits: lines(item.implicit_mods),
         explicits: lines(
             [
