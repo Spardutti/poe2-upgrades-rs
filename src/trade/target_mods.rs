@@ -23,7 +23,7 @@ pub(crate) fn read_target_mods(target: &SlotItem, stats: &StatIndex) -> TargetMo
     let lines = target
         .implicits
         .iter()
-        .map(|line| (ModKind::Implicit, line))
+        .map(|line| (implicit_kind(target, line), line))
         .chain(
             target
                 .explicits
@@ -51,6 +51,15 @@ pub(crate) fn read_target_mods(target: &SlotItem, stats: &StatIndex) -> TargetMo
         });
     }
     read
+}
+
+/// The site lists an amulet's granted skill apart from its implicits; on a weapon it only repeats the base.
+fn implicit_kind(target: &SlotItem, line: &str) -> ModKind {
+    if target.item_type == "Amulet" && line.starts_with("Grants Skill: ") {
+        ModKind::Skill
+    } else {
+        ModKind::Implicit
+    }
 }
 
 /// Staves now roll "more Spell Damage"; PoB builds made before that still say "increased".
