@@ -55,6 +55,16 @@
       "id": "no-cache-after-pob-failure",
       "files": "(?:[Cc]ache|[Ss]aved|weights)[^/]*\\.(?:rs|ts)$",
       "message": "Never save a result that a failed or partial PoB call shaped; return it uncached so the next run asks PoB again (gearCache.ts skips saving cant_score slots; weigh_mods broke this)."
+    },
+    {
+      "id": "same-sources-as-site-filter",
+      "files": "^src/trade/(?:spirit_filter|resist_needs|move_speed|charm_slots)\\.rs$|^src-tauri/src/worn_item\\.rs$",
+      "message": "A minimum taken from the worn item must count the same mod sources the site filter sums: explicit and implicit for plain stat ids, runes too for pseudo totals (move_speed.rs and spirit_filter.rs both hid good listings this way)."
+    },
+    {
+      "id": "bump-weight-format",
+      "files": "^src/trade/(?:weight_cache|mod_weights|rollable_weights|target_mods)\\.rs$|^src/upgrade/gain\\.rs$|^lua/slot_mods\\.lua$",
+      "message": "If this edit changes which lines are weighed or what a weight means, bump FORMAT in src/trade/weight_cache.rs, or users keep their old saved weights (two granted-skill changes forgot it)."
     }
   ]
 }
