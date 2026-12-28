@@ -20,7 +20,7 @@ export function Overview({ compare, onPick }: OverviewProps): React.ReactNode {
       <Page>
         <Card className="border-loss" role="alert">
           <CardHeader>
-            <CardTitle>Could not compare the two builds</CardTitle>
+            <CardTitle>Could not read your gear</CardTitle>
             <CardDescription>{state.message}</CardDescription>
           </CardHeader>
           <CardContent>

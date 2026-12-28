@@ -11,7 +11,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefin
 const search: SlotSearch = {
   fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, keepSkills: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
   set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, keepSkills: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
-  form: {} as SlotSearch["form"],
+  form: { target_code: "t" } as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,
   avoid: ["#% to Chaos Resistance"],
@@ -86,5 +86,15 @@ describe("SlotSearchForm", () => {
     const html = renderToStaticMarkup(<SlotSearchForm leagues={[]} pair={pair} search={search} isPending={false} onSearch={() => undefined} />);
 
     expect(html.replace(/<[^>]+>/g, "")).toContain("Keep Heart of Ice: every result must have it");
+  });
+
+  it("with a Spirit must-have, the need shows only when there is a target", () => {
+    const pair: SlotPair = { slot: "Amulet", target_slot: "Amulet", yours: item("Idol"), target: null, placement: "scored" };
+    const shows = ["t", ""].map((target_code) => {
+      const withTarget = { ...search, form: { ...search.form, target_code } };
+      return renderToStaticMarkup(<SlotSearchForm leagues={[]} pair={pair} search={withTarget} isPending={false} onSearch={() => undefined} />).includes("Working out your spirit…");
+    });
+
+    expect(shows).toEqual([true, false]);
   });
 });

@@ -55,7 +55,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
             <MaxSpendField search={search} />
             {rares && <BaseField search={search} />}
             {rares && (
-              <SpiritField value={search.fields.spiritNeeded} onChange={search.set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD)} />
+              <SpiritField value={search.fields.spiritNeeded} onChange={search.set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD) && search.form.target_code.trim() !== ""} />
             )}
           </div>
           {rares && (

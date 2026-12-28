@@ -30,13 +30,13 @@ fn stats(entries: &str) -> StatIndex {
 }
 
 #[test]
-fn item_with_spirit_30_explicit_and_rune_10_has_40() {
+fn item_with_spirit_30_explicit_and_rune_10_has_30() {
     let item = SlotItem {
         runes: vec!["+10 to Spirit".to_owned()],
         ..armour(&["+30 to Spirit", "+40 to maximum Life"])
     };
 
-    assert_eq!(item_spirit(&item), 40.0);
+    assert_eq!(item_spirit(&item), 30.0);
 }
 
 #[test]
@@ -138,4 +138,14 @@ fn r3_spirit_from_a_rune_is_left_out_because_the_site_filter_cannot_see_it() {
     };
 
     assert_eq!(spirit_to_keep(Some(&robe), 0.0), Some(61.0));
+}
+
+#[test]
+fn r3_typing_10_on_a_61_spirit_robe_with_a_50_spirit_rune_asks_for_71() {
+    let robe = SlotItem {
+        runes: vec!["+50 to Spirit".to_owned()],
+        ..armour(&["+61 to Spirit"])
+    };
+
+    assert_eq!(min_item_spirit(Some(&robe), 10.0), 71.0);
 }

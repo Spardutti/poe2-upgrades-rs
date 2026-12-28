@@ -66,7 +66,7 @@ pub use resist_needs::{ResistNeeds, resist_needs};
 pub use score::{Progress, Score, ScoreJob, ScoreMode, score_listings};
 pub use search::{SearchOutcome, SearchRequest, run_search};
 pub use session::Session;
-pub use spirit_filter::{item_spirit, min_item_spirit, spirit_to_keep};
+pub use spirit_filter::{min_item_spirit, spirit_to_keep};
 pub use spirit_gap::spirit_gap;
 pub use start_item::{SlotItems, start_item};
 pub use stat_index::StatIndex;
