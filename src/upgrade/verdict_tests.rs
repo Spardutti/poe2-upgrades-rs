@@ -81,27 +81,27 @@ fn no_change_in_dps_or_ehp_is_hidden_as_not_better() {
 }
 
 #[test]
-fn dps_plus_15_with_ehp_minus_5_is_shown() {
-    assert_eq!(judge(&stats(), &with(1150.0, 4750.0)), shown(15.0, -5.0));
+fn dps_plus_6_with_ehp_minus_5_is_shown() {
+    assert_eq!(judge(&stats(), &with(1060.0, 4750.0)), shown(6.0, -5.0));
 }
 
 #[test]
-fn dps_plus_14_with_ehp_minus_5_is_hidden_as_ehp_loss_too_big() {
+fn dps_plus_5_with_ehp_minus_5_is_hidden_as_ehp_loss_too_big() {
     assert_eq!(
-        judge(&stats(), &with(1140.0, 4750.0)),
+        judge(&stats(), &with(1050.0, 4750.0)),
         hidden(HideReason::EhpLossTooBig)
     );
 }
 
 #[test]
-fn ehp_plus_10_with_dps_minus_1_is_shown() {
-    assert_eq!(judge(&stats(), &with(990.0, 5500.0)), shown(-1.0, 10.0));
+fn ehp_plus_2_with_dps_minus_1_is_shown() {
+    assert_eq!(judge(&stats(), &with(990.0, 5100.0)), shown(-1.0, 2.0));
 }
 
 #[test]
-fn ehp_plus_9_with_dps_minus_1_is_hidden_as_dps_loss_too_big() {
+fn ehp_plus_1_with_dps_minus_1_is_hidden_as_dps_loss_too_big() {
     assert_eq!(
-        judge(&stats(), &with(990.0, 5450.0)),
+        judge(&stats(), &with(990.0, 5050.0)),
         hidden(HideReason::DpsLossTooBig)
     );
 }

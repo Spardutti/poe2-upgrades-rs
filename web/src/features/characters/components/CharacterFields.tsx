@@ -22,11 +22,11 @@ export function CharacterFields({ draft, withPenalty, onEdit }: CharacterFieldsP
       <Field id="fName" label="Character name">
         <Input id="fName" value={draft.name} onChange={(e) => onEdit({ name: e.target.value })} />
       </Field>
-      <Field id="fTgt" label="Target build's Path of Building code">
+      <Field id="fTgt" label="Target build's Path of Building code (optional)">
         <Textarea id="fTgt" rows={2} className="max-h-16 font-mono text-xs" value={draft.targetCode} onChange={(e) => onEdit({ targetCode: e.target.value, itemSet: null })} />
         <CodeReadout code={draft.targetCode} />
       </Field>
-      <VariantPicker targetCode={draft.targetCode} value={draft.itemSet} onChange={(itemSet) => onEdit({ itemSet })} />
+      {draft.targetCode.trim() !== "" && <VariantPicker targetCode={draft.targetCode} value={draft.itemSet} onChange={(itemSet) => onEdit({ itemSet })} />}
       {withPenalty && (
         <Field id="penalty" label="Resistance penalty">
           <ResistPenaltySelect value={draft.resistPenalty} onChange={(resistPenalty) => onEdit({ resistPenalty })} />

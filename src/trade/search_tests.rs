@@ -86,6 +86,7 @@ fn request(rarity: Rarity) -> SearchRequest {
         must_have: Vec::new(),
         avoid: Vec::new(),
         min_spirit: None,
+        resist_needs: Default::default(),
     }
 }
 

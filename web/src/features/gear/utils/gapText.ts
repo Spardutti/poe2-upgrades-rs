@@ -22,7 +22,7 @@ export function gapLine(gap: Gap, unique: boolean): string {
       return `Target's item: ${parts.join(", ")}${unique ? " (unique)" : ""}`;
     }
     case "nothing_there":
-      return "Nothing to gain here";
+      return "No target item to compare";
     case "unplaced":
       return UNPLACED[gap.placement];
     case "cant_score":

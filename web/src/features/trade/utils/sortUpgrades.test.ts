@@ -26,6 +26,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null, res
     flags: [],
     attribute_flags: [],
     slower: null,
+    charm_slots: null,
     losses: [],
     totals: [],
     price,
@@ -44,14 +45,19 @@ test("gain: dps 10 and 10 with ehp 1 and 4 come back ehp 4 first", () => {
   expect(ids(sortUpgrades(list, "gain"))).toEqual(["b", "a"]);
 });
 
+test("gain: dps -3.7 with ehp 7.3 (3.6 in all) beats dps 3.3 with ehp -1.9 (1.4 in all)", () => {
+  const list = [upgrade("a", 3.3, -1.9, 1), upgrade("b", -3.7, 7.3, 1)];
+  expect(ids(sortUpgrades(list, "gain"))).toEqual(["b", "a"]);
+});
+
 test("the input array is left in its order", () => {
   const list = [upgrade("a", 1, 0, 1), upgrade("b", 9, 0, 1)];
   sortUpgrades(list, "gain");
   expect(ids(list)).toEqual(["a", "b"]);
 });
 
-test("gain: dps 0 with ehp 10, and dps 0 with ehp 5 and res 20, come back the res 20 one first", () => {
-  const list = [upgrade("a", 0, 10, 1), upgrade("b", 0, 5, 1, 20)];
+test("gain: dps 0 with ehp 5 and res 20, and dps 0 with ehp 10, come back the ehp 10 one first", () => {
+  const list = [upgrade("a", 0, 5, 1, 20), upgrade("b", 0, 10, 1)];
   expect(ids(sortUpgrades(list, "gain"))).toEqual(["b", "a"]);
 });
 
@@ -65,8 +71,8 @@ test("dps: dps 2 and 8 come back 8 first, whatever the ehp", () => {
   expect(ids(sortUpgrades(list, "dps"))).toEqual(["b", "a"]);
 });
 
-test("ehp: ehp 10 with 20 res (score 20) beats ehp 15 with no res (score 15)", () => {
-  const list = [upgrade("a", 0, 15, 1), upgrade("b", 0, 10, 1, 20)];
+test("ehp: ehp 15 with no res beats ehp 10 with 20 res", () => {
+  const list = [upgrade("a", 0, 10, 1, 20), upgrade("b", 0, 15, 1)];
   expect(ids(sortUpgrades(list, "ehp"))).toEqual(["b", "a"]);
 });
 

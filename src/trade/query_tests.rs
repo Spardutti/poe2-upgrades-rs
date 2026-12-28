@@ -44,6 +44,7 @@ fn request(target: SlotItem) -> SearchRequest {
         must_have: Vec::new(),
         avoid: Vec::new(),
         min_spirit: None,
+        resist_needs: Default::default(),
     }
 }
 
@@ -74,6 +75,9 @@ mod base;
 
 #[path = "query_weights_tests.rs"]
 mod weights;
+
+#[path = "query_resist_tests.rs"]
+mod resist;
 
 #[path = "query_budget_tests.rs"]
 mod budget;

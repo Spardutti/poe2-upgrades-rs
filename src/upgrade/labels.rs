@@ -22,7 +22,7 @@ pub struct Labels {
 /// Best = biggest gain from a listing that is not slower; Cheapest = most gain per price, skipping unknown or zero prices; ties keep the first.
 pub fn pick_labels(candidates: &[Candidate]) -> Labels {
     let dps = |c: &Candidate| c.gain.dps_pct;
-    let ehp = |c: &Candidate| c.gain.ehp_score();
+    let ehp = |c: &Candidate| c.gain.ehp_pct;
     Labels {
         best_dps: top(candidates, |c| best_gain(c, dps(c))),
         best_ehp: top(candidates, |c| best_gain(c, ehp(c))),
@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn ehp_10_and_ehp_5_with_20_res_points_give_best_ehp_to_index_1() {
+    fn ehp_10_beats_ehp_5_with_20_res_points_for_both_ehp_labels() {
         let list = [
             listing(0.0, 10.0, Some(10.0)),
             with_res(listing(0.0, 5.0, Some(10.0)), 20.0),
@@ -174,7 +174,7 @@ mod tests {
 
         let labels = pick_labels(&list);
 
-        assert_eq!((labels.best_ehp, labels.cheapest_ehp), (Some(1), Some(1)));
+        assert_eq!((labels.best_ehp, labels.cheapest_ehp), (Some(0), Some(0)));
     }
 
     #[test]

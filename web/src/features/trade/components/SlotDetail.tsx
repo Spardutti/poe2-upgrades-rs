@@ -6,6 +6,7 @@ import type { Character } from "../../characters/types/character";
 import type { SlotView } from "../../gear/types/gear";
 import { slotLabel } from "../../gear/utils/dollLayout";
 import { gapChips, slotLine } from "../../gear/utils/gapText";
+import { searchBlock } from "../utils/searchBlock";
 import { Notice } from "./Notice";
 import { SlotTrade } from "./SlotTrade";
 import { StatDiffTable } from "./StatDiffTable";
@@ -17,15 +18,10 @@ interface SlotDetailProps {
   onBack: () => void;
 }
 
-const NO_SEARCH = {
-  no_socket: "Your tree has no free jewel socket for this jewel, so there is nothing to search.",
-  locked: "Your belt does not open this charm slot.",
-} as const;
-
 export function SlotDetail({ character, view, onBack }: SlotDetailProps): React.ReactNode {
   const { pair } = view;
   const label = slotLabel(pair.slot);
-  const blocked = pair.placement === "no_socket" || pair.placement === "locked" ? NO_SEARCH[pair.placement] : null;
+  const blocked = searchBlock(pair);
   return (
     <section className="mx-auto grid max-w-5xl gap-8 p-8" aria-label={`${label}: compare and trade search`}>
       <header className="grid gap-2">
@@ -43,13 +39,12 @@ export function SlotDetail({ character, view, onBack }: SlotDetailProps): React.
         <p className="text-muted-foreground">{slotLine(view)}</p>
       </header>
       <div className="grid gap-4">
-        <h2 className="text-lg font-semibold">Your {label.toLowerCase()} against the target's</h2>
+        <h2 className="text-lg font-semibold">{pair.target === null ? `Your ${label.toLowerCase()}` : `Your ${label.toLowerCase()} against the target's`}</h2>
         <VersusPanel pair={pair} />
-        <StatDiffTable pair={pair} />
+        {pair.target !== null && <StatDiffTable pair={pair} />}
       </div>
       {blocked && <Notice title="Nothing to search here">{blocked}</Notice>}
-      {!blocked && pair.target === null && <Notice title="Nothing to search here">The target wears nothing here, so there is nothing to search for.</Notice>}
-      {!blocked && pair.target !== null && (
+      {!blocked && (
         <Suspense fallback={<p className="text-muted-foreground">Loading the trade leagues…</p>}>
           <SlotTrade character={character} pair={pair} />
         </Suspense>

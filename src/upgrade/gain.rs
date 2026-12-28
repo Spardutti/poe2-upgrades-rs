@@ -11,8 +11,6 @@ pub struct Gain {
     pub res_points: f64,
 }
 
-const RES_POINT_PCT: f64 = 0.5;
-
 impl Gain {
     pub fn between(before: &BuildStats, after: &BuildStats) -> Self {
         Self {
@@ -20,11 +18,6 @@ impl Gain {
             ehp_pct: percent_change(before.total_ehp, after.total_ehp),
             res_points: res_points(before, after),
         }
-    }
-
-    /// EHP gain plus 0.5% per resistance point: what Best EHP, Cheapest EHP and the EHP sort rank by.
-    pub fn ehp_score(&self) -> f64 {
-        self.ehp_pct + self.res_points * RES_POINT_PCT
     }
 }
 
@@ -56,24 +49,6 @@ mod tests {
     #[test]
     fn rise_from_0_to_50_counts_as_100() {
         assert_eq!(percent_change(0.0, 50.0), 100.0);
-    }
-
-    fn gain(ehp_pct: f64, res_points: f64) -> Gain {
-        Gain {
-            dps_pct: 0.0,
-            ehp_pct,
-            res_points,
-        }
-    }
-
-    #[test]
-    fn ehp_10_with_20_res_points_scores_20() {
-        assert_eq!(gain(10.0, 20.0).ehp_score(), 20.0);
-    }
-
-    #[test]
-    fn ehp_5_with_minus_4_res_points_scores_3() {
-        assert_eq!(gain(5.0, -4.0).ehp_score(), 3.0);
     }
 
     #[test]

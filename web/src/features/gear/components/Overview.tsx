@@ -38,9 +38,21 @@ export function Overview({ compare, onPick }: OverviewProps): React.ReactNode {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <LoaderCircleIcon className="size-5 animate-spin text-primary motion-reduce:animate-none" />
-              Comparing your gear with the target's
+              Reading your gear
             </CardTitle>
-            <CardDescription>{state.slots.length > 0 ? `Compared ${known} of ${state.slots.length} slots` : "Reading both builds"}</CardDescription>
+            <CardDescription>{state.slots.length > 0 ? `Compared ${known} of ${state.slots.length} slots` : "Opening your build"}</CardDescription>
+          </CardHeader>
+        </Card>
+      </Page>
+    );
+  }
+  if (state.slots.every((view) => view.pair.target === null)) {
+    return (
+      <Page>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">Pick a slot to find upgrades</CardTitle>
+            <CardDescription>The search starts from the item you wear.</CardDescription>
           </CardHeader>
         </Card>
       </Page>

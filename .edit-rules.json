@@ -25,6 +25,14 @@
       "message": "Every struct and enum derives Debug (rust skill); add #[derive(Debug)], or a manual impl Debug when a field is secret.",
       "bad": "}\n\nenum Ranking<'a> {\n    Likeness(&'a ModWeights),\n    Price,\n}\n",
       "good": "#[derive(Debug, Deserialize)]\n#[serde(rename_all = \"camelCase\")]\nstruct Item {\n    rarity: String,\n}\n\n#[derive(Debug)]\nenum Ranking<'a> {\n    Price,\n}\n\n#[derive(Clone)]\npub struct Session(String);\n\nimpl fmt::Debug for Session {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.write_str(\"Session(..)\")\n    }\n}\n"
+    },
+    {
+      "id": "picker-checks-implicit-too",
+      "files": "^src/trade/(must_have|avoid|stat_groups)\\.rs$",
+      "pattern": "\\bfind\\(\\s*ModKind::Explicit\\b",
+      "message": "A must-have or avoid line can live on the site as an implicit too; look it up in [ModKind::Explicit, ModKind::Implicit], not Explicit alone.",
+      "bad": "        .filter(|shape| stats.find(ModKind::Explicit, shape).is_some())",
+      "good": "        let ids: Vec<&String> = [ModKind::Explicit, ModKind::Implicit]\n            .into_iter()\n            .filter_map(|kind| stats.find(kind, shape))"
     }
   ],
   "lessons": [

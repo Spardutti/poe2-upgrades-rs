@@ -18,6 +18,12 @@ pub fn min_item_spirit(yours: Option<&SlotItem>, needed: f64) -> f64 {
     yours.map_or(0.0, item_spirit) + needed
 }
 
+/// Least spirit a swap must carry so your skills stay on; None when your free spirit covers losing all of it.
+pub fn spirit_to_keep(worn: Option<&SlotItem>, spirit_free: f64) -> Option<f64> {
+    let keep = worn.map_or(0.0, item_spirit) - spirit_free.max(0.0);
+    (keep > 0.0).then_some(keep)
+}
+
 pub(crate) fn spirit_group(min: f64, stats: &StatIndex) -> Option<Value> {
     let filters: Vec<Value> = [ModKind::Explicit, ModKind::Implicit]
         .into_iter()

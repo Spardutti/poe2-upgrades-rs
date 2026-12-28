@@ -11,6 +11,7 @@ mod trade_commands;
 mod trade_form;
 mod trade_report;
 mod trade_scoring;
+mod worn_item;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
 use trade_commands::TradeState;

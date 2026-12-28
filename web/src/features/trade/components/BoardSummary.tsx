@@ -2,8 +2,8 @@ import type { TradeReport } from "../types/trade";
 import { hiddenText, hiddenTotal } from "../utils/hiddenText";
 
 const SORT_TEXT = {
-  likeness: "most like the target first",
-  price: "cheapest first (the site would not sort by likeness)",
+  likeness: "best mods for your build first",
+  price: "cheapest first (the site would not sort by mods)",
 } as const;
 
 export function BoardSummary({ report }: { report: TradeReport }): React.ReactNode {

@@ -8,7 +8,7 @@ export function VersusPanel({ pair }: { pair: SlotPair }): React.ReactNode {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Side heading="You wear" item={pair.yours} shared={shared} />
-      <Side heading="Target wears" item={pair.target} shared={shared} />
+      {pair.target !== null && <Side heading="Target wears" item={pair.target} shared={shared} />}
     </div>
   );
 }

@@ -22,13 +22,15 @@ export function TopBar({ characters, character, onAdd, onSettings }: TopBarProps
         PoE2 Upgrades
       </div>
       <CharacterMenu characters={characters} current={character} onAdd={onAdd} onSettings={onSettings} />
-      <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-        Target build
-        <span className="truncate font-semibold text-foreground">
-          <ClassLine code={character.targetCode} />
-        </span>
-        {character.itemSet && <Badge variant="secondary">Item set: {character.itemSet.title}</Badge>}
-      </div>
+      {character.targetCode.trim() !== "" && (
+        <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+          Target build
+          <span className="truncate font-semibold text-foreground">
+            <ClassLine code={character.targetCode} />
+          </span>
+          {character.itemSet && <Badge variant="secondary">Item set: {character.itemSet.title}</Badge>}
+        </div>
+      )}
       <div className="ml-auto flex items-center gap-3">
         <LoginBar />
         <Button variant="outline" onClick={onSettings}>

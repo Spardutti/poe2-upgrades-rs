@@ -100,3 +100,32 @@ fn spirit_group_also_sums_the_implicit_spirit_id() {
         .collect();
     assert_eq!(ids, [SPIRIT_A, "implicit.stat_3981240776"]);
 }
+
+#[test]
+fn r3_a_61_spirit_robe_with_6_free_must_keep_55() {
+    assert_eq!(
+        spirit_to_keep(Some(&armour(&["+61 to Spirit"])), 6.0),
+        Some(55.0)
+    );
+}
+
+#[test]
+fn r3_a_61_spirit_robe_with_10_short_must_keep_61() {
+    assert_eq!(
+        spirit_to_keep(Some(&armour(&["+61 to Spirit"])), -10.0),
+        Some(61.0)
+    );
+}
+
+#[test]
+fn r3_a_30_spirit_robe_with_30_free_must_keep_none() {
+    assert_eq!(
+        spirit_to_keep(Some(&armour(&["+30 to Spirit"])), 30.0),
+        None
+    );
+}
+
+#[test]
+fn r3_an_empty_slot_must_keep_none() {
+    assert_eq!(spirit_to_keep(None, 0.0), None);
+}

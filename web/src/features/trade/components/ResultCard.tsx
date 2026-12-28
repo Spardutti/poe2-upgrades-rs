@@ -8,6 +8,7 @@ import { ListingPreview } from "../hooks/listingPreview";
 import type { ScoredListing } from "../types/trade";
 import { listingMeta } from "../utils/listingMeta";
 import { spiritAdded } from "../utils/spiritAdded";
+import { CharmSlotsBadge } from "./CharmSlotsBadge";
 import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
@@ -39,6 +40,7 @@ export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: Result
                 {title}
               </Badge>
             ))}
+            {upgrade.charm_slots && <CharmSlotsBadge change={upgrade.charm_slots} />}
           </div>
           <p className="text-[13px] text-muted-foreground">{listingMeta(listing)}</p>
           <PropertyLines properties={listing.properties} />

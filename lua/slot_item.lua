@@ -38,15 +38,7 @@ return function(dkjson, same_kind_bases)
 		return { level = req.level or 0, str = req.strMod or 0, dex = req.dexMod or 0, int = req.intMod or 0 }
 	end
 
-	return function(items_tab, slot)
-		local slot_control = items_tab.slots[slot]
-		if not slot_control then
-			error("the build has no slot named " .. slot, 0)
-		end
-		local item = items_tab.items[slot_control.selItemId]
-		if not item then
-			return dkjson.null
-		end
+	local function describe(item, level)
 		return {
 			rarity = item.rarity,
 			name = item.title or item.name,
@@ -60,8 +52,22 @@ return function(dkjson, same_kind_bases)
 			same_kind_bases = same_kind_bases(item),
 			sub_type = item.base and item.base.subType or dkjson.null,
 			item_level = item.itemLevel or dkjson.null,
-			defences = defences_of(item, items_tab.build.characterLevel),
+			defences = defences_of(item, level),
 			requirements = requirements_of(item),
 		}
 	end
+
+	local function worn(items_tab, slot)
+		local slot_control = items_tab.slots[slot]
+		if not slot_control then
+			error("the build has no slot named " .. slot, 0)
+		end
+		local item = items_tab.items[slot_control.selItemId]
+		if not item then
+			return dkjson.null
+		end
+		return describe(item, items_tab.build.characterLevel)
+	end
+
+	return worn, describe
 end

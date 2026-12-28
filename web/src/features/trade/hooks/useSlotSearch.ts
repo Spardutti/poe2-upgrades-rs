@@ -62,7 +62,7 @@ function tradeForm({ character, pair, fields, mustHave, avoid }: FormParts): Tra
     current_code: character.myCode,
     target_code: character.targetCode,
     slot: pair.slot,
-    target_slot: pair.target_slot,
+    target_slot: pair.target === null ? null : pair.target_slot,
     target_item_set: character.itemSet?.id ?? null,
     league: fields.league,
     budget: toBudget(fields.max, fields.currency),

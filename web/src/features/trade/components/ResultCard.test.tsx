@@ -29,6 +29,7 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
     flags: [{ DropsBelowCap: "Cold" }],
     attribute_flags: [],
     slower: null,
+    charm_slots: null,
     losses: [],
     totals: [],
     price: 32.1,
@@ -68,6 +69,10 @@ describe("ResultCard", () => {
 
   it("a Best EHP badge shows next to the name", () => {
     expect(text(card(hoof(), ["Best EHP"]))).toContain("Behemoth Hoof Best EHP");
+  });
+
+  it("a belt with fewer charm slots says so next to the name", () => {
+    expect(text(card({ ...hoof(), charm_slots: { listing: 1, yours: 2 } }))).toContain("Behemoth Hoof Fewer charm slots: 1, yours has 2");
   });
 
   it("a listing with a hideout token gets a Visit hideout button", () => {

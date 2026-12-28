@@ -1,39 +1,65 @@
+use super::avoid::without_avoided;
 use super::stat_index::ModKind;
 use super::target_mods::{TargetMod, TargetMods, line_value, read_target_mods};
-use super::{ModWeights, StatIndex};
+use super::{ModWeights, SearchRequest, StatIndex};
 use crate::pob::SlotItem;
 
 pub(crate) const MAX_SEARCH_MODS: usize = 10;
 
-/// The target's mods the build values, then the best rollable lines by worth of one roll, 10 in all.
+/// The search mods without the avoided ones and the capped resists; those resists stay when nothing else is left.
+pub(super) fn weighed_mods(
+    request: &SearchRequest,
+    stats: &StatIndex,
+    weights: &ModWeights,
+) -> TargetMods {
+    let without = |lines: &[String]| {
+        let target = without_avoided(&request.target, lines);
+        search_mods(&target, stats, &weights.without(lines))
+    };
+    let mods = without(&[request.avoid.clone(), request.resist_needs.settled()].concat());
+    if mods.mods.is_empty() {
+        without(&request.avoid)
+    } else {
+        mods
+    }
+}
+
+/// The required and unweighed mods, then the item's own and the rollable lines by worth of one roll, 10 in all; no weights keep every own mod.
 pub(crate) fn search_mods(
     target: &SlotItem,
     stats: &StatIndex,
     weights: &ModWeights,
 ) -> TargetMods {
-    let mut read = read_target_mods(target, stats);
-    if !weights.is_empty() {
-        read.mods
-            .retain(|m| m.required || weights.per_point(&m.line) != Some(0.0));
-        let room = MAX_SEARCH_MODS.saturating_sub(read.mods.len());
-        let rollable = weights
-            .lines()
-            .filter(|(line, _)| !is_own_line(target, line));
-        let best = best_rollable(&read.mods, stats, rollable);
-        read.mods.extend(best.into_iter().take(room));
+    let read = read_target_mods(target, stats);
+    if weights.is_empty() {
+        return read;
     }
-    read
+    let (mut mods, own): (Vec<_>, Vec<_>) = read
+        .mods
+        .into_iter()
+        .partition(|m| m.required || weights.per_point(&m.line).is_none());
+    let rollable = weights
+        .lines()
+        .filter(|(line, _)| !is_own_line(target, line))
+        .filter_map(|(line, _)| rollable_mod(line, stats));
+    let best = best_mods(&mods, weights, own.into_iter().chain(rollable));
+    let room = MAX_SEARCH_MODS.saturating_sub(mods.len());
+    mods.extend(best.into_iter().take(room));
+    TargetMods {
+        mods,
+        skipped: read.skipped,
+    }
 }
 
 /// Ties go by line so the search is the same every time.
-fn best_rollable<'a>(
+fn best_mods(
     taken: &[TargetMod],
-    stats: &StatIndex,
-    lines: impl Iterator<Item = (&'a String, &'a f64)>,
+    weights: &ModWeights,
+    candidates: impl Iterator<Item = TargetMod>,
 ) -> Vec<TargetMod> {
     let mut ranked: Vec<(f64, TargetMod)> = Vec::new();
-    for (line, per_point) in lines {
-        let Some(candidate) = rollable_mod(line, stats) else {
+    for candidate in candidates {
+        let Some(per_point) = weights.per_point(&candidate.line) else {
             continue;
         };
         let worth = per_point * candidate.value.unwrap_or(1.0);

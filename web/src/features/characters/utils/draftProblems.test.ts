@@ -14,8 +14,10 @@ test("a blank name and no variant give two problems in form order", () => {
   expect(texts).toEqual(["Give the character a name", "Pick a target variant"]);
 });
 
-test("a blank target code points at the target code box", () => {
-  expect(draftProblems({ ...ready, targetCode: "" })).toEqual([
-    { field: "fTgt", text: "Paste the target build's Path of Building code" },
-  ]);
+test("R4 a blank target code and no variant give no problems", () => {
+  expect(draftProblems({ ...ready, targetCode: " ", itemSet: null })).toEqual([]);
+});
+
+test("R4 a target code with no variant still asks to pick a target variant", () => {
+  expect(draftProblems({ ...ready, itemSet: null })).toEqual([{ field: "fVar", text: "Pick a target variant" }]);
 });

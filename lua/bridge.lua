@@ -17,7 +17,8 @@ local dkjson = require("dkjson")
 local lua_dir = arg[0]:gsub("[^/\\]+$", "")
 local same_kind_bases = dofile(lua_dir .. "bases.lua")
 local stats_from = dofile(lua_dir .. "stats.lua")
-local slot_item = dofile(lua_dir .. "slot_item.lua")(dkjson, same_kind_bases)
+local slot_item, describe_item = dofile(lua_dir .. "slot_item.lua")(dkjson, same_kind_bases)
+local plain_item = dofile(lua_dir .. "plain_item.lua")
 local gear_of = dofile(lua_dir .. "gear.lua")
 local slot_mods = dofile(lua_dir .. "slot_mods.lua")
 
@@ -101,6 +102,13 @@ local function slot_item_of(xml, slot)
 	return slot_item(__mainObject__.main.modes["BUILD"].itemsTab, slot)
 end
 
+local function plain_item_of(xml, slot)
+	stats_of(xml)
+	local build = __mainObject__.main.modes["BUILD"]
+	local item = plain_item(slot, build.characterLevel, build.calcsTab.mainOutput)
+	return item and describe_item(item, build.characterLevel) or dkjson.null
+end
+
 local function gear(xml)
 	stats_of(xml)
 	local build = __mainObject__.main.modes["BUILD"]
@@ -127,7 +135,7 @@ local function handle(line)
 		return ok and { gear = result } or { error = tostring(result) }
 	end
 	if type(request.slot) == "string" then
-		local ok, result = pcall(slot_item_of, request.xml, request.slot)
+		local ok, result = pcall(request.plain and plain_item_of or slot_item_of, request.xml, request.slot)
 		return ok and { slot_item = result } or { error = tostring(result) }
 	end
 	if type(request.item) == "string" then

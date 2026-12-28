@@ -43,7 +43,7 @@ describe("PickCards", () => {
       item_level: 61,
       required_level: 54,
     };
-    const hoof = { listing, gain: { dps_pct: 0, ehp_pct: 32.1, res_points: 51 }, flags: [], attribute_flags: [], slower: null, losses: [], totals: [], price: 5.9 };
+    const hoof = { listing, gain: { dps_pct: 0, ehp_pct: 32.1, res_points: 51 }, flags: [], attribute_flags: [], slower: null, charm_slots: null, losses: [], totals: [], price: 5.9 };
 
     const html = renderToStaticMarkup(<PickCards board={board({ upgrades: [hoof], labels: { ...NO_LABELS, best_ehp: 0 } })} />);
 

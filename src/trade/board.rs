@@ -1,3 +1,4 @@
+use super::charm_slots::CharmSlotChange;
 use super::hidden::HiddenCounts;
 use super::move_speed::SpeedDrop;
 use super::rates::Rates;
@@ -14,6 +15,7 @@ pub struct ScoredListing {
     pub flags: Vec<ResistFlag>,
     pub attribute_flags: Vec<AttributeFlag>,
     pub slower: Option<SpeedDrop>,
+    pub charm_slots: Option<CharmSlotChange>,
     pub losses: Vec<StatChange>,
     pub totals: Vec<StatChange>,
     pub price: Option<f64>,
@@ -114,6 +116,7 @@ impl Board {
             flags,
             attribute_flags,
             slower,
+            charm_slots,
             losses,
             totals,
         } = score
@@ -131,6 +134,7 @@ impl Board {
             flags,
             attribute_flags,
             slower,
+            charm_slots,
             losses,
             totals,
             price,

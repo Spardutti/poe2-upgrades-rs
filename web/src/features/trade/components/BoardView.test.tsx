@@ -27,6 +27,7 @@ function upgrade(id: string): ScoredListing {
     flags: [{ DropsBelowCap: "Cold" }],
     attribute_flags: [],
     slower: null,
+    charm_slots: null,
     losses: [],
     totals: [],
     price: 1,
