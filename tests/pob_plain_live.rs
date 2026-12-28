@@ -1,14 +1,38 @@
-use poe2_upgrades::build::decode_export_code;
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE;
+use flate2::Compression;
+use flate2::write::ZlibEncoder;
+use poe2_upgrades::build::{BuildXml, character_level, decode_export_code};
 use poe2_upgrades::pob::{PobPaths, PobProcess, Rarity, SlotItem};
+use std::io::Write;
 use std::path::Path;
 
-fn plain(slot: &str) -> Option<SlotItem> {
+fn fixture() -> BuildXml {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let code = std::fs::read_to_string(root.join("tests/fixtures/build.txt")).unwrap();
+    decode_export_code(&code).unwrap()
+}
+
+fn plain_for(build: &BuildXml, slot: &str) -> Option<SlotItem> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     PobProcess::start(&PobPaths::in_project(root))
         .unwrap()
-        .plain_item(&decode_export_code(&code).unwrap(), slot)
+        .plain_item(build, slot)
         .unwrap()
+}
+
+fn plain(slot: &str) -> Option<SlotItem> {
+    plain_for(&fixture(), slot)
+}
+
+fn fixture_at_level_60() -> BuildXml {
+    let level = character_level(&fixture()).unwrap();
+    let xml = fixture()
+        .as_str()
+        .replacen(&format!("level=\"{level}\""), "level=\"60\"", 1);
+    let mut zipped = ZlibEncoder::new(Vec::new(), Compression::default());
+    zipped.write_all(xml.as_bytes()).unwrap();
+    decode_export_code(&URL_SAFE.encode(zipped.finish().unwrap())).unwrap()
 }
 
 #[test]
@@ -39,4 +63,15 @@ fn r5_plain_jewel_is_a_diamond() {
 #[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
 fn r5_plain_item_for_weapon_2_is_none() {
     assert_eq!(plain("Weapon 2"), None);
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r5_plain_amulet_at_level_60_is_not_the_absent_amulet_with_fewer_mods() {
+    let amulet = plain_for(&fixture_at_level_60(), "Amulet").unwrap();
+
+    assert_eq!(
+        (amulet.item_type.as_str(), amulet.base.as_str()),
+        ("Amulet", "Corona Amulet")
+    );
 }

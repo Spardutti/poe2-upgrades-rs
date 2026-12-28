@@ -154,3 +154,15 @@ fn plain_search_adding_30_new_ids_to_a_total_of_3_reports_total_33() {
 
     assert_eq!(outcome.total, 33);
 }
+
+#[test]
+fn a_blank_item_that_is_too_complex_searches_its_best_rollable_line_by_price() {
+    let site = FakeSite::new(vec![Err(TradeError::TooComplex), found_as("q1", 0..3)]);
+    let mut request = weighted();
+    request.target.explicits.clear();
+
+    let outcome = run_search(&site, &stats(), &request).unwrap();
+
+    let price_group = site.sent.borrow()[1]["query"]["stats"][0]["type"].clone();
+    assert_eq!((outcome.listings.len(), price_group), (3, "count".into()));
+}

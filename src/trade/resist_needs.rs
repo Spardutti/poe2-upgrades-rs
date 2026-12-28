@@ -22,13 +22,21 @@ pub fn resist_needs(yours: &BuildStats, emptied: &BuildStats) -> ResistNeeds {
 impl ResistNeeds {
     /// Templates of the capped resists: past the need, more of them is worth nothing.
     pub(super) fn settled(&self) -> Vec<String> {
-        let mut settled: Vec<String> = self
+        let capped: Vec<&str> = self
             .elements()
             .into_iter()
             .filter(|(_, _, need)| need.is_some())
-            .map(|(name, _, _)| format!("#% to {name} Resistance"))
+            .map(|(name, _, _)| name)
             .collect();
-        if settled.len() == self.elements().len() {
+        let mut settled: Vec<String> = capped
+            .iter()
+            .map(|name| format!("#% to {name} Resistance"))
+            .collect();
+        for (at, first) in capped.iter().enumerate() {
+            let pairs = capped[at + 1..].iter();
+            settled.extend(pairs.map(|second| format!("#% to {first} and {second} Resistances")));
+        }
+        if capped.len() == self.elements().len() {
             settled.push("#% to all Elemental Resistances".to_owned());
         }
         settled

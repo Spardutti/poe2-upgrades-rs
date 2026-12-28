@@ -49,6 +49,9 @@ fn capped_build_settles_every_element_and_the_all_resistances_line() {
             "#% to Fire Resistance",
             "#% to Cold Resistance",
             "#% to Lightning Resistance",
+            "#% to Fire and Cold Resistances",
+            "#% to Fire and Lightning Resistances",
+            "#% to Cold and Lightning Resistances",
             "#% to all Elemental Resistances",
         ]
     );
@@ -67,6 +70,7 @@ fn fire_1_below_cap_is_neither_needed_nor_settled() {
             vec![
                 "#% to Cold Resistance".to_owned(),
                 "#% to Lightning Resistance".to_owned(),
+                "#% to Cold and Lightning Resistances".to_owned(),
             ]
         )
     );

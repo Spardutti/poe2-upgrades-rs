@@ -109,7 +109,10 @@ fn query_for(
         Ranking::Likeness(weights) => weights,
         Ranking::Price => &no_rollable,
     };
-    let mods = weighed_mods(request, stats, weights);
+    let mut mods = weighed_mods(request, stats, weights);
+    if mods.mods.is_empty() && matches!(ranking, Ranking::Price) {
+        mods = weighed_mods(request, stats, &request.weights);
+    }
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }

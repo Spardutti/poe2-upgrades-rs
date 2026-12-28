@@ -15,7 +15,7 @@ pub enum TradeError {
     BadReply(#[from] serde_json::Error),
     #[error("searching for a {0} is not supported yet")]
     UnknownItemType(String),
-    #[error("none of the target item's mods match a trade mod")]
+    #[error("none of the mods this search starts from are on the trade site")]
     NoSearchableMods,
     #[error("{base} needs level {needs} and you are level {level}, so no listing can fit")]
     BaseAboveLevel {

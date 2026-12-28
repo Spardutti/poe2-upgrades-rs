@@ -129,3 +129,13 @@ fn r3_a_30_spirit_robe_with_30_free_must_keep_none() {
 fn r3_an_empty_slot_must_keep_none() {
     assert_eq!(spirit_to_keep(None, 0.0), None);
 }
+
+#[test]
+fn r3_spirit_from_a_rune_is_left_out_because_the_site_filter_cannot_see_it() {
+    let robe = SlotItem {
+        runes: vec!["+50 to Spirit".to_owned()],
+        ..armour(&["+61 to Spirit"])
+    };
+
+    assert_eq!(spirit_to_keep(Some(&robe), 0.0), Some(61.0));
+}

@@ -5,7 +5,8 @@ local type_of_slot = {
 
 local function wearable(base, level, stats)
 	local req, tags = base.req or {}, base.tags or {}
-	return not (base.hidden or tags.not_for_sale or tags.runeforged) and (req.level or 0) <= level
+	local loses_mods = base.implicit and base.implicit:match("%-%d+ %a+ Modifiers? allowed")
+	return not (loses_mods or base.hidden or tags.not_for_sale or tags.runeforged) and (req.level or 0) <= level
 		and (req.str or 0) <= (stats.Str or 0) and (req.dex or 0) <= (stats.Dex or 0) and (req.int or 0) <= (stats.Int or 0)
 end
 
