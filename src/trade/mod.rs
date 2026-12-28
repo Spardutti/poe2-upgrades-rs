@@ -6,6 +6,7 @@ mod charm_slots;
 mod client;
 mod currency_icons;
 mod error;
+mod granted_skills;
 mod hidden;
 mod hideout;
 mod http_reply;
@@ -46,6 +47,7 @@ pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board, build_
 pub use charm_slots::{CharmSlotChange, item_charm_slots};
 pub use client::{TradeApi, TradeClient};
 pub use error::TradeError;
+pub use granted_skills::drop_granted_skills;
 pub use hidden::HiddenCounts;
 pub use hideout::visit_hideout;
 pub use icon::{IconQuery, find_icon_url, icon_path};

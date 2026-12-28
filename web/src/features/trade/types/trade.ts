@@ -63,6 +63,7 @@ export interface TradeForm {
   sellers: Sellers;
   /** Boots only: search for at least your boots' movement speed. */
   keep_move_speed: boolean;
+  keep_skills: boolean;
   base: BaseMode;
   unique_mode: UniqueMode;
   /** A lower base the user agreed to search in place of the target's own. */

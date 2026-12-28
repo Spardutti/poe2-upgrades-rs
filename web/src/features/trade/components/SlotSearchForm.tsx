@@ -8,7 +8,7 @@ import { maxSpendProblem } from "../utils/maxSpend";
 import { requiredSkills } from "../utils/requiredSkills";
 import { EmptySlotCheckbox } from "./EmptySlotCheckbox";
 import { MustHaveField } from "./MustHaveField";
-import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SpeedCheckbox, UniqueField } from "./SearchFields";
+import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SkillsCheckbox, SpeedCheckbox, UniqueField } from "./SearchFields";
 import { SpiritField } from "./SpiritField";
 
 interface SlotSearchFormProps {
@@ -64,14 +64,10 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
               <MustHaveField label="Avoid" id="avoid" form={search.form} chosen={search.avoid} onChange={search.setAvoid} />
             </div>
           )}
-          {skills.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Every result will have this skill: <b className="font-semibold text-foreground">{skills.join(", ")}</b>
-            </p>
-          )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <SellerSwitch search={search} />
             {pair.slot === "Boots" && <SpeedCheckbox search={search} />}
+            {skills.length > 0 && <SkillsCheckbox search={search} skills={skills} />}
             <EmptySlotCheckbox pair={pair} search={search} />
             <Button type="submit" size="lg" className="ml-auto" disabled={isPending}>
               {isPending ? "Searching…" : "Search trade"}

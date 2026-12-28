@@ -14,6 +14,7 @@ fn form(slot: &str, spirit_needed: Option<f64>) -> TradeForm {
         currency: Currency::Exalted,
         sellers: Sellers::All,
         keep_move_speed: true,
+        keep_skills: true,
         base: BaseMode::Similar,
         unique_mode: UniqueMode::Copies,
         base_override: None,

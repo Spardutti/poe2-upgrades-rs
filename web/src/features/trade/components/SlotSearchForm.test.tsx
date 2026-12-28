@@ -9,8 +9,8 @@ import { SlotSearchForm } from "./SlotSearchForm";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefined), Channel: class {} }));
 
 const search: SlotSearch = {
-  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
-  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
+  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, keepSkills: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
+  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, keepSkills: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
   form: {} as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,
@@ -80,11 +80,11 @@ describe("SlotSearchForm", () => {
     expect(form("Gloves")).not.toContain("Movement speed");
   });
 
-  it("your robe's Heart of Ice shows as a skill every result will have", () => {
+  it("your robe's Heart of Ice gets a Keep checkbox", () => {
     const yours = item("Soul Salvation", { item_type: "Body Armour", explicits: ["Grants Skill: Heart of Ice"] });
     const pair: SlotPair = { slot: "Body Armour", target_slot: "Body Armour", yours, target: null, placement: "scored" };
     const html = renderToStaticMarkup(<SlotSearchForm leagues={[]} pair={pair} search={search} isPending={false} onSearch={() => undefined} />);
 
-    expect(html.replace(/<[^>]+>/g, "")).toContain("Every result will have this skill: Heart of Ice");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Keep Heart of Ice: every result must have it");
   });
 });

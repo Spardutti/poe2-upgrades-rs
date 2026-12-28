@@ -7,7 +7,7 @@ use poe2_upgrades::build::{
 use poe2_upgrades::pob::{BuildStats, PobWorker};
 use poe2_upgrades::trade::{
     BaseMode, Budget, Currency, ModWeights, Rates, ResistNeeds, SearchRequest, Sellers, UniqueMode,
-    price_cap, resist_needs, spirit_gap, swap_base,
+    drop_granted_skills, price_cap, resist_needs, spirit_gap, swap_base,
 };
 use serde::Deserialize;
 
@@ -25,6 +25,8 @@ pub struct TradeForm {
     pub currency: Currency,
     pub sellers: Sellers,
     pub keep_move_speed: bool,
+    /// Every listing must grant the skills the start item grants.
+    pub keep_skills: bool,
     pub base: BaseMode,
     pub unique_mode: UniqueMode,
     /// A lower base the user agreed to search in place of the target's own.
@@ -65,6 +67,9 @@ pub async fn read_form(
     let mut target = search_start(form, &current, worker).await?;
     if let Some(name) = &form.base_override {
         swap_base(&mut target, name).map_err(|e| e.to_string())?;
+    }
+    if !form.keep_skills {
+        drop_granted_skills(&mut target);
     }
     let request = SearchRequest {
         league: form.league.clone(),
