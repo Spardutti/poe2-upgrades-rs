@@ -1,12 +1,12 @@
 use super::avoid::without_avoided;
-use super::stat_index::ModKind;
-use super::target_mods::{TargetMod, TargetMods, line_value, read_target_mods};
+use super::stat_index::{ModKind, template};
+use super::target_mods::{TargetMod, TargetMods, is_skill_levels, line_value, read_target_mods};
 use super::{ModWeights, SearchRequest, StatIndex};
 use crate::pob::SlotItem;
 
 pub(crate) const MAX_SEARCH_MODS: usize = 10;
 
-/// The search mods without the avoided ones and the capped resists; those resists stay when nothing else is left.
+/// The search mods without the avoided ones, useless skill levels and capped resists; those resists stay when nothing else is left.
 pub(super) fn weighed_mods(
     request: &SearchRequest,
     stats: &StatIndex,
@@ -16,12 +16,21 @@ pub(super) fn weighed_mods(
         let target = without_avoided(&request.target, lines);
         search_mods(&target, stats, &weights.without(lines))
     };
-    let mods = without(&[request.avoid.clone(), request.resist_needs.settled()].concat());
+    let unwanted = [request.avoid.clone(), useless_levels(&request.weights)].concat();
+    let mods = without(&[unwanted.clone(), request.resist_needs.settled()].concat());
     if mods.mods.is_empty() {
-        without(&request.avoid)
+        without(&unwanted)
     } else {
         mods
     }
+}
+
+fn useless_levels(weights: &ModWeights) -> Vec<String> {
+    weights
+        .lines()
+        .filter(|(line, worth)| **worth == 0.0 && is_skill_levels(line))
+        .map(|(line, _)| template(line))
+        .collect()
 }
 
 /// The required and unweighed mods, then the item's own and the rollable lines by worth of one roll, 10 in all; no weights keep every own mod.

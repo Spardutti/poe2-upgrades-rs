@@ -87,7 +87,7 @@ pub(super) fn line_value(line: &str) -> Option<f64> {
 }
 
 /// "+3 to Level of all Spell Skills", "+2 to Level of all Fire Spell Skills".
-fn is_skill_levels(line: &str) -> bool {
+pub(super) fn is_skill_levels(line: &str) -> bool {
     line.contains(" to Level of all ") && line.ends_with(" Skills")
 }
 
