@@ -39,9 +39,9 @@ export function searchAndScore(form: TradeForm, onProgress: (progress: Progress)
   return invoke<SearchReply>("search_trade", { form, onProgress: channel });
 }
 
-/** One request per target item per app run; never rejects, and a failure is kept so Suspense can settle. */
+/** One request per slot of a pair of builds per app run; never rejects, and a failure is kept so Suspense can settle. */
 export function loadMustHaveOptions(form: TradeForm): Promise<MustHaveOptions> {
-  const key = JSON.stringify([form.target_code, form.target_item_set, form.target_slot, form.unique_mode, form.base_override]);
+  const key = JSON.stringify([form.current_code, form.slot, form.target_code, form.target_item_set, form.target_slot, form.unique_mode, form.base_override]);
   const cached = mustHaveOptions.get(key);
   if (cached) {
     return cached;

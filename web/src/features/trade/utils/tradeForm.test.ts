@@ -26,6 +26,7 @@ function bootsForm(baseOverride: string | null): TradeForm {
     currency: "exalted",
     sellers: "instant_buyout",
     keep_move_speed: true,
+    keep_skills: true,
     unique_mode: "copies",
     base: "any",
     base_override: baseOverride,

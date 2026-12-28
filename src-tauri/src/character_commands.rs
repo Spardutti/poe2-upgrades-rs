@@ -43,13 +43,16 @@ pub async fn compare_gear(
     let current = decode_export_code(&form.current_code)
         .map_err(|e| format!("your build: {e}"))?
         .with_resist_penalty(form.resist_penalty);
-    let target = read_target(&form.target_code, form.target_item_set.as_deref())?;
+    let target = read_optional_target(&form.target_code, form.target_item_set.as_deref())?;
     let yours = wait(worker.gear(current.clone()))
         .await
         .map_err(|e| format!("your build: {e}"))?;
-    let theirs = wait(worker.gear(target))
-        .await
-        .map_err(|e| format!("target build: {e}"))?;
+    let theirs = match target {
+        Some(target) => wait(worker.gear(target))
+            .await
+            .map_err(|e| format!("target build: {e}"))?,
+        None => Vec::new(),
+    };
     let pairs = pair_gear(yours, theirs);
     let _ = on_event.send(GearEvent::Pairs {
         pairs: pairs.clone(),
@@ -78,10 +81,21 @@ pub async fn compare_gear(
 }
 
 /// The target build switched to its chosen item set, when one is chosen.
-pub(crate) fn read_target(code: &str, item_set: Option<&str>) -> Result<BuildXml, String> {
+fn read_target(code: &str, item_set: Option<&str>) -> Result<BuildXml, String> {
     let xml = decode_export_code(code).map_err(|e| format!("target build: {e}"))?;
     match item_set {
         Some(id) => with_item_set(xml, id).map_err(|e| e.to_string()),
         None => Ok(xml),
     }
+}
+
+/// read_target, or None when the character has no target code.
+pub(crate) fn read_optional_target(
+    code: &str,
+    item_set: Option<&str>,
+) -> Result<Option<BuildXml>, String> {
+    if code.trim().is_empty() {
+        return Ok(None);
+    }
+    read_target(code, item_set).map(Some)
 }

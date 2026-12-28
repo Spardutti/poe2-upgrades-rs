@@ -1,0 +1,13 @@
+# rules: api-error-assert-needs-body assert-body-not-only-status assert-refusal-reason barrel-import comment-max-two-lines condvar-notify-all derive-debug-on-types error-hides-loaded-data export-doc-one-line field-error-as-toast no-as-any-in-tests no-comment-in-tiny-file no-file-header no-hardcoded-localhost no-mock-own-module no-python-file-header no-shape-only-assert one-reason-to-fail picker-checks-implicit-too query-data-without-states query-fn-passes-signal reset-in-before-each ruff/ANN001 ruff/ANN201 ruff/C901 ruff/PLR0913 ruff/PLR0915 ruff/PLR1702 show-server-error-reason tz-locale-needs-zone weak-assert-js weak-assert-py
+1 derive-debug-on-types src/pob/protocol.rs
+1 derive-debug-on-types src/trade/hideout_tests.rs
+1 derive-debug-on-types src/trade/icon_tests.rs
+1 derive-debug-on-types src/trade/search_tests.rs
+1 derive-debug-on-types src/trade/weight_cache_tests.rs
+1 no-comment-in-tiny-file src/trade/hideout.rs
+1 no-comment-in-tiny-file vite.config.ts
+1 no-comment-in-tiny-file web/src/features/trade/components/LosesResList.tsx
+1 no-comment-in-tiny-file web/src/features/upgrade/api/calculate.ts
+1 one-reason-to-fail web/src/features/gear/components/SlotTile.test.tsx
+1 one-reason-to-fail web/src/features/trade/utils/tradeForm.test.ts
+1 picker-checks-implicit-too src/trade/must_have.rs

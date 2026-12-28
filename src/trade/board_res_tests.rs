@@ -12,6 +12,7 @@ fn upgrade_with(ehp_pct: f64, res_points: f64, flags: Vec<ResistFlag>) -> Score 
         flags,
         attribute_flags: Vec::new(),
         slower: None,
+        charm_slots: None,
         losses: Vec::new(),
         totals: Vec::new(),
     }

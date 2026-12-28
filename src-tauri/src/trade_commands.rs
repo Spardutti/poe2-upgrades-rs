@@ -1,10 +1,11 @@
 use crate::login_commands::session_of;
 use crate::trade_form::{
-    TradeForm, boots_speed, check_budget, is_swap, min_spirit_for, read_form, scored_build,
-    spirit_gap_for, worn_stats,
+    TradeForm, check_budget, is_swap, read_form, resist_needs_for, scored_build, spirit_gap_for,
+    worn_stats,
 };
 use crate::trade_report::offer_or_error;
 use crate::trade_scoring::{Scoring, scored_reply};
+use crate::worn_item::{belt_charm_slots, boots_speed, min_spirit, read_worn};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     League, ModWeights, Progress, Rates, SearchReply, StatIndex, TradeClient, WeighJob,
@@ -83,7 +84,7 @@ pub async fn trade_leagues(state: State<'_, TradeState>) -> Result<Vec<League>, 
     blocking(move || client.leagues().map_err(|e| e.to_string())).await
 }
 
-/// Reads the target's item in form.slot with PoB, searches the trade site for lookalikes,
+/// Starts from your item in form.slot, searches the trade site for the mods worth most to your build,
 /// then scores each listing in the current build; a base above your level asks about a lower one.
 #[tauri::command]
 pub async fn search_trade(
@@ -97,9 +98,12 @@ pub async fn search_trade(
     let client = state.client.with_session(session_of(&app));
     let rates = ninja_rates(&client, &form.league).await;
     let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;
-    let your_speed = boots_speed(&form, &current, &worker).await?;
+    let your_item = read_worn(&form, &current, &worker).await?;
+    let your_speed = boots_speed(&form, &your_item);
     request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
-    request.min_spirit = min_spirit_for(&form, &current, &worker).await?;
+    let your_charm_slots = belt_charm_slots(&form, &your_item);
+    request.min_spirit = min_spirit(&form, &your_item);
+    request.resist_needs = resist_needs_for(&form, &current, &worker).await?;
     let spirit_gap = spirit_gap_for(&form, &current, &worker).await?;
     let scored = scored_build(&form, &current)?;
     let worn = worn_stats(&form, &current, &worker).await?;
@@ -131,6 +135,7 @@ pub async fn search_trade(
             form: &form,
             target: &request.target,
             your_speed,
+            your_charm_slots,
             rates: rates.as_ref(),
             spirit_gap,
             worn,

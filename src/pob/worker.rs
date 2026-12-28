@@ -18,6 +18,11 @@ enum Job {
         slot: String,
         reply: Sender<Result<Option<SlotItem>, PobError>>,
     },
+    PlainItem {
+        xml: BuildXml,
+        slot: String,
+        reply: Sender<Result<Option<SlotItem>, PobError>>,
+    },
     Gear {
         xml: BuildXml,
         reply: Sender<Result<Vec<GearSlot>, PobError>>,
@@ -83,6 +88,21 @@ impl PobWorker {
         answer
     }
 
+    /// Like calc, for PobProcess::plain_item.
+    pub fn plain_item(
+        &self,
+        xml: BuildXml,
+        slot: String,
+    ) -> Receiver<Result<Option<SlotItem>, PobError>> {
+        let (reply, answer) = mpsc::channel();
+        if let Err(failed) = self.jobs.send(Job::PlainItem { xml, slot, reply })
+            && let Job::PlainItem { reply, .. } = failed.0
+        {
+            let _ = reply.send(Err(PobError::WorkerGone));
+        }
+        answer
+    }
+
     /// Like calc, for PobProcess::gear.
     pub fn gear(&self, xml: BuildXml) -> Receiver<Result<Vec<GearSlot>, PobError>> {
         let (reply, answer) = mpsc::channel();
@@ -116,6 +136,9 @@ fn run_job(paths: &PobPaths, process: &mut Option<PobProcess>, job: Job) {
         }
         Job::SlotItem { xml, slot, reply } => {
             let _ = reply.send(with_pob(paths, process, |pob| pob.slot_item(&xml, &slot)));
+        }
+        Job::PlainItem { xml, slot, reply } => {
+            let _ = reply.send(with_pob(paths, process, |pob| pob.plain_item(&xml, &slot)));
         }
         Job::Gear { xml, reply } => {
             let _ = reply.send(with_pob(paths, process, |pob| pob.gear(&xml)));
@@ -152,6 +175,7 @@ impl std::fmt::Debug for Job {
             Job::Calc { xml, .. } => ("Calc", xml),
             Job::Trial { xml, .. } => ("Trial", xml),
             Job::SlotItem { xml, .. } => ("SlotItem", xml),
+            Job::PlainItem { xml, .. } => ("PlainItem", xml),
             Job::Gear { xml, .. } => ("Gear", xml),
             Job::SlotMods { .. } => return f.debug_struct("SlotMods").finish(),
         };

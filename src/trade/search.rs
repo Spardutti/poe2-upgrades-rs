@@ -2,8 +2,8 @@ use super::lower_base::lower_base;
 use super::plain_search::{plain_search, unseen};
 use super::query::{Query, build_query};
 use super::{
-    BaseMode, Listing, ModWeights, PriceCap, SearchIds, Sellers, Sort, StatIndex, TradeApi,
-    TradeError,
+    BaseMode, Listing, ModWeights, PriceCap, ResistNeeds, SearchIds, Sellers, Sort, StatIndex,
+    TradeApi, TradeError,
 };
 use crate::pob::{Rarity, SlotItem};
 use serde::Serialize;
@@ -27,6 +27,8 @@ pub struct SearchRequest {
     pub avoid: Vec<String>,
     /// Least spirit a listing must carry, summed over the site's spirit ids.
     pub min_spirit: Option<f64>,
+    /// Resistances a listing must carry to keep yours capped; those are never weighed.
+    pub resist_needs: ResistNeeds,
 }
 
 /// wait_secs is set when the site rate-limited the fetches; the listings hold what came back first.

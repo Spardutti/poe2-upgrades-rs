@@ -29,6 +29,8 @@ struct Request<'a> {
     resist_penalty: Option<u8>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     gear: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    plain: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     mods_for: Option<&'a str>,
 }
@@ -49,6 +51,7 @@ pub(crate) fn encode_request(xml: &BuildXml) -> String {
         slot: None,
         resist_penalty: pob_penalty(xml),
         gear: false,
+        plain: false,
         mods_for: None,
     };
     request.to_line()
@@ -62,6 +65,21 @@ pub(crate) fn encode_slot_item_request(xml: &BuildXml, slot: &str) -> String {
         slot: Some(slot),
         resist_penalty: None,
         gear: false,
+        plain: false,
+        mods_for: None,
+    };
+    request.to_line()
+}
+
+/// Asks the bridge for a plain base this character can wear in slot.
+pub(crate) fn encode_plain_item_request(xml: &BuildXml, slot: &str) -> String {
+    let request = Request {
+        xml: xml.as_str(),
+        item: None,
+        slot: Some(slot),
+        resist_penalty: None,
+        gear: false,
+        plain: true,
         mods_for: None,
     };
     request.to_line()
@@ -75,6 +93,7 @@ pub(crate) fn encode_trial_request(xml: &BuildXml, item: &ItemText) -> String {
         slot: None,
         resist_penalty: pob_penalty(xml),
         gear: false,
+        plain: false,
         mods_for: None,
     };
     request.to_line()
@@ -88,6 +107,7 @@ pub(crate) fn encode_slot_mods_request(item: &ItemText) -> String {
         slot: None,
         resist_penalty: None,
         gear: false,
+        plain: false,
         mods_for: Some(item.as_str()),
     };
     request.to_line()
@@ -101,6 +121,7 @@ pub(crate) fn encode_gear_request(xml: &BuildXml) -> String {
         slot: None,
         resist_penalty: None,
         gear: true,
+        plain: false,
         mods_for: None,
     };
     request.to_line()

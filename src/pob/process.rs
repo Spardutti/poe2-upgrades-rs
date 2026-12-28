@@ -1,6 +1,6 @@
 use super::protocol::{
-    Reply, encode_gear_request, encode_request, encode_slot_item_request, encode_slot_mods_request,
-    encode_trial_request, parse_reply,
+    Reply, encode_gear_request, encode_plain_item_request, encode_request,
+    encode_slot_item_request, encode_slot_mods_request, encode_trial_request, parse_reply,
 };
 use super::{BuildStats, GearSlot, ItemTrial, PobError, PobPaths, SlotItem};
 use crate::build::{BuildXml, ItemText};
@@ -69,6 +69,14 @@ impl PobProcess {
     /// The item the build wears in slot, e.g. "Ring 1"; None when the slot is empty.
     pub fn slot_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<SlotItem>, PobError> {
         match self.ask(&encode_slot_item_request(xml, slot), "the slot item")? {
+            Reply::SlotItem(item) => Ok(item),
+            other => Err(unexpected(other)),
+        }
+    }
+
+    /// A blank rare on the best base this character can wear in slot; None for weapons, flasks and charms.
+    pub fn plain_item(&mut self, xml: &BuildXml, slot: &str) -> Result<Option<SlotItem>, PobError> {
+        match self.ask(&encode_plain_item_request(xml, slot), "the plain item")? {
             Reply::SlotItem(item) => Ok(item),
             other => Err(unexpected(other)),
         }

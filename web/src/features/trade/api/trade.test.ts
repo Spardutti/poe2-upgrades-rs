@@ -48,3 +48,14 @@ test("a failed must-have list is kept, so a re-render does not ask PoB again", a
 
   expect(second).toEqual({ kind: "failed", message: "PoB failed" });
 });
+
+test("R1 the same target with a new current_code loads the mod list again", async () => {
+  invoke.mockResolvedValueOnce(["# to Spirit"]).mockResolvedValueOnce(["# to maximum Life"]);
+  const { loadMustHaveOptions } = await import("./trade");
+  const form = { current_code: "old", slot: "Body Armour", target_code: "t" } as TradeForm;
+
+  await loadMustHaveOptions(form);
+  const second = await loadMustHaveOptions({ ...form, current_code: "new" });
+
+  expect(second).toEqual({ kind: "ready", mods: ["# to maximum Life"] });
+});

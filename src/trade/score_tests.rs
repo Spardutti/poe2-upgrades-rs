@@ -165,6 +165,9 @@ fn unique_copy_in_the_wrong_slot_is_cant_score() {
     );
 }
 
+#[path = "score_charm_tests.rs"]
+mod charm;
+
 #[path = "score_speed_tests.rs"]
 mod speed;
 

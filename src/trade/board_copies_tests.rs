@@ -21,6 +21,7 @@ fn copy_losing_fire() -> Score {
         flags: vec![ResistFlag::DropsBelowCap(Element::Fire)],
         attribute_flags: Vec::new(),
         slower: None,
+        charm_slots: None,
         losses: vec![fire_drop()],
         totals: vec![fire_drop()],
     }

@@ -15,6 +15,7 @@ pub(crate) struct Scoring<'a> {
     pub form: &'a TradeForm,
     pub target: &'a SlotItem,
     pub your_speed: Option<f64>,
+    pub your_charm_slots: Option<u32>,
     pub rates: Option<&'a Rates>,
     pub spirit_gap: f64,
     pub worn: Option<BuildStats>,
@@ -32,6 +33,7 @@ pub(crate) fn scored_reply(
         slot: &scoring.form.slot,
         listings: std::mem::take(&mut found.listings),
         your_speed: scoring.your_speed,
+        your_charm_slots: scoring.your_charm_slots,
         mode: score_mode(scoring.target),
         worn: scoring.worn,
     };

@@ -13,6 +13,7 @@ fn upgrade(dps_pct: f64) -> Score {
         flags: Vec::new(),
         attribute_flags: Vec::new(),
         slower: None,
+        charm_slots: None,
         losses: Vec::new(),
         totals: Vec::new(),
     }
@@ -147,6 +148,7 @@ fn slower_upgrade(dps_pct: f64) -> Score {
         flags: Vec::new(),
         attribute_flags: Vec::new(),
         slower: Some(DROP),
+        charm_slots: None,
         losses: Vec::new(),
         totals: Vec::new(),
     }
@@ -173,4 +175,25 @@ fn slower_upgrade_at_dps_9_loses_best_dps_to_dps_3() {
     let board = build_board(scores, None, Currency::Exalted);
 
     assert_eq!(board.labels.best_dps, Some(1));
+}
+
+#[test]
+fn a_belt_with_fewer_charm_slots_keeps_best_dps_and_carries_the_change() {
+    let change = CharmSlotChange {
+        listing: 1,
+        yours: 2,
+    };
+    let mut belt = upgrade(9.0);
+    if let Score::Upgrade { charm_slots, .. } = &mut belt {
+        *charm_slots = Some(change);
+    }
+    let scores = vec![(listing("a"), upgrade(3.0)), (listing("b"), belt)];
+
+    let board = build_board(scores, None, Currency::Exalted);
+
+    let best = &board.upgrades[board.labels.best_dps.unwrap()];
+    assert_eq!(
+        (best.listing.id.as_str(), best.charm_slots),
+        ("b", Some(change))
+    );
 }

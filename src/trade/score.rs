@@ -1,4 +1,5 @@
 use super::Listing;
+use super::charm_slots::{CharmSlotChange, charm_slot_change};
 use super::item_text::listing_item_text;
 use super::move_speed::{SpeedDrop, speed_drop};
 use crate::build::{BuildXml, parse_item_text};
@@ -17,6 +18,7 @@ pub enum Score {
         flags: Vec<ResistFlag>,
         attribute_flags: Vec<AttributeFlag>,
         slower: Option<SpeedDrop>,
+        charm_slots: Option<CharmSlotChange>,
         /// Filled only for a copy of the target's unique.
         losses: Vec<StatChange>,
         /// Every stat before and after, for the totals the listing shows.
@@ -50,6 +52,8 @@ pub struct ScoreJob<'a> {
     pub listings: Vec<Listing>,
     /// Your boots' speed when the slot is Boots; None skips the speed check.
     pub your_speed: Option<f64>,
+    /// Your belt's charm slots when the slot is Belt; None skips the check.
+    pub your_charm_slots: Option<u32>,
     pub mode: ScoreMode,
     /// Your real build's stats when current has the slot emptied; None when current is your real build.
     pub worn: Option<BuildStats>,
@@ -82,6 +86,7 @@ pub fn score_listings(
     for listing in job.listings {
         let mut score = try_listing(&listing);
         mark_slower(&mut score, &listing, job.your_speed);
+        mark_charm_slots(&mut score, &listing, job.your_charm_slots);
         scored.push((listing, score));
         progress(Progress {
             scored: scored.len(),
@@ -94,6 +99,12 @@ pub fn score_listings(
 fn mark_slower(score: &mut Score, listing: &Listing, your_speed: Option<f64>) {
     if let Score::Upgrade { slower, .. } = score {
         *slower = your_speed.and_then(|yours| speed_drop(listing, yours));
+    }
+}
+
+fn mark_charm_slots(score: &mut Score, listing: &Listing, your_charm_slots: Option<u32>) {
+    if let Score::Upgrade { charm_slots, .. } = score {
+        *charm_slots = your_charm_slots.and_then(|yours| charm_slot_change(listing, yours));
     }
 }
 
@@ -115,6 +126,7 @@ fn score_of(trial: Result<ItemTrial, PobError>, slot: &str, worn: Option<&BuildS
         flags: resist_flags(&before, &after),
         attribute_flags: attribute_flags(&before, &after),
         slower: None,
+        charm_slots: None,
         losses: Vec::new(),
         totals,
     }
@@ -136,6 +148,7 @@ fn copy_score_of(
         flags: resist_flags(&before, &after),
         attribute_flags: attribute_flags(&before, &after),
         slower: None,
+        charm_slots: None,
         losses: losses(yours, &after),
         totals: stat_changes(yours, &after),
     }

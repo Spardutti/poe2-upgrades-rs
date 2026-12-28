@@ -13,6 +13,7 @@ export interface SlotSearchFields {
   currency: Currency;
   sellers: Sellers;
   keepMoveSpeed: boolean;
+  keepSkills: boolean;
   base: BaseMode;
   uniqueMode: UniqueMode;
   spiritNeeded: string;
@@ -35,6 +36,7 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [currency, setCurrency] = useState<Currency>("exalted");
   const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
+  const [keepSkills, setKeepSkills] = useState(true);
   const [base, setBase] = useState<BaseMode>("similar");
   const [uniqueMode, setUniqueMode] = useState<UniqueMode>("copies");
   const { mustHave, setMustHave } = useMustHave(character, pair.slot);
@@ -43,8 +45,8 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [spiritNeeded, setSpiritNeeded] = useState("");
   const [ignoreEquipped, setIgnoreEquipped] = useState(false);
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { league, max, currency, sellers, keepMoveSpeed, base, uniqueMode, spiritNeeded, ignoreEquipped };
-  const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
+  const fields = { league, max, currency, sellers, keepMoveSpeed, keepSkills, base, uniqueMode, spiritNeeded, ignoreEquipped };
+  const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, keepSkills: setKeepSkills, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
   const form = tradeForm({ character, pair, fields, mustHave, avoid });
   return { fields, set, form, mustHave, setMustHave, avoid, setAvoid, spirit };
 }
@@ -62,13 +64,14 @@ function tradeForm({ character, pair, fields, mustHave, avoid }: FormParts): Tra
     current_code: character.myCode,
     target_code: character.targetCode,
     slot: pair.slot,
-    target_slot: pair.target_slot,
+    target_slot: pair.target === null ? null : pair.target_slot,
     target_item_set: character.itemSet?.id ?? null,
     league: fields.league,
     budget: toBudget(fields.max, fields.currency),
     currency: fields.currency,
     sellers: fields.sellers,
     keep_move_speed: fields.keepMoveSpeed,
+    keep_skills: fields.keepSkills,
     base: fields.base,
     unique_mode: fields.uniqueMode,
     base_override: null,

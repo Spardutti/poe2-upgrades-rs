@@ -1,5 +1,6 @@
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
 import type { StatChange } from "../../upgrade/types/outcome";
+import type { CharmSlotChange } from "./charmSlots";
 import type { ListedReport } from "./listed";
 
 export const CURRENCIES = ["exalted", "divine", "chaos"] as const;
@@ -54,7 +55,7 @@ export interface TradeForm {
   current_code: string;
   target_code: string;
   slot: string;
-  target_slot: string;
+  target_slot: string | null;
   target_item_set: string | null;
   league: string;
   budget: Budget | null;
@@ -62,6 +63,7 @@ export interface TradeForm {
   sellers: Sellers;
   /** Boots only: search for at least your boots' movement speed. */
   keep_move_speed: boolean;
+  keep_skills: boolean;
   base: BaseMode;
   unique_mode: UniqueMode;
   /** A lower base the user agreed to search in place of the target's own. */
@@ -138,6 +140,7 @@ export interface ScoredListing {
   flags: ResistFlag[];
   attribute_flags: AttributeFlag[];
   slower: SpeedDrop | null;
+  charm_slots: CharmSlotChange | null;
   /** Filled only for a copy of the target's unique. */
   losses: StatChange[];
   /** Every stat before and after, as PoB scored the listing. */

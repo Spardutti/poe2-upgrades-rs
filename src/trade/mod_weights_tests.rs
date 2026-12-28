@@ -61,13 +61,14 @@ fn losing_10_pct_dps_from_a_40_life_line_weighs_0_25_per_point() {
 }
 
 #[test]
-fn losing_4_res_points_from_a_20_fire_res_line_weighs_0_1_per_point() {
+fn a_20_fire_res_line_weighs_only_the_ehp_it_adds() {
     let without = BuildStats {
         missing_fire_res: 72.0,
+        total_ehp: 4000.0,
         ..stats()
     };
 
-    assert_eq!(worth_per_point(&stats(), &without, Some(20.0)), 0.1);
+    assert_eq!(worth_per_point(&stats(), &without, Some(20.0)), 1.25);
 }
 
 #[test]

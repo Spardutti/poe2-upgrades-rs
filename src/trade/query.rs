@@ -1,9 +1,9 @@
-use super::avoid::{avoid_group, without_avoided};
+use super::avoid::avoid_group;
 use super::base_mode::defence_filters;
 use super::category::trade_category;
 use super::move_speed::speed_group;
 use super::price_cap::price_filter;
-use super::search_mods::search_mods;
+use super::search_mods::weighed_mods;
 use super::spirit_filter::spirit_group;
 use super::stat_groups::{count_group, must_have_groups, required_groups, weight_group};
 use super::target_mods::TargetMods;
@@ -109,14 +109,17 @@ fn query_for(
         Ranking::Likeness(weights) => weights,
         Ranking::Price => &no_rollable,
     };
-    let target = without_avoided(target, &request.avoid);
-    let mods = search_mods(&target, stats, &weights.without(&request.avoid));
+    let mut mods = weighed_mods(request, stats, weights);
+    if mods.mods.is_empty() && matches!(ranking, Ranking::Price) {
+        mods = weighed_mods(request, stats, &request.weights);
+    }
     if mods.mods.is_empty() {
         return Err(TradeError::NoSearchableMods);
     }
     let (mut groups, order) = rare_stats(&mods, request, ranking);
     let (must, missing) = must_carry_groups(request, stats);
     groups.extend(must);
+    groups.extend(request.resist_needs.group());
     query["stats"] = json!(groups);
     Ok(Query {
         body: json!({ "query": query, "sort": order }),

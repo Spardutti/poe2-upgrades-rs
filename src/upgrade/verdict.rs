@@ -18,10 +18,7 @@ pub enum Verdict {
     Shown { gain: Gain, flags: Vec<ResistFlag> },
 }
 
-const DPS_PER_EHP_LOST: f64 = 3.0;
-const EHP_PER_DPS_LOST: f64 = 10.0;
-
-/// Hides a swap that leaves spirit short or trades badly (1% EHP needs 3% DPS, 1% DPS needs 10% EHP); flags resist drops.
+/// Hides a swap that leaves spirit short or loses at least as many DPS and EHP percent as it gains; flags resist drops.
 pub fn judge(before: &BuildStats, after: &BuildStats) -> Verdict {
     let gain = Gain::between(before, after);
     match hide_reason(before, after, gain) {
@@ -52,18 +49,14 @@ fn bad_trade(
 ) -> Option<HideReason> {
     if dps_pct == 0.0 && ehp_pct == 0.0 {
         Some(HideReason::NotBetter)
-    } else if dps_pct < 0.0 && ehp_pct < 0.0 {
-        Some(bigger_drop(dps_pct, ehp_pct))
-    } else if ehp_pct < 0.0 && dps_pct < -ehp_pct * DPS_PER_EHP_LOST {
-        Some(HideReason::EhpLossTooBig)
-    } else if dps_pct < 0.0 && ehp_pct < -dps_pct * EHP_PER_DPS_LOST {
-        Some(HideReason::DpsLossTooBig)
-    } else {
+    } else if dps_pct + ehp_pct > 0.0 {
         None
+    } else {
+        Some(bigger_drop(dps_pct, ehp_pct))
     }
 }
 
-/// Both fell: blame the stat that dropped by the bigger percent; a tie blames EHP.
+/// Blames the stat that dropped by the bigger percent; a tie blames EHP.
 fn bigger_drop(dps_pct: f64, ehp_pct: f64) -> HideReason {
     if dps_pct < ehp_pct {
         HideReason::DpsLossTooBig

@@ -124,7 +124,7 @@ fn slot_fit(
 
 pub(super) fn worth_per_point(with: &BuildStats, without: &BuildStats, value: Option<f64>) -> f64 {
     let gain = Gain::between(without, with);
-    let worth = gain.dps_pct + gain.ehp_score();
+    let worth = gain.dps_pct + gain.ehp_pct;
     (worth / value.unwrap_or(1.0)).max(0.0)
 }
 

@@ -4,7 +4,7 @@ use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::must_have_choices;
 use tauri::{AppHandle, Manager, State};
 
-/// The mods that can roll on the target's item in form.slot, for the Must have picker.
+/// The mods that can roll on the item the search starts from, for the Must have picker.
 #[tauri::command]
 pub async fn must_have_options(
     form: TradeForm,

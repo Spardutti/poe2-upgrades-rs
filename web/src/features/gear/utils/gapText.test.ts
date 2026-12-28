@@ -12,7 +12,7 @@ describe("gapLine", () => {
     { gap: gain(2, -3), unique: true, line: "Target's item: +2% DPS, -3% EHP (unique)" },
     { gap: gain(0, 12.04), unique: false, line: "Target's item: +12% EHP, +0% DPS" },
     { gap: gain(0.25, 0), unique: false, line: "Target's item: +0.3% DPS, +0% EHP" },
-    { gap: { kind: "nothing_there" }, unique: false, line: "Nothing to gain here" },
+    { gap: { kind: "nothing_there" }, unique: false, line: "No target item to compare" },
     { gap: { kind: "unplaced", placement: "swap_only" }, unique: false, line: "PoB counts your main set only" },
     { gap: { kind: "unplaced", placement: "no_socket" }, unique: false, line: "No free jewel socket in your tree" },
     { gap: { kind: "cant_score", message: "PoB timed out" }, unique: false, line: "Can't compare: PoB timed out" },

@@ -90,3 +90,13 @@ export function SpeedCheckbox({ search }: { search: SlotSearch }): React.ReactNo
     </Label>
   );
 }
+
+export function SkillsCheckbox({ search, skills }: { search: SlotSearch; skills: string[] }): React.ReactNode {
+  const { fields, set } = search;
+  return (
+    <Label className="flex items-center gap-2.5 font-normal">
+      <Checkbox checked={fields.keepSkills} onCheckedChange={(on) => set.keepSkills(on)} />
+      {`Keep ${skills.join(", ")}: every result must have it`}
+    </Label>
+  );
+}

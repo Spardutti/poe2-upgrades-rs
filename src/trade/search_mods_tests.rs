@@ -94,7 +94,7 @@ fn plus_3_spell_levels_worth_0_stays_because_it_is_required() {
 }
 
 #[test]
-fn rollable_cold_res_worth_6_comes_before_rollable_mana_worth_2() {
+fn cold_res_worth_6_then_own_fire_res_worth_3_then_mana_worth_2() {
     let weights = weights(&[
         ("+30% to Fire Resistance", 0.1),
         ("+100 to maximum Mana", 0.02),
@@ -104,20 +104,20 @@ fn rollable_cold_res_worth_6_comes_before_rollable_mana_worth_2() {
     assert_eq!(
         lines(&ring(&["+30% to Fire Resistance"]), &weights),
         [
-            "+30% to Fire Resistance",
             "+40% to Cold Resistance",
+            "+30% to Fire Resistance",
             "+100 to maximum Mana"
         ]
     );
 }
 
 #[test]
-fn rollable_life_is_skipped_when_the_target_already_has_life() {
+fn own_life_and_rollable_life_search_once_as_the_139_top_roll() {
     let weights = weights(&[("+40 to maximum Life", 0.5), ("+139 to maximum Life", 0.5)]);
 
     assert_eq!(
         lines(&ring(&["+40 to maximum Life"]), &weights),
-        ["+40 to maximum Life"]
+        ["+139 to maximum Life"]
     );
 }
 
@@ -170,9 +170,9 @@ fn three_target_mods_and_12_rollable_lines_give_exactly_10_mods() {
     assert_eq!(
         &found[..4],
         [
-            "+30% to Fire Resistance",
-            "+40 to maximum Life",
             "+50 to maximum Mana",
+            "+40 to maximum Life",
+            "+30% to Fire Resistance",
             "+1 to Lima"
         ]
     );
@@ -194,3 +194,6 @@ fn a_normal_ring_with_no_mods_searches_its_best_rollable_lines() {
 
 #[path = "search_mods_implicit_tests.rs"]
 mod implicit;
+
+#[path = "search_mods_rank_tests.rs"]
+mod rank;

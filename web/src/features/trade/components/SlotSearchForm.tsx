@@ -5,9 +5,10 @@ import type { SlotPair } from "../../gear/types/gear";
 import type { SlotSearch } from "../hooks/useSlotSearch";
 import type { League } from "../types/trade";
 import { maxSpendProblem } from "../utils/maxSpend";
+import { requiredSkills } from "../utils/requiredSkills";
 import { EmptySlotCheckbox } from "./EmptySlotCheckbox";
 import { MustHaveField } from "./MustHaveField";
-import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SpeedCheckbox, UniqueField } from "./SearchFields";
+import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SkillsCheckbox, SpeedCheckbox, UniqueField } from "./SearchFields";
 import { SpiritField } from "./SpiritField";
 
 interface SlotSearchFormProps {
@@ -24,6 +25,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
   const [problem, setProblem] = useState<string | null>(null);
   const unique = pair.target?.rarity === "UNIQUE" ? pair.target.name : null;
   const rares = !unique || search.fields.uniqueMode === "rares";
+  const skills = rares ? requiredSkills(pair) : [];
   const submit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const found = maxSpendProblem(search.fields.max);
@@ -53,7 +55,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
             <MaxSpendField search={search} />
             {rares && <BaseField search={search} />}
             {rares && (
-              <SpiritField value={search.fields.spiritNeeded} onChange={search.set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD)} />
+              <SpiritField value={search.fields.spiritNeeded} onChange={search.set.spiritNeeded} form={search.form} pick={search.spirit.pick} showNeed={search.mustHave.includes(SPIRIT_MOD) && search.form.target_code.trim() !== ""} />
             )}
           </div>
           {rares && (
@@ -65,6 +67,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <SellerSwitch search={search} />
             {pair.slot === "Boots" && <SpeedCheckbox search={search} />}
+            {skills.length > 0 && <SkillsCheckbox search={search} skills={skills} />}
             <EmptySlotCheckbox pair={pair} search={search} />
             <Button type="submit" size="lg" className="ml-auto" disabled={isPending}>
               {isPending ? "Searching…" : "Search trade"}
