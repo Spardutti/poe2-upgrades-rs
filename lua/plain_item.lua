@@ -10,7 +10,20 @@ local function wearable(base, level, stats)
 		and (req.str or 0) <= (stats.Str or 0) and (req.dex or 0) <= (stats.Dex or 0) and (req.int or 0) <= (stats.Int or 0)
 end
 
-local function better(a, b)
+local function main_defence(stats)
+	local best, most = nil, 0
+	for name, amount in pairs({ Armour = stats.Armour, Evasion = stats.Evasion, ["Energy Shield"] = stats.EnergyShield }) do
+		if amount > most then
+			best, most = name, amount
+		end
+	end
+	return best
+end
+
+local function better(a, b, defence)
+	if (a.subType == defence) ~= (b.subType == defence) then
+		return a.subType == defence
+	end
 	local a_level, b_level = a.req and a.req.level or 0, b.req and b.req.level or 0
 	if a_level ~= b_level then
 		return a_level > b_level
@@ -19,9 +32,9 @@ local function better(a, b)
 end
 
 local function best_base(item_type, level, stats)
-	local best
+	local best, defence = nil, main_defence(stats)
 	for _, base in pairs(data.itemBases) do
-		if base.type == item_type and wearable(base, level, stats) and (not best or better(base, best)) then
+		if base.type == item_type and wearable(base, level, stats) and (not best or better(base, best, defence)) then
 			best = base
 		end
 	end

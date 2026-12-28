@@ -46,6 +46,7 @@ fn worn(line: &str) -> Worn {
     Worn {
         item: Some(item),
         spirit_free: 6.0,
+        spirit_free_emptied: None,
     }
 }
 
@@ -91,4 +92,24 @@ fn belt_charm_slots_reads_belts_only() {
 #[test]
 fn r4_a_blank_target_code_reads_as_no_target() {
     assert!(read_optional_target("  ", None).unwrap().is_none());
+}
+
+#[test]
+fn r3_dropping_a_30_spirit_skill_from_a_61_spirit_robe_asks_for_25() {
+    let robe = Worn {
+        spirit_free_emptied: Some(-25.0),
+        ..worn("+61 to Spirit")
+    };
+
+    assert_eq!(min_spirit(&form("Body Armour", None), &robe), Some(25.0));
+}
+
+#[test]
+fn r3_dropping_a_skill_that_held_all_the_robes_spirit_asks_for_none() {
+    let robe = Worn {
+        spirit_free_emptied: Some(0.0),
+        ..worn("+61 to Spirit")
+    };
+
+    assert_eq!(min_spirit(&form("Body Armour", None), &robe), None);
 }

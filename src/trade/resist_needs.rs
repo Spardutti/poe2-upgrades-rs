@@ -42,7 +42,7 @@ impl ResistNeeds {
         settled
     }
 
-    /// One group of the needed totals; the site adds up explicit, implicit and all-resistance lines.
+    /// One group of the needed totals; the site adds up explicit, implicit, rune and all-resistance lines.
     pub(super) fn group(&self) -> Option<Value> {
         let filters: Vec<Value> = self
             .elements()

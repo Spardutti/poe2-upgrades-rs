@@ -25,11 +25,13 @@ fn plain(slot: &str) -> Option<SlotItem> {
     plain_for(&fixture(), slot)
 }
 
-fn fixture_at_level_60() -> BuildXml {
+fn fixture_at_level_60(mods: &str) -> BuildXml {
     let level = character_level(&fixture()).unwrap();
     let xml = fixture()
         .as_str()
         .replacen(&format!("level=\"{level}\""), "level=\"60\"", 1);
+    let input = format!("title=\"Default\"><CustomModifierBlock>{mods}</CustomModifierBlock>");
+    let xml = xml.replacen("title=\"Default\">", &input, 1);
     let mut zipped = ZlibEncoder::new(Vec::new(), Compression::default());
     zipped.write_all(xml.as_bytes()).unwrap();
     decode_export_code(&URL_SAFE.encode(zipped.finish().unwrap())).unwrap()
@@ -68,10 +70,27 @@ fn r5_plain_item_for_weapon_2_is_none() {
 #[test]
 #[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
 fn r5_plain_amulet_at_level_60_is_not_the_absent_amulet_with_fewer_mods() {
-    let amulet = plain_for(&fixture_at_level_60(), "Amulet").unwrap();
+    let amulet = plain_for(&fixture_at_level_60(""), "Amulet").unwrap();
 
     assert_eq!(
         (amulet.item_type.as_str(), amulet.base.as_str()),
         ("Amulet", "Corona Amulet")
     );
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r5_plain_armour_for_an_es_build_with_200_of_every_attribute_is_all_es() {
+    let build = fixture_at_level_60("+200 to all Attributes");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let stats = PobProcess::start(&PobPaths::in_project(root))
+        .unwrap()
+        .calc(&build)
+        .unwrap();
+    assert!(stats.attributes.str >= 200, "{:?}", stats.attributes);
+
+    let kinds = ["Helmet", "Body Armour", "Gloves", "Boots"]
+        .map(|slot| plain_for(&build, slot).unwrap().sub_type.unwrap());
+
+    assert_eq!(kinds, ["Energy Shield"; 4]);
 }
