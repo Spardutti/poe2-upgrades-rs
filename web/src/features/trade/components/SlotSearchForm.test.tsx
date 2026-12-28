@@ -79,4 +79,12 @@ describe("SlotSearchForm", () => {
   it("the movement speed choice does not show for Gloves", () => {
     expect(form("Gloves")).not.toContain("Movement speed");
   });
+
+  it("your robe's Heart of Ice shows as a skill every result will have", () => {
+    const yours = item("Soul Salvation", { item_type: "Body Armour", explicits: ["Grants Skill: Heart of Ice"] });
+    const pair: SlotPair = { slot: "Body Armour", target_slot: "Body Armour", yours, target: null, placement: "scored" };
+    const html = renderToStaticMarkup(<SlotSearchForm leagues={[]} pair={pair} search={search} isPending={false} onSearch={() => undefined} />);
+
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Every result will have this skill: Heart of Ice");
+  });
 });

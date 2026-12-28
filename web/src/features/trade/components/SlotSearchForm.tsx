@@ -5,6 +5,7 @@ import type { SlotPair } from "../../gear/types/gear";
 import type { SlotSearch } from "../hooks/useSlotSearch";
 import type { League } from "../types/trade";
 import { maxSpendProblem } from "../utils/maxSpend";
+import { requiredSkills } from "../utils/requiredSkills";
 import { EmptySlotCheckbox } from "./EmptySlotCheckbox";
 import { MustHaveField } from "./MustHaveField";
 import { BaseField, LeagueField, MaxSpendField, SellerSwitch, SpeedCheckbox, UniqueField } from "./SearchFields";
@@ -24,6 +25,7 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
   const [problem, setProblem] = useState<string | null>(null);
   const unique = pair.target?.rarity === "UNIQUE" ? pair.target.name : null;
   const rares = !unique || search.fields.uniqueMode === "rares";
+  const skills = rares ? requiredSkills(pair) : [];
   const submit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const found = maxSpendProblem(search.fields.max);
@@ -61,6 +63,11 @@ export function SlotSearchForm({ leagues, pair, search, isPending, onSearch }: S
               <MustHaveField label="Must have" id="must" form={search.form} chosen={search.mustHave} onChange={search.setMustHave} />
               <MustHaveField label="Avoid" id="avoid" form={search.form} chosen={search.avoid} onChange={search.setAvoid} />
             </div>
+          )}
+          {skills.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Every result will have this skill: <b className="font-semibold text-foreground">{skills.join(", ")}</b>
+            </p>
           )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <SellerSwitch search={search} />

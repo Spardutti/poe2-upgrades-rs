@@ -21,9 +21,11 @@ fn main() -> Result<(), tauri::Error> {
     let trade = TradeState::new();
     let preload = trade.clone();
     std::thread::spawn(move || preload.stats());
-    tauri::Builder::default()
-        .plugin(tauri_plugin_window_state::Builder::default().build())
-        .manage(PobWorker::spawn(pob_paths))
+    let mut app = tauri::Builder::default();
+    if cfg!(not(debug_assertions)) {
+        app = app.plugin(tauri_plugin_window_state::Builder::default().build());
+    }
+    app.manage(PobWorker::spawn(pob_paths))
         .manage(trade)
         .invoke_handler(tauri::generate_handler![
             commands::summarize_build,
