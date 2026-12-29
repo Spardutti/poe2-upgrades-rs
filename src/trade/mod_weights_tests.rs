@@ -38,6 +38,7 @@ fn ring() -> SlotItem {
         item_type: "Ring".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: vec!["+20% to Cold Resistance".to_owned()],
         explicits: vec![
             "+40 to maximum Life".to_owned(),

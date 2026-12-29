@@ -8,9 +8,13 @@ pub(crate) fn listing_item_text(listing: &Listing) -> String {
     if listing.name != listing.base && matches!(listing.rarity.as_str(), "Rare" | "Unique") {
         lines.push(listing.base.clone());
     }
+    if listing.sockets > 0 {
+        lines.push(SEPARATOR.to_owned());
+        lines.push(format!("Sockets: {}", "S ".repeat(listing.sockets)));
+    }
     let sections = [
         (&listing.enchants, " (enchant)"),
-        (&listing.runes, " (rune)"),
+        (listing.counted_runes(), " (rune)"),
         (&listing.implicits, " (implicit)"),
         (&listing.explicits, ""),
     ];
@@ -71,6 +75,18 @@ mod tests {
             listing_item_text(&plain),
             "Rarity: Rare\nDusk Finger\nTopaz Ring\n--------\n+118 to maximum Life"
         );
+    }
+
+    #[test]
+    fn two_sockets_are_named_so_pob_does_not_raise_the_shown_rune_values_again() {
+        let socketed = Listing {
+            sockets: 2,
+            explicits: Vec::new(),
+            implicits: Vec::new(),
+            ..listing("a")
+        };
+
+        assert!(listing_item_text(&socketed).ends_with("Topaz Ring\n--------\nSockets: S S "));
     }
 
     #[test]

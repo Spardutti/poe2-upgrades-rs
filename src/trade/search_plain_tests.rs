@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "search_capped_tests.rs"]
+mod capped;
+
 const FIRE_RES: &str = "+30% to Fire Resistance";
 
 fn weighted() -> SearchRequest {

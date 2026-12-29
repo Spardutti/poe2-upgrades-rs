@@ -11,6 +11,8 @@ pub(crate) fn listing(id: &str) -> Listing {
         properties: Vec::new(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        your_runes: None,
+        sockets: 0,
         implicits: Vec::new(),
         explicits: Vec::new(),
         price: Some(Price {

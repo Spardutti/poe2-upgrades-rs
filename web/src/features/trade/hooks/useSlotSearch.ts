@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Character } from "../../characters/types/character";
 import type { SlotPair } from "../../gear/types/gear";
 import type { BaseMode, Currency, League, Sellers, TradeForm, UniqueMode } from "../types/trade";
+import { createCurrencyStore } from "../utils/currencyStore";
 import { toBudget } from "../utils/tradeForm";
 import { type Avoid, useAvoid } from "./useAvoid";
 import { type MustHave, useMustHave } from "./useMustHave";
@@ -29,11 +30,13 @@ export interface SlotSearch extends MustHave, Avoid {
   spirit: SpiritPicker;
 }
 
+const currencyStore = createCurrencyStore(localStorage);
+
 /** The drawer's search options; codes, item set and penalty come from the character, slots from the pair. */
 export function useSlotSearch(leagues: League[], character: Character, pair: SlotPair): SlotSearch {
   const [chosenLeague, setLeague] = useState("");
   const [max, setMax] = useState("");
-  const [currency, setCurrency] = useState<Currency>("exalted");
+  const currency = useSyncExternalStore(currencyStore.subscribe, currencyStore.read);
   const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
   const [keepSkills, setKeepSkills] = useState(true);
@@ -46,7 +49,7 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [ignoreEquipped, setIgnoreEquipped] = useState(false);
   const league = chosenLeague || (leagues[0]?.id ?? "");
   const fields = { league, max, currency, sellers, keepMoveSpeed, keepSkills, base, uniqueMode, spiritNeeded, ignoreEquipped };
-  const set = { league: setLeague, max: setMax, currency: setCurrency, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, keepSkills: setKeepSkills, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
+  const set = { league: setLeague, max: setMax, currency: currencyStore.save, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, keepSkills: setKeepSkills, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
   const form = tradeForm({ character, pair, fields, mustHave, avoid });
   return { fields, set, form, mustHave, setMustHave, avoid, setAvoid, spirit };
 }

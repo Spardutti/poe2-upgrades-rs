@@ -12,6 +12,7 @@ function upgrade(id: string): ScoredListing {
       properties: [],
       enchants: [],
       runes: [],
+      your_runes: null,
       implicits: [],
       explicits: [],
       price: null,

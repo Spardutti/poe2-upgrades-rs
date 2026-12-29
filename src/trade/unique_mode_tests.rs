@@ -12,6 +12,7 @@ fn belt(rarity: Rarity) -> SlotItem {
         item_type: "Belt".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: vec!["20% increased Stun Threshold".to_owned()],
         explicits: vec!["+40 to maximum Life".to_owned()],
         same_kind_bases: Vec::new(),

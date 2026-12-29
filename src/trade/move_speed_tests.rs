@@ -14,6 +14,7 @@ fn boots(explicits: &[&str]) -> SlotItem {
         item_type: "Boots".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
         same_kind_bases: Vec::new(),
@@ -85,4 +86,14 @@ fn speed_group_for_25_asks_for_the_total_speed_at_min_25() {
             "filters": [{ "id": "pseudo.pseudo_increased_movement_speed", "value": { "min": 25.0 } }]
         })
     );
+}
+
+#[test]
+fn boots_at_35_with_a_5_speed_rune_ask_a_listing_for_30() {
+    let worn = SlotItem {
+        runes: vec!["5% increased Movement Speed".to_owned()],
+        ..SlotItem::for_test("Doom Stride")
+    };
+
+    assert_eq!(speed_beyond_your_runes(35.0, &worn), 30.0);
 }

@@ -23,6 +23,7 @@ fn item(life_line: &str) -> SlotItem {
         item_type: "Ring".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: Vec::new(),
         explicits: vec![life_line.to_owned()],
         same_kind_bases: Vec::new(),

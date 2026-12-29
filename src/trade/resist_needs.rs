@@ -1,4 +1,4 @@
-use crate::pob::BuildStats;
+use crate::pob::{BuildStats, SlotItem};
 use serde_json::{Value, json};
 
 /// Per element you have capped, the percent a listing must carry to keep it so; None when it is not capped.
@@ -53,6 +53,18 @@ impl ResistNeeds {
         (!filters.is_empty()).then(|| json!({ "type": "and", "filters": filters }))
     }
 
+    /// Your runes go into the listing too, so it only has to bring the rest.
+    pub fn beyond_your_runes(self, worn: &SlotItem) -> Self {
+        let rest = |name: &str, need: Option<f64>| {
+            need.map(|need| (need - rune_resist(&worn.runes, name)).max(0.0))
+        };
+        Self {
+            fire: rest("Fire", self.fire),
+            cold: rest("Cold", self.cold),
+            lightning: rest("Lightning", self.lightning),
+        }
+    }
+
     #[cfg(test)]
     pub(super) const fn for_test(
         fire: Option<f64>,
@@ -77,6 +89,19 @@ impl ResistNeeds {
             ),
         ]
     }
+}
+
+fn rune_resist(runes: &[String], element: &str) -> f64 {
+    let own = format!("% to {element} Resistance");
+    runes
+        .iter()
+        .filter_map(|line| {
+            line.strip_suffix(&own)
+                .or_else(|| line.strip_suffix("% to all Elemental Resistances"))?
+                .parse::<f64>()
+                .ok()
+        })
+        .sum()
 }
 
 #[cfg(test)]

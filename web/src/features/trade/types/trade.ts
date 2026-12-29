@@ -40,6 +40,7 @@ export interface Listing {
   properties: string[];
   enchants: string[];
   runes: string[];
+  your_runes: string[] | null;
   implicits: string[];
   explicits: string[];
   price: Price | null;

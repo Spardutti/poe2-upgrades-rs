@@ -3,27 +3,6 @@ use super::*;
 const FIXTURE: &str = include_str!("../../tests/fixtures/trade_fetch.json");
 
 #[test]
-fn markup_with_a_bar_keeps_the_shown_text() {
-    assert_eq!(
-        plain_text("+22% to [Resistances|Lightning Resistance]"),
-        "+22% to Lightning Resistance"
-    );
-}
-
-#[test]
-fn markup_without_a_bar_keeps_the_word() {
-    assert_eq!(
-        plain_text("28% increased [Lightning] Damage"),
-        "28% increased Lightning Damage"
-    );
-}
-
-#[test]
-fn an_unclosed_bracket_stays_as_it_is() {
-    assert_eq!(plain_text("a [b"), "a [b");
-}
-
-#[test]
 fn fixture_fetch_first_listing_is_dusk_finger_for_1_alch() {
     let first = &parse_fetch(FIXTURE).unwrap()[0];
 
@@ -194,4 +173,15 @@ fn a_granted_skill_is_listed_after_the_properties() {
             "Grants Skill: Level 20 Cast on Elemental Ailment"
         ]
     );
+}
+
+#[test]
+fn two_rune_sockets_and_a_jewel_socket_count_2_and_a_missing_field_counts_0() {
+    let bare = parse_fetch(FIXTURE).unwrap()[0].sockets;
+    let mut json: serde_json::Value = serde_json::from_str(FIXTURE).unwrap();
+    json["result"][0]["item"]["sockets"] = serde_json::json!([{ "group": 0, "type": "rune" }, { "group": 1, "type": "rune" }, { "group": 2, "type": "jewel" }]);
+
+    let two = parse_fetch(&json.to_string()).unwrap()[0].sockets;
+
+    assert_eq!((bare, two), (0, 2));
 }

@@ -46,6 +46,7 @@ pub(crate) fn search_mods(
     let (mut mods, own): (Vec<_>, Vec<_>) = read
         .mods
         .into_iter()
+        .map(|m| levels_optional_when_weighed(m, weights))
         .partition(|m| m.required || weights.per_point(&m.line).is_none());
     let rollable = weights
         .lines()
@@ -57,6 +58,15 @@ pub(crate) fn search_mods(
     TargetMods {
         mods,
         skipped: read.skipped,
+    }
+}
+
+/// +4 to all spells can beat +5 to cold spells, so levels with a known worth compete by score.
+fn levels_optional_when_weighed(found: TargetMod, weights: &ModWeights) -> TargetMod {
+    let weighed = is_skill_levels(&found.line) && weights.per_point(&found.line).is_some();
+    TargetMod {
+        required: found.required && !weighed,
+        ..found
     }
 }
 

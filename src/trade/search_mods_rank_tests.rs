@@ -34,10 +34,22 @@ fn r2_own_life_worth_20_comes_first_and_pushes_out_the_last_rollable_line() {
 }
 
 #[test]
-fn r2_a_required_spell_level_line_worth_0_keeps_its_place_among_10_better_lines() {
+fn r2_spell_levels_worth_0_are_left_out_by_10_better_lines() {
     let levels = "+3 to Level of all Spell Skills";
 
     let found = found_with(levels, 0.0);
 
-    assert_eq!((found[0].as_str(), found.len()), (levels, 10));
+    assert_eq!(
+        (found.len(), found.contains(&levels.to_owned())),
+        (10, false)
+    );
+}
+
+#[test]
+fn spell_levels_with_no_known_worth_stay_required() {
+    let levels = "+3 to Level of all Spell Skills";
+
+    let mods = search_mods(&ring(&[levels]), &stats(), &weights(&[(LIFE, 0.5)])).mods;
+
+    assert_eq!((mods[0].line.as_str(), mods[0].required), (levels, true));
 }
