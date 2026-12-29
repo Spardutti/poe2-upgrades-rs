@@ -124,50 +124,22 @@ fn a_capped_search_with_no_weights_is_kept() {
 }
 
 #[test]
-fn thousands_above_your_score_raise_the_floor_by_20_percent_until_the_cap_is_cleared() {
+fn a_fire_res_30_ring_still_scores_60_when_the_search_weighs_the_45_top_roll() {
+    let mut request = weighted();
+    request.weights = serde_json::from_value(serde_json::json!({
+        "+30% to Fire Resistance": 2.0, "+45% to Fire Resistance": 2.0
+    }))
+    .unwrap();
     let site = FakeSite::new(vec![
         found_as("capped", 100, 2000),
-        found_as("own", 100, 2000),
-        found_as("at120", 100, 2000),
-        found_as("at144", 100, 700),
+        found_as("floored", 100, 100),
         no_plain(),
     ]);
 
-    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
+    run_search(&site, &stats(), &request).unwrap();
 
-    assert_eq!(outcome.query_id, "at144");
-    assert_eq!(
-        floors_sent(&site),
-        vec![None, Some(60.0), Some(72.0), Some(86.4), None]
-    );
+    assert_eq!(floors_sent(&site)[1], Some(WORN_FIRE_RES_30_AT_2_A_POINT));
 }
 
-#[test]
-fn a_raised_floor_that_finds_nothing_keeps_the_search_below_it() {
-    let site = FakeSite::new(vec![
-        found_as("capped", 100, 2000),
-        found_as("own", 100, 2000),
-        found_as("at120", 0, 0),
-        no_plain(),
-    ]);
-
-    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
-
-    assert_eq!(outcome.query_id, "own");
-}
-
-#[test]
-fn a_floor_still_capped_after_3_raises_keeps_the_highest_one() {
-    let site = FakeSite::new(vec![
-        found_as("capped", 100, 2000),
-        found_as("own", 100, 2000),
-        found_as("raise1", 100, 2000),
-        found_as("raise2", 100, 2000),
-        found_as("raise3", 100, 2000),
-        no_plain(),
-    ]);
-
-    let outcome = run_search(&site, &stats(), &weighted()).unwrap();
-
-    assert_eq!(outcome.query_id, "raise3");
-}
+#[path = "search_raised_tests.rs"]
+mod raised;

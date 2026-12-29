@@ -43,6 +43,14 @@ pub struct SearchOutcome {
     pub wait_secs: Option<u64>,
 }
 
+#[derive(Debug)]
+struct Found {
+    query: Query,
+    sort: Sort,
+    ids: SearchIds,
+    wait_secs: Option<u64>,
+}
+
 /// Likeness first, Price after TooComplex (a unique goes straight to Price); fetches up to 100 in tens.
 pub fn run_search(
     api: &impl TradeApi,
@@ -50,7 +58,12 @@ pub fn run_search(
     request: &SearchRequest,
 ) -> Result<SearchOutcome, TradeError> {
     check_base_level(request)?;
-    let (query, sort, found) = search(api, stats, request)?;
+    let Found {
+        query,
+        sort,
+        ids: found,
+        wait_secs: floor_wait,
+    } = search(api, stats, request)?;
     check_found_some(request, &found)?;
     let (listings, wait_secs) = fetch_all(api, &found)?;
     let mut outcome = SearchOutcome {
@@ -59,9 +72,9 @@ pub fn run_search(
         total: found.total,
         sort,
         skipped_mods: query.skipped,
-        wait_secs,
+        wait_secs: wait_secs.or(floor_wait),
     };
-    if sort == Sort::Likeness && wait_secs.is_none() && !request.weights.is_empty() {
+    if sort == Sort::Likeness && outcome.wait_secs.is_none() && !request.weights.is_empty() {
         let plain = plain_search(api, stats, request).map(|ids| unseen(ids, &found));
         add_plain(api, plain, &mut outcome);
     }
@@ -117,21 +130,31 @@ fn search(
     api: &impl TradeApi,
     stats: &StatIndex,
     request: &SearchRequest,
-) -> Result<(Query, Sort, SearchIds), TradeError> {
+) -> Result<Found, TradeError> {
     if request.target.rarity != Rarity::Unique {
         let query = build_query(request, stats, Sort::Likeness)?;
         match api.search(&request.league, &query.body) {
             Ok(found) => {
-                let found = past_site_cap(api, stats, request, &query.body, found)?;
-                return Ok((query, Sort::Likeness, found));
+                let (ids, wait_secs) = past_site_cap(api, stats, request, &query.body, found);
+                return Ok(Found {
+                    query,
+                    sort: Sort::Likeness,
+                    ids,
+                    wait_secs,
+                });
             }
             Err(TradeError::TooComplex) => {}
             Err(error) => return Err(error),
         }
     }
     let query = build_query(request, stats, Sort::Price)?;
-    let found = api.search(&request.league, &query.body)?;
-    Ok((query, Sort::Price, found))
+    let ids = api.search(&request.league, &query.body)?;
+    Ok(Found {
+        query,
+        sort: Sort::Price,
+        ids,
+        wait_secs: None,
+    })
 }
 
 fn fetch_all(
