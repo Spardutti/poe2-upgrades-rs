@@ -87,3 +87,13 @@ fn speed_group_for_25_asks_for_the_total_speed_at_min_25() {
         })
     );
 }
+
+#[test]
+fn boots_at_35_with_a_5_speed_rune_ask_a_listing_for_30() {
+    let worn = SlotItem {
+        runes: vec!["5% increased Movement Speed".to_owned()],
+        ..SlotItem::for_test("Doom Stride")
+    };
+
+    assert_eq!(speed_beyond_your_runes(35.0, &worn), 30.0);
+}

@@ -176,11 +176,10 @@ fn a_granted_skill_is_listed_after_the_properties() {
 }
 
 #[test]
-fn a_listing_with_two_sockets_counts_2_and_one_without_the_field_counts_0() {
+fn two_rune_sockets_and_a_jewel_socket_count_2_and_a_missing_field_counts_0() {
     let bare = parse_fetch(FIXTURE).unwrap()[0].sockets;
     let mut json: serde_json::Value = serde_json::from_str(FIXTURE).unwrap();
-    json["result"][0]["item"]["sockets"] =
-        serde_json::json!([{ "group": 0, "type": "rune" }, { "group": 1, "type": "rune" }]);
+    json["result"][0]["item"]["sockets"] = serde_json::json!([{ "group": 0, "type": "rune" }, { "group": 1, "type": "rune" }, { "group": 2, "type": "jewel" }]);
 
     let two = parse_fetch(&json.to_string()).unwrap()[0].sockets;
 

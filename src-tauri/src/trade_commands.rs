@@ -9,8 +9,8 @@ use crate::worn_item::{belt_charm_slots, boots_speed, min_spirit, read_worn};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     League, ModWeights, Progress, Rates, SearchReply, StatIndex, TradeClient, WeighJob,
-    WeightCache, count_your_runes, listed_report, run_search, visit_hideout as travel, weigh_mods,
-    within_cap,
+    WeightCache, count_your_runes, listed_report, run_search, speed_beyond_your_runes,
+    visit_hideout as travel, weigh_mods, within_cap, worn_with_runes,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -101,10 +101,14 @@ pub async fn search_trade(
     let (current, mut request) = read_form(&form, &worker, rates.as_ref()).await?;
     let your_item = read_worn(&form, &current, &worker).await?;
     let your_speed = boots_speed(&form, &your_item);
-    request.min_move_speed = your_speed.filter(|speed| form.keep_move_speed && *speed > 0.0);
+    let runed = worn_with_runes(your_item.item.as_ref(), &request.target.item_type);
+    request.min_move_speed = your_speed
+        .map(|speed| runed.map_or(speed, |worn| speed_beyond_your_runes(speed, worn)))
+        .filter(|speed| form.keep_move_speed && *speed > 0.0);
     let your_charm_slots = belt_charm_slots(&form, &your_item);
     request.min_spirit = min_spirit(&form, &your_item);
-    request.resist_needs = resist_needs_for(&form, &current, &worker).await?;
+    let needs = resist_needs_for(&form, &current, &worker).await?;
+    request.resist_needs = runed.map_or(needs, |worn| needs.beyond_your_runes(worn));
     let spirit_gap = spirit_gap_for(&form, &current, &worker).await?;
     let scored = scored_build(&form, &current)?;
     let worn = worn_stats(&form, &current, &worker).await?;

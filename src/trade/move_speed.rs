@@ -24,6 +24,11 @@ pub fn item_move_speed(item: &SlotItem) -> f64 {
     )
 }
 
+/// Your runes go into the listing too, so it only has to bring the rest.
+pub fn speed_beyond_your_runes(yours: f64, worn: &SlotItem) -> f64 {
+    yours - sum_speed(worn.runes.iter())
+}
+
 pub(crate) fn listing_move_speed(listing: &Listing) -> f64 {
     sum_speed(
         listing

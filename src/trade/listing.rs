@@ -82,7 +82,7 @@ struct Item {
     #[serde(default)]
     rune_mods: Vec<Mod>,
     #[serde(default)]
-    sockets: Vec<serde::de::IgnoredAny>,
+    sockets: Vec<Socket>,
     #[serde(default)]
     implicit_mods: Vec<Mod>,
     #[serde(default)]
@@ -91,6 +91,12 @@ struct Item {
     fractured_mods: Vec<Mod>,
     #[serde(default)]
     desecrated_mods: Vec<Mod>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Socket {
+    #[serde(rename = "type", default)]
+    kind: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -122,7 +128,7 @@ fn listing(entry: Entry) -> Listing {
         enchants: lines(item.enchant_mods),
         runes: lines(item.rune_mods),
         your_runes: None,
-        sockets: item.sockets.len(),
+        sockets: item.sockets.iter().filter(|s| s.kind != "jewel").count(),
         name: if item.name.is_empty() {
             item.type_line
         } else {

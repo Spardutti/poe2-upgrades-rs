@@ -82,3 +82,29 @@ fn item_that_adds_no_needed_resistance_asks_for_no_group() {
 
     assert_eq!(needs.group(), None);
 }
+
+#[test]
+fn your_20_fire_and_5_all_res_runes_lower_a_40_fire_and_7_cold_need_to_15_and_2() {
+    let mut worn = SlotItem::for_test("Soul Salvation");
+    worn.runes = vec![
+        "+20% to Fire Resistance".to_owned(),
+        "+5% to all Elemental Resistances".to_owned(),
+    ];
+
+    let needs = ResistNeeds::for_test(Some(40.0), Some(7.0), None).beyond_your_runes(&worn);
+
+    assert_eq!(needs, ResistNeeds::for_test(Some(15.0), Some(2.0), None));
+}
+
+#[test]
+fn a_20_fire_rune_over_a_need_of_12_asks_for_no_group_and_stays_settled() {
+    let mut worn = SlotItem::for_test("Soul Salvation");
+    worn.runes = vec!["+20% to Fire Resistance".to_owned()];
+
+    let needs = ResistNeeds::for_test(Some(12.0), None, None).beyond_your_runes(&worn);
+
+    assert_eq!(
+        (needs.group(), needs.settled()),
+        (None, vec!["#% to Fire Resistance".to_owned()])
+    );
+}

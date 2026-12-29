@@ -7,9 +7,15 @@ impl Listing {
     }
 }
 
+pub fn worn_with_runes<'a>(
+    worn: Option<&'a SlotItem>,
+    searched_type: &str,
+) -> Option<&'a SlotItem> {
+    worn.filter(|item| !item.runes.is_empty() && item.item_type == searched_type)
+}
+
 pub fn count_your_runes(listings: &mut [Listing], worn: Option<&SlotItem>, searched_type: &str) {
-    let Some(worn) = worn.filter(|item| !item.runes.is_empty() && item.item_type == searched_type)
-    else {
+    let Some(worn) = worn_with_runes(worn, searched_type) else {
         return;
     };
     for listing in listings {
