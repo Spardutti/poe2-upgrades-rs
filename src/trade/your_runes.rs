@@ -7,11 +7,30 @@ impl Listing {
     }
 }
 
+/// Its rune lines show raised values another item would not give.
+fn raises_its_runes(item: &SlotItem) -> bool {
+    item.explicits
+        .iter()
+        .any(|line| line.ends_with("increased effect of Socketed Augment Items"))
+}
+
+/// The site and PoB wrap Bonded lines differently, and each has its own order.
+fn main_lines(runes: &[String]) -> Vec<&String> {
+    let mut lines: Vec<&String> = runes
+        .iter()
+        .filter(|line| !line.starts_with("Bonded: "))
+        .collect();
+    lines.sort();
+    lines
+}
+
 pub fn worn_with_runes<'a>(
     worn: Option<&'a SlotItem>,
     searched_type: &str,
 ) -> Option<&'a SlotItem> {
-    worn.filter(|item| !item.runes.is_empty() && item.item_type == searched_type)
+    worn.filter(|item| {
+        !item.runes.is_empty() && item.item_type == searched_type && !raises_its_runes(item)
+    })
 }
 
 pub fn count_your_runes(listings: &mut [Listing], worn: Option<&SlotItem>, searched_type: &str) {
@@ -19,7 +38,8 @@ pub fn count_your_runes(listings: &mut [Listing], worn: Option<&SlotItem>, searc
         return;
     };
     for listing in listings {
-        if listing.sockets >= worn.sockets && listing.runes != worn.runes {
+        if listing.sockets >= worn.sockets && main_lines(&listing.runes) != main_lines(&worn.runes)
+        {
             listing.your_runes = Some(worn.runes.clone());
         }
     }

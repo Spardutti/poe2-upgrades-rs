@@ -71,6 +71,40 @@ fn a_listing_that_already_has_your_runes_is_not_marked() {
 }
 
 #[test]
+fn the_same_runes_in_another_order_are_not_marked() {
+    let both = [YOURS.to_owned(), ITS_OWN.to_owned()];
+    let mut worn = worn_staff();
+    worn.runes = both.to_vec();
+    let mut listings = [staff_with(2)];
+    listings[0].runes = both.into_iter().rev().collect();
+
+    count_your_runes(&mut listings, Some(&worn), "Staff");
+
+    assert_eq!(listings[0].your_runes, None);
+}
+
+#[test]
+fn a_bonded_line_the_site_wraps_differently_does_not_mark_the_same_rune() {
+    let mut worn = worn_staff();
+    worn.runes
+        .extend(["Bonded: gain an".to_owned(), "Bonded: Infusion".to_owned()]);
+    let mut listings = [staff_with(2)];
+    listings[0].runes = vec![YOURS.to_owned(), "Bonded: gain an\nInfusion".to_owned()];
+
+    count_your_runes(&mut listings, Some(&worn), "Staff");
+
+    assert_eq!(listings[0].your_runes, None);
+}
+
+#[test]
+fn a_worn_staff_that_raises_its_runes_does_not_lend_them() {
+    let mut worn = worn_staff();
+    worn.explicits = vec!["60% increased effect of Socketed Augment Items".to_owned()];
+
+    assert_eq!(counted(2, Some(&worn), "Staff"), [ITS_OWN]);
+}
+
+#[test]
 fn path_of_building_gets_your_rune_and_the_listing_keeps_showing_its_own() {
     let mut listings = [staff_with(2)];
 
