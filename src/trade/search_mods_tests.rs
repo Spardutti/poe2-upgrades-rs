@@ -83,14 +83,13 @@ fn life_worth_0_on_a_ci_build_is_dropped_and_fire_res_stays() {
 }
 
 #[test]
-fn plus_3_spell_levels_worth_0_stays_because_it_is_required() {
+fn plus_3_spell_levels_with_a_known_worth_are_wanted_but_not_required() {
     let target = ring(&["+3 to Level of all Spell Skills"]);
-    let weights = weights(&[("+3 to Level of all Spell Skills", 0.0)]);
+    let weights = weights(&[("+3 to Level of all Spell Skills", 16.0)]);
 
-    assert_eq!(
-        lines(&target, &weights),
-        ["+3 to Level of all Spell Skills"]
-    );
+    let mods = search_mods(&target, &stats(), &weights).mods;
+
+    assert_eq!((mods.len(), mods[0].required), (1, false));
 }
 
 #[test]
