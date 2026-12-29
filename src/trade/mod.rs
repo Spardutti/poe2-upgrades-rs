@@ -28,6 +28,7 @@ mod reply;
 mod resist_needs;
 mod rollable_weights;
 mod score;
+mod score_floor;
 mod search;
 mod search_mods;
 mod session;

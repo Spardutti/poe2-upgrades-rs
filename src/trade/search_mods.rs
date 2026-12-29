@@ -89,7 +89,7 @@ fn best_mods(
 }
 
 /// The target's implicits are weighed too; looked up as explicits they would search twice.
-fn is_own_line(target: &SlotItem, line: &str) -> bool {
+pub(super) fn is_own_line(target: &SlotItem, line: &str) -> bool {
     target
         .implicits
         .iter()

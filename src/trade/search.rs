@@ -1,6 +1,7 @@
 use super::lower_base::lower_base;
 use super::plain_search::{plain_search, unseen};
 use super::query::{Query, build_query};
+use super::score_floor::past_site_cap;
 use super::{
     BaseMode, Listing, ModWeights, PriceCap, ResistNeeds, SearchIds, Sellers, Sort, StatIndex,
     TradeApi, TradeError,
@@ -120,7 +121,10 @@ fn search(
     if request.target.rarity != Rarity::Unique {
         let query = build_query(request, stats, Sort::Likeness)?;
         match api.search(&request.league, &query.body) {
-            Ok(found) => return Ok((query, Sort::Likeness, found)),
+            Ok(found) => {
+                let found = past_site_cap(api, stats, request, &query.body, found)?;
+                return Ok((query, Sort::Likeness, found));
+            }
             Err(TradeError::TooComplex) => {}
             Err(error) => return Err(error),
         }
