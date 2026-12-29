@@ -1,9 +1,9 @@
 use super::*;
 use crate::pob::protocol::{Reply, parse_reply};
 
-const GALE_LOOP: &str = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","enchants":[],"runes":[],"implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"],"same_kind_bases":[{"name":"Ruby Ring","level":8}],"item_level":81,"defences":{"armour":0,"evasion":0,"energy_shield":0},"requirements":{"level":45,"str":0,"dex":0,"int":31}}}"#;
+const GALE_LOOP: &str = r#"{"slot_item":{"rarity":"RARE","name":"Gale Loop","base":"Sapphire Ring","base_level":12,"item_type":"Ring","enchants":[],"runes":[],"sockets":2,"implicits":["+25% to Cold Resistance"],"explicits":["+30% to Fire Resistance"],"same_kind_bases":[{"name":"Ruby Ring","level":8}],"item_level":81,"defences":{"armour":0,"evasion":0,"energy_shield":0},"requirements":{"level":45,"str":0,"dex":0,"int":31}}}"#;
 
-const DOOM_STRIDE: &str = r#"{"slot_item":{"rarity":"RARE","name":"Doom Stride","base":"Flax Sandals","base_level":5,"item_type":"Boots","enchants":[],"runes":[],"implicits":[],"explicits":[],"same_kind_bases":[],"sub_type":"Evasion/Energy Shield","item_level":70,"defences":{"armour":0,"evasion":112,"energy_shield":46},"requirements":{"level":52,"str":0,"dex":28,"int":0}}}"#;
+const DOOM_STRIDE: &str = r#"{"slot_item":{"rarity":"RARE","name":"Doom Stride","base":"Flax Sandals","base_level":5,"item_type":"Boots","enchants":[],"runes":[],"sockets":2,"implicits":[],"explicits":[],"same_kind_bases":[],"sub_type":"Evasion/Energy Shield","item_level":70,"defences":{"armour":0,"evasion":112,"energy_shield":46},"requirements":{"level":52,"str":0,"dex":28,"int":0}}}"#;
 
 fn parsed(line: &str) -> SlotItem {
     match parse_reply(line).unwrap() {
@@ -22,6 +22,7 @@ fn parses_slot_item_reply_rare_gale_loop_with_its_fire_res_line() {
         item_type: "Ring".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 2,
         implicits: vec!["+25% to Cold Resistance".to_owned()],
         explicits: vec!["+30% to Fire Resistance".to_owned()],
         same_kind_bases: vec![BaseChoice {

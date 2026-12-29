@@ -36,6 +36,7 @@ fn ring(explicits: &[&str]) -> SlotItem {
         item_type: "Ring".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: Vec::new(),
         explicits: explicits.iter().map(|line| (*line).to_owned()).collect(),
         same_kind_bases: Vec::new(),

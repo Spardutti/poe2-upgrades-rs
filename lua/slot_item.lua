@@ -47,6 +47,7 @@ return function(dkjson, same_kind_bases)
 			item_type = item_type_of(item),
 			enchants = rolled_lines(item.enchantModLines),
 			runes = rolled_lines(item.runeModLines),
+			sockets = item.itemSocketCount or 0,
 			implicits = rolled_lines(item.implicitModLines),
 			explicits = rolled_lines(item.explicitModLines),
 			same_kind_bases = same_kind_bases(item),

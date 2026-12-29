@@ -21,7 +21,7 @@ pub fn item_charm_slots(item: &SlotItem) -> u32 {
 pub(crate) fn charm_slot_change(listing: &Listing, yours: u32) -> Option<CharmSlotChange> {
     let listing = sum_slots([
         &listing.enchants,
-        &listing.runes,
+        listing.counted_runes(),
         &listing.implicits,
         &listing.explicits,
     ]);

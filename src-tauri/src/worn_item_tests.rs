@@ -35,6 +35,7 @@ fn worn(line: &str) -> Worn {
         item_type: "Body Armour".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: Vec::new(),
         explicits: vec![line.to_owned()],
         same_kind_bases: Vec::new(),

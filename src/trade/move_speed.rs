@@ -29,7 +29,7 @@ pub(crate) fn listing_move_speed(listing: &Listing) -> f64 {
         listing
             .enchants
             .iter()
-            .chain(&listing.runes)
+            .chain(listing.counted_runes())
             .chain(&listing.implicits)
             .chain(&listing.explicits),
     )

@@ -10,7 +10,7 @@ pub(crate) fn listing_item_text(listing: &Listing) -> String {
     }
     let sections = [
         (&listing.enchants, " (enchant)"),
-        (&listing.runes, " (rune)"),
+        (listing.counted_runes(), " (rune)"),
         (&listing.implicits, " (implicit)"),
         (&listing.explicits, ""),
     ];

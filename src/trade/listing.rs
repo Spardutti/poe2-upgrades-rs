@@ -1,4 +1,5 @@
 use super::TradeError;
+use super::plain_text::plain_text;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -19,6 +20,10 @@ pub struct Listing {
     pub properties: Vec<String>,
     pub enchants: Vec<String>,
     pub runes: Vec<String>,
+    /// The runes you wear now, counted in place of its own; None counts its own.
+    pub your_runes: Option<Vec<String>>,
+    #[serde(skip_serializing)]
+    pub sockets: usize,
     pub implicits: Vec<String>,
     pub explicits: Vec<String>,
     pub price: Option<Price>,
@@ -77,6 +82,8 @@ struct Item {
     #[serde(default)]
     rune_mods: Vec<Mod>,
     #[serde(default)]
+    sockets: Vec<serde::de::IgnoredAny>,
+    #[serde(default)]
     implicit_mods: Vec<Mod>,
     #[serde(default)]
     explicit_mods: Vec<Mod>,
@@ -114,6 +121,8 @@ fn listing(entry: Entry) -> Listing {
         rarity: item.rarity,
         enchants: lines(item.enchant_mods),
         runes: lines(item.rune_mods),
+        your_runes: None,
+        sockets: item.sockets.len(),
         name: if item.name.is_empty() {
             item.type_line
         } else {
@@ -171,23 +180,6 @@ fn property_line(property: &Property) -> Option<String> {
         line.replace(&format!("{{{at}}}"), value)
     });
     Some(filled)
-}
-
-/// "+22% to [Resistances|Lightning Resistance]" -> "+22% to Lightning Resistance".
-fn plain_text(description: &str) -> String {
-    let mut out = String::with_capacity(description.len());
-    let mut rest = description;
-    while let Some(open) = rest.find('[') {
-        let Some(close) = rest[open..].find(']').map(|at| open + at) else {
-            break;
-        };
-        out.push_str(&rest[..open]);
-        let tag = &rest[open + 1..close];
-        out.push_str(tag.rsplit_once('|').map_or(tag, |(_, shown)| shown));
-        rest = &rest[close + 1..];
-    }
-    out.push_str(rest);
-    out
 }
 
 #[cfg(test)]

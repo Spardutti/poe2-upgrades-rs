@@ -9,7 +9,8 @@ use crate::worn_item::{belt_charm_slots, boots_speed, min_spirit, read_worn};
 use poe2_upgrades::pob::PobWorker;
 use poe2_upgrades::trade::{
     League, ModWeights, Progress, Rates, SearchReply, StatIndex, TradeClient, WeighJob,
-    WeightCache, listed_report, run_search, visit_hideout as travel, weigh_mods, within_cap,
+    WeightCache, count_your_runes, listed_report, run_search, visit_hideout as travel, weigh_mods,
+    within_cap,
 };
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use tauri::ipc::Channel;
@@ -130,6 +131,11 @@ pub async fn search_trade(
             let listed = listed_report(found, rates.as_ref(), form.currency);
             return Ok(SearchReply::Listed(Box::new(listed)));
         }
+        count_your_runes(
+            &mut found.listings,
+            your_item.item.as_ref(),
+            &request.target.item_type,
+        );
         let scoring = Scoring {
             current: &scored,
             form: &form,

@@ -19,6 +19,7 @@ fn boots(bases: &[(&str, u8)]) -> SlotItem {
         item_type: "Boots".to_owned(),
         enchants: Vec::new(),
         runes: Vec::new(),
+        sockets: 0,
         implicits: Vec::new(),
         explicits: Vec::new(),
         same_kind_bases: bases

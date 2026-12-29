@@ -22,6 +22,8 @@ pub struct SlotItem {
     pub item_type: String,
     pub enchants: Vec<String>,
     pub runes: Vec<String>,
+    #[serde(skip_serializing)]
+    pub sockets: usize,
     pub implicits: Vec<String>,
     pub explicits: Vec<String>,
     /// Every base of the same type and subtype, the item's own included.
@@ -44,6 +46,7 @@ impl SlotItem {
             item_type: "Ring".to_owned(),
             enchants: Vec::new(),
             runes: Vec::new(),
+            sockets: 0,
             implicits: Vec::new(),
             explicits: Vec::new(),
             same_kind_bases: Vec::new(),

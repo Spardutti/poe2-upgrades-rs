@@ -72,6 +72,7 @@ fn request(rarity: Rarity) -> SearchRequest {
             item_type: "Ring".to_owned(),
             enchants: Vec::new(),
             runes: Vec::new(),
+            sockets: 0,
             implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
             same_kind_bases: Vec::new(),

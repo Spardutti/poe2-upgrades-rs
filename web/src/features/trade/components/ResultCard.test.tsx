@@ -14,6 +14,7 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
       properties: ["Evasion Rating: 154", "Energy Shield: 64"],
       enchants: [],
       runes: [],
+      your_runes: null,
       implicits: [],
       explicits: ["+14% to Lightning Resistance"],
       price: { amount: 1, currency: "chaos" },
@@ -73,6 +74,16 @@ describe("ResultCard", () => {
 
   it("a belt with fewer charm slots says so next to the name", () => {
     expect(text(card({ ...hoof(), charm_slots: { listing: 1, yours: 2 } }))).toContain("Behemoth Hoof Fewer charm slots: 1, yours has 2");
+  });
+
+  it("a listing scored with your runes names the runes it counts", () => {
+    const html = text(card(hoof({ your_runes: ["+1 to Level of all Spell Skills", "Bonded: 5% increased Mana"] })));
+
+    expect(html).toContain("Counted with your runes, not the ones on it: +1 to Level of all Spell Skills · Bonded: 5% increased Mana");
+  });
+
+  it("a listing scored with its own runes has no rune note", () => {
+    expect(card(hoof())).not.toContain("Counted with your runes");
   });
 
   it("a listing with a hideout token gets a Visit hideout button", () => {
