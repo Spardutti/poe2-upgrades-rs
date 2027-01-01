@@ -55,7 +55,7 @@ impl TradeState {
     }
 
     /// Loaded on first use; the file sits in the app's data folder.
-    fn weight_cache(&self, app: &AppHandle) -> &WeightCache {
+    pub(crate) fn weight_cache(&self, app: &AppHandle) -> &WeightCache {
         self.weights.get_or_init(|| {
             let folder = app.path().app_data_dir().unwrap_or_default();
             WeightCache::load(folder.join("mod_weights.json"))

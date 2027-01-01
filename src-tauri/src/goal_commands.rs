@@ -37,6 +37,7 @@ pub async fn goal_search(
             worker: &app.state::<PobWorker>(),
             api: &client,
             stats: &*state.stats()?,
+            weights: state.weight_cache(&app),
             rates: rates.as_ref(),
             form: &form,
         };

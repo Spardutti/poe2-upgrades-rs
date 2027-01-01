@@ -5,6 +5,7 @@ fn needs(total: f64) -> Needs {
     Needs {
         total,
         resists: [0.0; 3],
+        spirit: 0.0,
         max_price: None,
     }
 }
@@ -70,43 +71,29 @@ fn only_the_best_2_of_3_are_kept_when_2_are_asked_for() {
     assert_eq!(ids(&combine(&pools, &needs(1.0), 2)), ["a", "b"]);
 }
 
-fn ring_for_6_and_helmet_for(price: Option<f64>) -> [Vec<Candidate>; 2] {
-    let priced = |id, slot, price| Candidate {
-        price,
-        ..candidate(id, slot, 1.0)
-    };
-    [
-        vec![priced("ring", "Ring 1", Some(6.0))],
-        vec![priced("helm", "Helmet", price)],
-    ]
+#[test]
+fn r1_a_total_of_0_8_is_met_by_0_7_and_0_1() {
+    let pools = [
+        vec![candidate("ring", "Ring 1", 0.7)],
+        vec![candidate("helm", "Helmet", 0.1)],
+    ];
+
+    assert_eq!(ids(&combine(&pools, &needs(0.8), 9)), ["ring+helm"]);
 }
 
-fn set_count(helmet: Option<f64>, max_price: Option<f64>) -> usize {
+#[test]
+fn r7_with_20_spirit_to_spare_a_set_may_lose_20_and_not_21() {
+    let losing = |id, spirit| Candidate {
+        spirit,
+        ..candidate(id, "Amulet", 1.0)
+    };
     let needs = Needs {
-        max_price,
+        spirit: -20.0,
         ..needs(1.0)
     };
-    combine(&ring_for_6_and_helmet_for(helmet), &needs, 9).len()
-}
+    let pools = [vec![losing("loses20", -20.0), losing("loses21", -21.0)]];
 
-#[test]
-fn r5_a_ring_for_6_and_a_helmet_for_4_is_exactly_a_max_spend_of_10() {
-    assert_eq!(set_count(Some(4.0), Some(10.0)), 1);
-}
-
-#[test]
-fn r5_a_ring_for_6_and_a_helmet_for_5_is_over_a_max_spend_of_10() {
-    assert_eq!(set_count(Some(5.0), Some(10.0)), 0);
-}
-
-#[test]
-fn r5_a_listing_without_a_known_price_is_left_out_when_a_max_spend_is_set() {
-    assert_eq!(set_count(None, Some(10.0)), 0);
-}
-
-#[test]
-fn r5_a_listing_without_a_known_price_stays_when_there_is_no_max_spend() {
-    assert_eq!(set_count(None, None), 1);
+    assert_eq!(ids(&combine(&pools, &needs, 9)), ["loses20"]);
 }
 
 #[test]
@@ -144,9 +131,9 @@ fn r4_a_slot_may_keep_what_you_wear_but_not_every_slot() {
 }
 
 #[test]
-fn four_slots_of_100_listings_with_no_set_in_reach_end_quickly() {
+fn four_slots_of_260_listings_with_no_set_in_reach_end_quickly() {
     let pool = |slot: &str| -> Vec<Candidate> {
-        (0..100)
+        (0..260)
             .map(|n| Candidate {
                 resists: [f64::from(n % 50), f64::from((n * 7) % 50), 0.0],
                 ..candidate(&format!("{slot}{n}"), slot, f64::from((n * 13) % 40))
@@ -161,5 +148,8 @@ fn four_slots_of_100_listings_with_no_set_in_reach_end_quickly() {
 
     combine(&["A", "B", "C", "D"].map(pool), &needs, 60);
 
-    assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
+    assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
 }
+
+#[path = "combine_price_tests.rs"]
+mod price;

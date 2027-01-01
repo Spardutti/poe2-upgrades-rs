@@ -42,3 +42,7 @@ it("R8 an item sold in person has no Visit hideout button", () => {
 
   expect(buttons(html)).toEqual(["I&#x27;m wearing this"]);
 });
+
+it("a belt with 1 charm slot in place of 2 is marked", () => {
+  expect(card(goalSet({ charm_slots: { listing: 1, yours: 2 } }))).toContain("Fewer charm slots: 1, yours has 2");
+});

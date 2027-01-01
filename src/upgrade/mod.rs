@@ -93,6 +93,7 @@ mod tests {
             missing_lightning_res: 99.0,
             missing_chaos_res: 75.0,
             chaos_immune: false,
+            uncapped_res: [0.0; 3],
             attributes: crate::pob::Attributes::default(),
         }
     }

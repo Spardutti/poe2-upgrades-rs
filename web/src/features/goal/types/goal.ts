@@ -1,4 +1,5 @@
 import type { ResistPenalty } from "../../../shared/types/resistPenalty";
+import type { CharmSlotChange } from "../../trade/types/charmSlots";
 import type { AttributeFlag, Budget, Currency, Gain, Progress, Sellers } from "../../trade/types/trade";
 import type { Listing } from "../../trade/types/listing";
 import type { StatChange } from "../../upgrade/types/outcome";
@@ -32,11 +33,12 @@ export interface GoalSet {
   gain: Gain;
   totals: StatChange[];
   attribute_flags: AttributeFlag[];
+  charm_slots: CharmSlotChange | null;
 }
 
 export type GoalReply =
   | { kind: "found"; sets: GoalSet[]; currency: Currency; wait_secs: number | null }
-  | { kind: "out_of_reach"; most: number; wait_secs: number | null };
+  | { kind: "out_of_reach"; most: number };
 
 export type GoalResult = { kind: "empty" } | { kind: "stale" } | { kind: "done"; reply: GoalReply } | { kind: "failed"; message: string };
 

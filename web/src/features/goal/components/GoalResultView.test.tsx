@@ -14,7 +14,7 @@ function done(reply: GoalReply): string {
 }
 
 it("R10 a goal out of reach says the most these slots reach", () => {
-  expect(done({ kind: "out_of_reach", most: 180, wait_secs: null })).toBe(
+  expect(done({ kind: "out_of_reach", most: 180 })).toBe(
     "Out of reachWith these slots you reach 180% increased Rarity of Items found at most. Tick more slots or lower the total.",
   );
 });
@@ -26,7 +26,7 @@ it("R10 a reply with no sets says which limits broke them", () => {
 });
 
 it("R11 a search the site cut short says better sets may exist", () => {
-  expect(done({ kind: "out_of_reach", most: 1, wait_secs: 60 })).toContain("The trade site cut this search short, so better sets may exist. You can search again in 60 s.");
+  expect(done({ kind: "found", sets: [goalSet()], currency: "divine", wait_secs: 60 })).toContain("The trade site cut this search short, so better sets may exist. You can search again in 60 s.");
 });
 
 it("R3 two sets come as Set 1 and Set 2", () => {

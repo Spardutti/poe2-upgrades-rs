@@ -22,6 +22,7 @@ fn missing(fire: f64, cold: f64, lightning: f64) -> BuildStats {
         missing_lightning_res: lightning,
         missing_chaos_res: 75.0,
         chaos_immune: false,
+        uncapped_res: [0.0; 3],
         attributes: Attributes::default(),
     }
 }

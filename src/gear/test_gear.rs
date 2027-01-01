@@ -36,6 +36,7 @@ pub(crate) fn stats(total_ehp: f64) -> BuildStats {
         missing_lightning_res: 0.0,
         missing_chaos_res: 75.0,
         chaos_immune: false,
+        uncapped_res: [0.0; 3],
         attributes: Attributes::default(),
     }
 }

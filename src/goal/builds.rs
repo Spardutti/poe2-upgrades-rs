@@ -1,25 +1,24 @@
 use super::GoalForm;
 use super::{Candidate, worn_candidate, worn_total};
-use crate::build::{BuildXml, decode_export_code, without_item};
+use crate::build::{BuildXml, decode_export_code};
 use crate::pob::{BuildStats, GearSlot, PobError, PobWorker, SlotItem};
 use crate::trade::{
-    ModWeights, SlotItems, StatIndex, UniqueMode, WeighJob, Weighed, must_have_choices, start_item,
-    weigh_mods,
+    ModWeights, SlotItems, StatIndex, UniqueMode, WeighJob, WeightCache, must_have_choices,
+    start_item, weigh_mods,
 };
 use std::sync::mpsc::Receiver;
 
-/// Your build read once: whole, and with every ticked slot empty.
+/// Your build read once.
 #[derive(Debug)]
 pub struct Builds {
     pub current: BuildXml,
+    pub stats: BuildStats,
     gear: Vec<GearSlot>,
-    pub emptied: BuildXml,
-    pub emptied_stats: BuildStats,
     /// What the gear outside the ticked slots adds to the goal.
     pub kept: f64,
 }
 
-/// What a slot's search starts from; weighed with every ticked slot empty, so resistances count.
+/// What a slot's search starts from.
 #[derive(Debug)]
 pub struct SlotStart {
     pub slot: String,
@@ -33,29 +32,17 @@ impl Builds {
             .map_err(your_build)?
             .with_resist_penalty(form.resist_penalty);
         let gear = answer(worker.gear(current.clone()))?;
-        let emptied = without(&current, form.slots.iter())?;
         Ok(Self {
-            emptied_stats: answer(worker.calc(emptied.clone()))?,
+            stats: answer(worker.calc(current.clone()))?,
             kept: worn_total(&gear, &form.slots, &form.template),
             current,
             gear,
-            emptied,
         })
     }
 
     /// Each pool starts with what you wear, so a set may leave a ticked slot alone.
-    pub fn worn_pools(
-        &self,
-        worker: &PobWorker,
-        form: &GoalForm,
-    ) -> Result<Vec<Vec<Candidate>>, String> {
-        let pool = |slot: &String| {
-            let others = form.slots.iter().filter(|other| *other != slot);
-            let only = answer(worker.calc(without(&self.current, others)?))?;
-            let stats = (&self.emptied_stats, &only);
-            let worn = self.worn(slot);
-            Ok(vec![worn_candidate(slot, worn, &form.template, stats)])
-        };
+    pub fn worn_pools(&self, form: &GoalForm) -> Vec<Vec<Candidate>> {
+        let pool = |slot: &String| vec![worn_candidate(slot, self.worn(slot), &form.template)];
         form.slots.iter().map(pool).collect()
     }
 
@@ -66,17 +53,16 @@ impl Builds {
     pub fn start(
         &self,
         worker: &PobWorker,
-        stats: &StatIndex,
+        (stats, cache): (&StatIndex, &WeightCache),
         slot: &str,
     ) -> Result<SlotStart, String> {
         let target = start_for(worker, &self.current, self.worn(slot), slot)?;
         let job = WeighJob {
-            current: &self.emptied,
+            current: &self.current,
             slot,
             target: &target,
         };
-        let (Weighed::Complete(weights) | Weighed::Partial(weights)) =
-            weigh_mods(worker, stats, &job);
+        let weights = cache.get_or_weigh(&job, || weigh_mods(worker, stats, &job));
         Ok(SlotStart {
             slot: slot.to_owned(),
             target,
@@ -124,15 +110,6 @@ fn start_for(
 
 fn worn_in<'g>(gear: &'g [GearSlot], slot: &str) -> Option<&'g SlotItem> {
     gear.iter().find(|worn| worn.slot == slot)?.item.as_ref()
-}
-
-fn without<'s>(
-    xml: &BuildXml,
-    mut slots: impl Iterator<Item = &'s String>,
-) -> Result<BuildXml, String> {
-    slots
-        .try_fold(xml.clone(), |xml, slot| without_item(xml, slot))
-        .map_err(your_build)
 }
 
 fn answer<T>(reply: Receiver<Result<T, PobError>>) -> Result<T, String> {

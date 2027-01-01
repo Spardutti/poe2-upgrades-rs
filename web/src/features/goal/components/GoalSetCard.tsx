@@ -3,6 +3,7 @@ import { ItemIcon } from "@/shared/components/ItemIcon";
 import { Card } from "@/shared/components/ui/card";
 import { WearItem } from "../../characters/hooks/wearItemContext";
 import { slotLabel } from "../../gear/utils/dollLayout";
+import { CharmSlotsBadge } from "../../trade/components/CharmSlotsBadge";
 import { HideoutButton } from "../../trade/components/HideoutButton";
 import { ListingMods } from "../../trade/components/ListingMods";
 import { PriceTag } from "../../trade/components/PriceTag";
@@ -30,6 +31,7 @@ export function GoalSetCard({ rank, set, template, currency }: GoalSetCardProps)
           <p className="text-xs text-muted-foreground">Set {rank}</p>
           <h3 className="text-lg font-semibold">{withAmount(template, set.reached)}</h3>
           <p className="text-sm">{formatGain(set.gain)}</p>
+          {set.charm_slots && <CharmSlotsBadge change={set.charm_slots} />}
         </div>
         <div className="text-right">
           <p className="text-xs text-muted-foreground">Whole set</p>

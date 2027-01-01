@@ -45,11 +45,15 @@ function CharacterView({ characters, character }: { characters: Characters; char
     setPreview(null);
     setGoalOpen(false);
   };
+  const openGoal = (): void => {
+    setPreview(null);
+    setGoalOpen(true);
+  };
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-sunken">
       <TopBar characters={characters} character={character} onAdd={() => setDialog("add")} onSettings={() => setDialog("settings")} />
       <div className="flex min-h-0 flex-1">
-        <GearList state={compare.state} selected={goalOpen ? null : selected} onPick={pick} onGoal={() => setGoalOpen(true)} />
+        <GearList state={compare.state} selected={goalOpen ? null : selected} onPick={pick} onGoal={openGoal} />
         <main className="min-w-0 flex-1 overflow-y-auto bg-background pb-16">
           <ListingPreview value={(listing) => setPreview({ listing, myCode: character.myCode })}>
             <WearItem value={wearer}>

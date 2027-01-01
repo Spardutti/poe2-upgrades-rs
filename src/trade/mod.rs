@@ -49,6 +49,7 @@ mod your_runes;
 
 pub use base_mode::BaseMode;
 pub use board::{Board, ScoredListing, TradeReport, Unscored, build_board, build_copies_board};
+pub(crate) use charm_slots::charm_slot_change;
 pub use charm_slots::{CharmSlotChange, item_charm_slots};
 pub use client::{TradeApi, TradeClient};
 pub use error::TradeError;
@@ -77,6 +78,7 @@ pub use start_item::{SlotItems, start_item};
 pub use stat_index::StatIndex;
 pub(crate) use stat_index::template;
 pub use sum_search::cheapest_with_sum;
+pub(crate) use target_mods::trade_line;
 pub use unique_mode::{UniqueMode, apply_unique_mode};
 pub use weight_cache::WeightCache;
 pub use your_runes::{count_your_runes, worn_with_runes};

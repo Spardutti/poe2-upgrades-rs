@@ -9,6 +9,7 @@ pub(crate) fn candidate(id: &str, slot: &str, adds: f64) -> Candidate {
         listing: Some(listing(id)),
         adds,
         resists: [0.0; 3],
+        spirit: 0.0,
         price: Some(1.0),
         gain: Gain {
             dps_pct: 0.0,

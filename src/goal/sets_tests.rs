@@ -1,5 +1,6 @@
 use super::*;
 use crate::gear::test_gear::stats;
+use crate::goal::test_candidate::candidate;
 
 fn resisting(fire: f64, cold: f64, lightning: f64) -> BuildStats {
     BuildStats {
@@ -29,6 +30,7 @@ fn set(dps_pct: f64, ehp_pct: f64) -> GoalSet {
         },
         totals: Vec::new(),
         attribute_flags: Vec::new(),
+        charm_slots: None,
     }
 }
 
@@ -78,4 +80,26 @@ fn r3_of_5_sets_the_3_that_lose_least_come_back_in_order() {
         .map(|s| s.gain.dps_pct + s.gain.ehp_pct)
         .collect();
     assert_eq!(lost, [-2.0, -4.0, -9.0]);
+}
+
+#[test]
+fn a_belt_with_1_charm_slot_in_place_of_2_is_marked() {
+    let mut belt = candidate("belt", "Belt", 1.0);
+    if let Some(listing) = &mut belt.listing {
+        listing.implicits = vec!["Has 1 Charm Slot".to_owned()];
+    }
+
+    let change = CharmSlotChange {
+        listing: 1,
+        yours: 2,
+    };
+    assert_eq!(charm_slots(&[&belt], Some(2)), Some(change));
+}
+
+#[test]
+fn a_set_without_a_belt_says_nothing_about_charm_slots() {
+    assert_eq!(
+        charm_slots(&[&candidate("ring", "Ring 1", 1.0)], Some(2)),
+        None
+    );
 }

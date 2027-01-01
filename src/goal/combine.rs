@@ -1,12 +1,17 @@
 use super::Candidate;
-use crate::trade::Listing;
+use super::shortlist::{id_of, shortlist, taken, worth};
+
+/// Converted prices and added decimals can land a hair off the exact amount.
+const ROUNDING: f64 = 1e-6;
 
 /// What the changed slots must bring together, after the gear you keep.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Needs {
     pub total: f64,
-    /// Fire, cold and lightning up to the cap.
+    /// Least change in fire, cold and lightning; negative when you have some to spare.
     pub resists: [f64; 3],
+    /// Least change in free spirit; negative when you have some to spare.
+    pub spirit: f64,
     /// For the whole set, in divines.
     pub max_price: Option<f64>,
 }
@@ -17,9 +22,10 @@ pub fn combine<'a>(
     needs: &Needs,
     keep: usize,
 ) -> Vec<Vec<&'a Candidate>> {
+    let pools: Vec<Vec<&Candidate>> = pools.iter().map(|pool| shortlist(pool)).collect();
     let mut search = Search {
-        pools: pools.iter().map(|pool| best_first(pool)).collect(),
-        rest: best_of_the_rest(pools),
+        rest: best_of_the_rest(&pools),
+        pools,
         needs,
         keep,
         found: Vec::new(),
@@ -28,22 +34,19 @@ pub fn combine<'a>(
     search.found.into_iter().map(|(_, set)| set).collect()
 }
 
-fn best_first(pool: &[Candidate]) -> Vec<&Candidate> {
-    let mut sorted: Vec<&Candidate> = pool.iter().collect();
-    sorted.sort_by(|a, b| worth(b).total_cmp(&worth(a)));
-    sorted
-}
-
-fn worth(candidate: &Candidate) -> f64 {
-    candidate.gain.dps_pct + candidate.gain.ehp_pct
-}
-
-/// What sets are measured by: the goal, fire, cold, lightning, then worth.
-type Sums = [f64; 5];
+/// What sets are measured by: the goal, fire, cold, lightning, spirit, then worth.
+type Sums = [f64; 6];
 
 fn sums(candidate: &Candidate) -> Sums {
     let [fire, cold, lightning] = candidate.resists;
-    [candidate.adds, fire, cold, lightning, worth(candidate)]
+    [
+        candidate.adds,
+        fire,
+        cold,
+        lightning,
+        candidate.spirit,
+        worth(candidate),
+    ]
 }
 
 fn plus(a: Sums, b: Sums) -> Sums {
@@ -51,12 +54,15 @@ fn plus(a: Sums, b: Sums) -> Sums {
 }
 
 /// At each index, the most the pools from there on can still add, each sum on its own.
-fn best_of_the_rest(pools: &[Vec<Candidate>]) -> Vec<Sums> {
-    let mut rest = vec![[0.0; 5]];
+fn best_of_the_rest(pools: &[Vec<&Candidate>]) -> Vec<Sums> {
+    let mut rest = vec![[0.0; 6]];
     for pool in pools.iter().rev() {
-        let best = pool.iter().map(sums).fold([f64::MIN; 5], |best, next| {
-            std::array::from_fn(|at| best[at].max(next[at]))
-        });
+        let best = pool
+            .iter()
+            .map(|c| sums(c))
+            .fold([f64::MIN; 6], |best, next| {
+                std::array::from_fn(|at| best[at].max(next[at]))
+            });
         rest.push(plus(best, rest[rest.len() - 1]));
     }
     rest.reverse();
@@ -85,7 +91,7 @@ impl<'a> Search<'a, '_> {
         }
         for at in 0..self.pools[depth].len() {
             let candidate = self.pools[depth][at];
-            if !(candidate.listing.is_some() && set.iter().any(|used| same(used, candidate))) {
+            if !taken(set, candidate) {
                 set.push(candidate);
                 self.extend(set);
                 set.pop();
@@ -95,16 +101,21 @@ impl<'a> Search<'a, '_> {
 
     /// True when even the best of every pool still to come cannot save the set, or beat those found.
     fn hopeless(&self, set: &[&Candidate]) -> bool {
-        let had = set.iter().map(|c| sums(c)).fold([0.0; 5], plus);
-        let [total, fire, cold, lightning, worth] = plus(had, self.rest[set.len()]);
-        let short = total < self.needs.total
-            || [fire, cold, lightning]
-                .iter()
-                .zip(self.needs.resists)
-                .any(|(most, need)| *most < need);
+        let had = set.iter().map(|c| sums(c)).fold([0.0; 6], plus);
+        let [total, fire, cold, lightning, spirit, worth] = plus(had, self.rest[set.len()]);
+        let [need_fire, need_cold, need_lightning] = self.needs.resists;
+        let short = [
+            (total, self.needs.total),
+            (fire, need_fire),
+            (cold, need_cold),
+            (lightning, need_lightning),
+            (spirit, self.needs.spirit),
+        ]
+        .iter()
+        .any(|(most, need)| most + ROUNDING < *need);
         let dear = self.needs.max_price.is_some_and(|max| {
             let prices: Option<f64> = set.iter().map(|c| c.price).sum();
-            prices.is_none_or(|sum| sum > max)
+            prices.is_none_or(|sum| sum > max + ROUNDING)
         });
         let beaten = self.found.len() == self.keep
             && self.found.last().is_some_and(|(worst, _)| worth <= *worst);
@@ -122,17 +133,6 @@ impl<'a> Search<'a, '_> {
         self.found.insert(at, (score, set.to_vec()));
         self.found.truncate(self.keep);
     }
-}
-
-fn same(a: &Candidate, b: &Candidate) -> bool {
-    id_of(a) == id_of(b)
-}
-
-fn id_of(candidate: &Candidate) -> Option<&str> {
-    candidate
-        .listing
-        .as_ref()
-        .map(|listing: &Listing| listing.id.as_str())
 }
 
 fn listing_ids<'c>(set: &[&'c Candidate]) -> Vec<&'c str> {

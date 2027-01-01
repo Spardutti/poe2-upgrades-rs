@@ -3,7 +3,7 @@ import type { GoalForm, GoalMods, GoalProgress, GoalReply } from "../types/goal"
 
 const goalMods = new Map<string, Promise<GoalMods>>();
 
-/** One request per build and slots per app run; never rejects, so Suspense can settle. */
+/** One request per build and slots per app run; never rejects, and a failure is kept until forgotten, so Suspense can settle. */
 export function loadGoalMods(code: string, slots: string[]): Promise<GoalMods> {
   const key = JSON.stringify([code, slots]);
   const cached = goalMods.get(key);
@@ -16,6 +16,10 @@ export function loadGoalMods(code: string, slots: string[]): Promise<GoalMods> {
   );
   goalMods.set(key, loading);
   return loading;
+}
+
+export function forgetGoalMods(code: string, slots: string[]): void {
+  goalMods.delete(JSON.stringify([code, slots]));
 }
 
 export function searchGoal(form: GoalForm, onProgress: (progress: GoalProgress) => void): Promise<GoalReply> {

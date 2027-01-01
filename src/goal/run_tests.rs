@@ -114,6 +114,7 @@ fn reply(site: &FakeSite, form: &GoalForm) -> Result<GoalReply, String> {
         worker: &PobWorker::spawn(PobPaths::in_project(&project())),
         api: site,
         stats: &StatIndex::from_json(&json).unwrap(),
+        weights: &WeightCache::load(std::env::temp_dir().join("goal-run-tests.json")),
         rates: None,
         form,
     };
@@ -140,18 +141,13 @@ fn r1_a_ring_with_40_reaches_40_and_one_with_39_is_not_shown() {
 
 #[test]
 #[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
-fn r10_a_goal_of_90_with_40_in_reach_says_40_after_a_stricter_second_round() {
+fn r10_a_goal_of_90_with_40_in_reach_says_40_and_asked_for_90() {
     let site = FakeSite::new(vec![Ok(vec![ring("Forty", 40)])]);
 
     let found = reply(&site, &form(90.0, &["Ring 1"])).unwrap();
 
-    let most = GoalReply::OutOfReach {
-        most: 40.0,
-        wait_secs: None,
-    };
-    assert_eq!(found, most);
-    assert_eq!(site.minimums().first(), Some(&72.0));
-    assert_eq!(site.minimums().last(), Some(&108.0));
+    assert_eq!(found, GoalReply::OutOfReach { most: 40.0 });
+    assert_eq!(site.minimums().first(), Some(&90.0));
 }
 
 #[test]
@@ -188,4 +184,15 @@ fn a_search_too_complex_for_the_site_is_sent_again_with_the_goal_alone() {
     let found = reply(&site, &form(40.0, &["Ring 1"])).unwrap();
 
     assert_eq!(names(found), [["Forty"]]);
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r11_a_rate_limit_after_the_rings_is_not_called_out_of_reach() {
+    let limited = Err(TradeError::RateLimited { wait_secs: 60 });
+    let site = FakeSite::new(vec![Ok(vec![ring("Forty", 40)]), limited]);
+
+    let error = reply(&site, &form(70.0, &["Ring 1", "Helmet"])).unwrap_err();
+
+    assert_eq!(error, "the trade site asks us to wait 60 s");
 }

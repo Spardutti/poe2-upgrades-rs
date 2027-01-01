@@ -1,7 +1,8 @@
-import { Suspense, use } from "react";
+import { Suspense, use, useState } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/shared/components/ui/combobox";
 import { Field } from "../../trade/components/SearchFields";
-import { loadGoalMods } from "../api/goal";
+import { forgetGoalMods, loadGoalMods } from "../api/goal";
 
 interface GoalModFieldProps {
   code: string;
@@ -25,9 +26,21 @@ export function GoalModField(props: GoalModFieldProps): React.ReactNode {
 }
 
 function ModPicker({ code, slots, chosen, onChange }: GoalModFieldProps): React.ReactNode {
+  const [, setTries] = useState(0);
   const mods = use(loadGoalMods(code, slots));
   if (mods.kind === "failed") {
-    return <p className="text-xs text-loss">Could not load the mods: {mods.message}</p>;
+    const retry = (): void => {
+      forgetGoalMods(code, slots);
+      setTries((tries) => tries + 1);
+    };
+    return (
+      <p className="flex items-center gap-2 text-xs text-loss">
+        Could not load the mods: {mods.message}
+        <Button variant="link" size="sm" onClick={retry}>
+          Try again
+        </Button>
+      </p>
+    );
   }
   return (
     <Combobox items={mods.mods} value={chosen} onValueChange={(mod: string | null) => onChange(mod)}>

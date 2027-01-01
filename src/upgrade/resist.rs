@@ -77,6 +77,7 @@ mod tests {
             missing_lightning_res: 0.0,
             missing_chaos_res: 75.0,
             chaos_immune: false,
+            uncapped_res: [0.0; 3],
             attributes: crate::pob::Attributes::default(),
         }
     }
@@ -149,12 +150,14 @@ mod tests {
     fn chaos_0_to_minus_20_with_ci_has_no_flag() {
         let before = BuildStats {
             chaos_immune: true,
+            uncapped_res: [0.0; 3],
             ..stats()
         };
         let after = BuildStats {
             chaos_res: -20.0,
             missing_chaos_res: 95.0,
             chaos_immune: true,
+            uncapped_res: [0.0; 3],
             ..stats()
         };
 
@@ -165,6 +168,7 @@ mod tests {
     fn losing_ci_with_chaos_0_to_minus_20_is_flagged_lowers_uncapped_chaos() {
         let before = BuildStats {
             chaos_immune: true,
+            uncapped_res: [0.0; 3],
             ..stats()
         };
         let after = BuildStats {

@@ -62,25 +62,15 @@ fn r1_a_jewel_a_flask_and_a_swap_weapon_do_not_count() {
 }
 
 #[test]
-fn r2_12_all_resistances_and_30_fire_is_42_fire_12_cold_12_lightning() {
-    let ring = lines(&[
-        "+12% to all Elemental Resistances",
-        "+30% to Fire Resistance",
-    ]);
+fn an_old_staff_with_increased_spell_damage_counts_as_more() {
+    let staff = GearSlot {
+        item: Some(SlotItem {
+            item_type: "Staff".to_owned(),
+            explicits: lines(&["80% increased Spell Damage"]),
+            ..SlotItem::for_test("Old Staff")
+        }),
+        ..worn("Weapon 1", "")
+    };
 
-    assert_eq!(resist_totals(ring.iter()), [42.0, 12.0, 12.0]);
-}
-
-#[test]
-fn r2_25_fire_and_cold_resistances_counts_for_both() {
-    let ring = lines(&["+25% to Fire and Cold Resistances"]);
-
-    assert_eq!(resist_totals(ring.iter()), [25.0, 25.0, 0.0]);
-}
-
-#[test]
-fn r2_maximum_fire_resistance_is_not_fire_resistance() {
-    let boots = lines(&["+2% to Maximum Fire Resistance"]);
-
-    assert_eq!(resist_totals(boots.iter()), [0.0, 0.0, 0.0]);
+    assert_eq!(worn_total(&[staff], &[], "#% more Spell Damage"), 80.0);
 }

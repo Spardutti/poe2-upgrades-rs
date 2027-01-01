@@ -1,7 +1,7 @@
 use super::Candidate;
 use crate::build::{BuildXml, parse_item_text, with_item};
 use crate::pob::{BuildStats, PobError, PobWorker};
-use crate::trade::{Currency, Listing, Price, Progress, Rates};
+use crate::trade::{CharmSlotChange, Currency, Listing, Price, Progress, Rates, charm_slot_change};
 use crate::upgrade::{AttributeFlag, Gain, StatChange, attribute_flags, stat_changes};
 use serde::Serialize;
 
@@ -24,6 +24,7 @@ pub struct GoalSet {
     pub gain: Gain,
     pub totals: Vec<StatChange>,
     pub attribute_flags: Vec<AttributeFlag>,
+    pub charm_slots: Option<CharmSlotChange>,
 }
 
 /// wait_secs is set when the site cut the search short, so better sets may exist.
@@ -36,7 +37,7 @@ pub enum GoalReply {
         wait_secs: Option<u64>,
     },
     /// The most the found listings can add up to, before resistances and price are looked at.
-    OutOfReach { most: f64, wait_secs: Option<u64> },
+    OutOfReach { most: f64 },
 }
 
 #[derive(Debug)]
@@ -45,6 +46,8 @@ pub struct SetJob<'a> {
     pub sets: Vec<Vec<&'a Candidate>>,
     /// What the gear you keep adds to the goal.
     pub kept: f64,
+    /// None when you wear no belt.
+    pub your_charm_slots: Option<u32>,
     pub rates: Option<&'a Rates>,
     pub currency: Currency,
 }
@@ -119,7 +122,13 @@ fn goal_set(
         gain: Gain::between(yours, after),
         totals: stat_changes(yours, after),
         attribute_flags: attribute_flags(yours, after),
+        charm_slots: charm_slots(set, job.your_charm_slots),
     }
+}
+
+fn charm_slots(set: &[&Candidate], yours: Option<u32>) -> Option<CharmSlotChange> {
+    let belt = set.iter().find(|c| c.slot == "Belt")?;
+    charm_slot_change(belt.listing.as_ref()?, yours?)
 }
 
 fn top(mut sets: Vec<GoalSet>) -> Vec<GoalSet> {

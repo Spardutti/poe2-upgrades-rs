@@ -11,6 +11,7 @@ return function(out)
 		cold_res = out.ColdResist or 0,
 		lightning_res = out.LightningResist or 0,
 		chaos_res = out.ChaosResist or 0,
+		uncapped_res = { out.FireResistTotal or 0, out.ColdResistTotal or 0, out.LightningResistTotal or 0 },
 		total_ehp = out.TotalEHP or 0,
 		spirit = out.Spirit or 0,
 		spirit_unreserved = out.SpiritUnreserved or 0,

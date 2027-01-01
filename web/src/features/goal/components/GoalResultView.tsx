@@ -32,14 +32,7 @@ export function GoalResultView({ result, template, isPending, progress, onRetry 
   if (result.kind === "failed") {
     return <Failed message={result.message} onRetry={onRetry} />;
   }
-  return (
-    <>
-      {result.reply.wait_secs !== null && (
-        <p role="status" className="text-sm text-warn">The trade site cut this search short, so better sets may exist. You can search again in {result.reply.wait_secs} s.</p>
-      )}
-      <Reply reply={result.reply} template={template} />
-    </>
-  );
+  return <Reply reply={result.reply} template={template} />;
 }
 
 function Failed({ message, onRetry }: { message: string; onRetry: () => void }): React.ReactNode {
@@ -62,5 +55,14 @@ function Reply({ reply, template }: { reply: GoalReply; template: string }): Rea
       </Notice>
     );
   }
-  return reply.sets.map((set, at) => <GoalSetCard key={set.items.map((item) => item.listing.id).join()} rank={at + 1} set={set} template={template} currency={reply.currency} />);
+  return (
+    <>
+      {reply.wait_secs !== null && (
+        <p role="status" className="text-sm text-warn">The trade site cut this search short, so better sets may exist. You can search again in {reply.wait_secs} s.</p>
+      )}
+      {reply.sets.map((set, at) => (
+        <GoalSetCard key={set.items.map((item) => item.listing.id).join()} rank={at + 1} set={set} template={template} currency={reply.currency} />
+      ))}
+    </>
+  );
 }

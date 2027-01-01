@@ -34,6 +34,7 @@ export function goalSet(overrides: Partial<GoalSet> = {}): GoalSet {
     gain: { dps_pct: -11, ehp_pct: 1.5, res_points: 0 },
     totals: [{ stat: "ColdRes", before: 73, after: 75, change: 2 }],
     attribute_flags: [],
+    charm_slots: null,
     ...overrides,
   };
 }

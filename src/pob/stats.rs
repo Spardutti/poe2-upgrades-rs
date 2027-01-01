@@ -21,6 +21,9 @@ pub struct BuildStats {
     pub cold_res: f64,
     pub lightning_res: f64,
     pub chaos_res: f64,
+    /// Fire, cold and lightning before the cap.
+    #[serde(default)]
+    pub uncapped_res: [f64; 3],
     pub total_ehp: f64,
     #[serde(default)]
     pub spirit: f64,
