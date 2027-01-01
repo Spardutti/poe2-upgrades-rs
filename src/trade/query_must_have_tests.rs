@@ -45,8 +45,8 @@ fn min_spirit_55_adds_a_weight_group_of_both_spirit_ids_last() {
         "type": "weight",
         "value": { "min": 55.0 },
         "filters": [
-            { "id": SPIRIT_A, "value": { "weight": 1 } },
-            { "id": SPIRIT_B, "value": { "weight": 1 } }
+            { "id": SPIRIT_A, "value": { "weight": 1.0 } },
+            { "id": SPIRIT_B, "value": { "weight": 1.0 } }
         ]
     });
     let groups = body["query"]["stats"].as_array().unwrap();
@@ -113,8 +113,8 @@ fn min_sum_of_55_spirit_adds_a_weight_group_of_both_spirit_ids_last() {
         "type": "weight",
         "value": { "min": 55.0 },
         "filters": [
-            { "id": SPIRIT_A, "value": { "weight": 1 } },
-            { "id": SPIRIT_B, "value": { "weight": 1 } }
+            { "id": SPIRIT_A, "value": { "weight": 1.0 } },
+            { "id": SPIRIT_B, "value": { "weight": 1.0 } }
         ]
     });
     let groups = body["query"]["stats"].as_array().unwrap();

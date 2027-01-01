@@ -34,6 +34,7 @@ mod score_floor;
 mod search;
 mod search_mods;
 mod session;
+mod site_wording;
 mod spirit_filter;
 mod spirit_gap;
 mod start_item;

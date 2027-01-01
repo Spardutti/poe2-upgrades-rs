@@ -69,8 +69,8 @@ fn spirit_group_min_55_weighs_both_spirit_ids_1() {
             "type": "weight",
             "value": { "min": 55.0 },
             "filters": [
-                { "id": SPIRIT_A, "value": { "weight": 1 } },
-                { "id": SPIRIT_B, "value": { "weight": 1 } }
+                { "id": SPIRIT_A, "value": { "weight": 1.0 } },
+                { "id": SPIRIT_B, "value": { "weight": 1.0 } }
             ]
         }))
     );

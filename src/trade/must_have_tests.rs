@@ -7,6 +7,7 @@ fn stats() -> StatIndex {
             {"id":"explicit.a","text":"# to Spirit"},
             {"id":"explicit.b","text":"# to maximum Life"},
             {"id":"explicit.c","text":"#% increased effect of Archon Buffs on you"},
+            {"id":"explicit.s","text":"#% increased Slowing Potency of Debuffs on You"},
             {"id":"explicit.d","text":"#% increased Spell Damage"},
             {"id":"explicit.e","text":"#% more Spell Damage"}]}]}"##,
     )
@@ -24,6 +25,16 @@ fn choices_of_two_spirit_rolls_and_life_are_life_then_spirit_once() {
     assert_eq!(
         choices(&lines, &belt(&[]), &stats()),
         ["# to Spirit", "# to maximum Life"]
+    );
+}
+
+#[test]
+fn r2_the_picker_offers_20_reduced_slowing_potency_as_reduced() {
+    let lines = ["20% reduced Slowing Potency of Debuffs on You".to_owned()];
+
+    assert_eq!(
+        choices(&lines, &belt(&[]), &stats()),
+        ["#% reduced Slowing Potency of Debuffs on You"]
     );
 }
 

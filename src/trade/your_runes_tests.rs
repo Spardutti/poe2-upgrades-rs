@@ -136,3 +136,22 @@ fn path_of_building_gets_your_rune_and_the_listing_keeps_showing_its_own() {
     );
     assert_eq!(listings[0].runes, [ITS_OWN]);
 }
+
+#[test]
+fn r4_gloves_with_18_cold_res_runes_keep_them_when_yours_can_roll_marksman_modifiers() {
+    let cold = "+18% to Cold Resistance".to_owned();
+    let worn = SlotItem {
+        item_type: "Gloves".to_owned(),
+        runes: vec!["Can roll Marksman modifiers".to_owned()],
+        sockets: 1,
+        ..SlotItem::for_test("Bramble Nails")
+    };
+    let mut listings = [Listing {
+        runes: vec![cold.clone()],
+        ..staff_with(1)
+    }];
+
+    count_your_runes(&mut listings, Some(&worn), "Gloves");
+
+    assert_eq!(*listings[0].counted_runes(), [cold]);
+}
