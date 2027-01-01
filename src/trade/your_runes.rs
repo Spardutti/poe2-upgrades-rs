@@ -24,6 +24,13 @@ fn main_lines(runes: &[String]) -> Vec<&String> {
     lines
 }
 
+/// "Can roll Marksman modifiers": the mods it opened may not outlive a rune swap.
+fn unlocks_mods(runes: &[String]) -> bool {
+    runes
+        .iter()
+        .any(|line| line.starts_with("Can roll ") && line.ends_with(" modifiers"))
+}
+
 pub fn worn_with_runes<'a>(
     worn: Option<&'a SlotItem>,
     searched_type: &str,
@@ -38,7 +45,9 @@ pub fn count_your_runes(listings: &mut [Listing], worn: Option<&SlotItem>, searc
         return;
     };
     for listing in listings {
-        if listing.sockets >= worn.sockets && main_lines(&listing.runes) != main_lines(&worn.runes)
+        if listing.sockets >= worn.sockets
+            && !unlocks_mods(&listing.runes)
+            && main_lines(&listing.runes) != main_lines(&worn.runes)
         {
             listing.your_runes = Some(worn.runes.clone());
         }

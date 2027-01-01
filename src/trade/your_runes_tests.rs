@@ -44,6 +44,25 @@ fn a_wand_search_counts_its_own_runes_when_you_wear_a_staff() {
 }
 
 #[test]
+fn r4_gloves_with_can_roll_marksman_modifiers_keep_their_own_runes_when_yours_give_18_cold_res() {
+    let marksman = "Can roll Marksman modifiers".to_owned();
+    let worn = SlotItem {
+        item_type: "Gloves".to_owned(),
+        runes: vec!["+18% to Cold Resistance".to_owned()],
+        sockets: 1,
+        ..SlotItem::for_test("Rapture Touch")
+    };
+    let mut listings = [Listing {
+        runes: vec![marksman.clone()],
+        ..staff_with(1)
+    }];
+
+    count_your_runes(&mut listings, Some(&worn), "Gloves");
+
+    assert_eq!(*listings[0].counted_runes(), [marksman]);
+}
+
+#[test]
 fn an_empty_slot_counts_its_own_runes() {
     assert_eq!(counted(2, None, "Staff"), [ITS_OWN]);
 }

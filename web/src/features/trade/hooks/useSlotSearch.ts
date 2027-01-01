@@ -15,6 +15,7 @@ export interface SlotSearchFields {
   sellers: Sellers;
   keepMoveSpeed: boolean;
   keepSkills: boolean;
+  keepResists: boolean;
   base: BaseMode;
   uniqueMode: UniqueMode;
   spiritNeeded: string;
@@ -40,6 +41,7 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [sellers, setSellers] = useState<Sellers>("instant_buyout");
   const [keepMoveSpeed, setKeepMoveSpeed] = useState(true);
   const [keepSkills, setKeepSkills] = useState(true);
+  const [keepResists, setKeepResists] = useState(true);
   const [base, setBase] = useState<BaseMode>("similar");
   const [uniqueMode, setUniqueMode] = useState<UniqueMode>("copies");
   const { mustHave, setMustHave } = useMustHave(character, pair.slot);
@@ -48,8 +50,8 @@ export function useSlotSearch(leagues: League[], character: Character, pair: Slo
   const [spiritNeeded, setSpiritNeeded] = useState("");
   const [ignoreEquipped, setIgnoreEquipped] = useState(false);
   const league = chosenLeague || (leagues[0]?.id ?? "");
-  const fields = { league, max, currency, sellers, keepMoveSpeed, keepSkills, base, uniqueMode, spiritNeeded, ignoreEquipped };
-  const set = { league: setLeague, max: setMax, currency: currencyStore.save, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, keepSkills: setKeepSkills, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
+  const fields = { league, max, currency, sellers, keepMoveSpeed, keepSkills, keepResists, base, uniqueMode, spiritNeeded, ignoreEquipped };
+  const set = { league: setLeague, max: setMax, currency: currencyStore.save, sellers: setSellers, keepMoveSpeed: setKeepMoveSpeed, keepSkills: setKeepSkills, keepResists: setKeepResists, base: setBase, uniqueMode: setUniqueMode, spiritNeeded: setSpiritNeeded, ignoreEquipped: setIgnoreEquipped };
   const form = tradeForm({ character, pair, fields, mustHave, avoid });
   return { fields, set, form, mustHave, setMustHave, avoid, setAvoid, spirit };
 }
@@ -75,6 +77,7 @@ function tradeForm({ character, pair, fields, mustHave, avoid }: FormParts): Tra
     sellers: fields.sellers,
     keep_move_speed: fields.keepMoveSpeed,
     keep_skills: fields.keepSkills,
+    keep_resists: fields.keepResists,
     base: fields.base,
     unique_mode: fields.uniqueMode,
     base_override: null,
