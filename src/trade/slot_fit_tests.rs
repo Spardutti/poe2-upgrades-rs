@@ -4,6 +4,7 @@ use std::time::Duration;
 
 fn ring_1_trial() -> ItemTrial {
     ItemTrial {
+        fits: Vec::new(),
         before: stats(),
         slots: vec![SlotTrial {
             slot: "Ring 1".to_owned(),

@@ -1,0 +1,36 @@
+Item Class: Boots
+Rarity: Rare
+Wrath Stride
+Sekhema Sandals
+--------
+Quality: +20% (augmented)
+Energy Shield: 259 (augmented)
+--------
+Requires: Level 80, 108 Int
+--------
+Sockets: S 
+--------
+Item Level: 80
+--------
+{ Corruption Enhancement — Elemental, Lightning, Resistance }
++2(1-3)% to Maximum Lightning Resistance
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+--------
+{ Fractured Prefix Modifier "Seraphim's" (Tier: 1) }
+42(39-42)% increased Energy Shield
++96(95-136) to Stun Threshold
+{ Prefix Modifier "Unassailable" (Tier: 1) — Energy Shield }
+100(92-100)% increased Energy Shield
+{ Prefix Modifier "Cheetah's" (Tier: 2) — Speed }
+30% increased Movement Speed
+{ Fractured Suffix Modifier "of Corundum Skin" (Tier: 3) }
++235(207-253) to Stun Threshold
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+16(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Lightning" (Tier: 2) — Elemental, Lightning, Resistance }
++38(36-40)% to Lightning Resistance
+--------
+Corrupted
+--------
+Fractured Item

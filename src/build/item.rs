@@ -1,7 +1,7 @@
 use super::BuildError;
 
 /// One item's text, as the game copies it with Ctrl+C.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ItemText(String);
 
 impl ItemText {

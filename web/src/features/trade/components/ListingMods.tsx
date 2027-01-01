@@ -1,4 +1,4 @@
-import type { Listing } from "../types/trade";
+import type { Listing } from "../types/listing";
 
 export function ListingMods({ listing }: { listing: Listing }): React.ReactNode {
   const quiet = [...listing.enchants, ...listing.runes, ...listing.implicits];

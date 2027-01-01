@@ -60,11 +60,11 @@ local function stats_of(xml, resist_penalty)
 end
 
 -- Same slot filter as ItemsTab:AddItemTooltip; its limited-unique rules are not copied.
-local function slots_for(items_tab, item, weapon_set)
+local function slots_for(items_tab, item, in_use)
 	local names = {}
 	for name, slot in pairs(items_tab.slots) do
 		if items_tab:IsItemValidForSlot(item, name) and not slot.inactive
-			and (not slot.weaponSet or slot.weaponSet == weapon_set)
+			and (not slot.weaponSet or in_use(slot.weaponSet))
 			and (slot.weaponSet or slot.shown()) then
 			names[#names + 1] = name
 		end
@@ -86,7 +86,7 @@ local function trial_of(xml, raw, resist_penalty)
 	local calc = build.calcsTab:GetMiscCalculator()
 	local weapon_set = build.calcsTab.mainEnv.weaponSet or items_tab.activeItemSet.weaponSet
 	local slots = {}
-	for _, name in ipairs(slots_for(items_tab, item, weapon_set)) do
+	for _, name in ipairs(slots_for(items_tab, item, function(set) return set == weapon_set end)) do
 		local current = items_tab.items[items_tab.slots[name].selItemId]
 		slots[#slots + 1] = {
 			slot = name,
@@ -94,7 +94,7 @@ local function trial_of(xml, raw, resist_penalty)
 			stats = stats_from(calc({ repSlotName = name, repItem = item })),
 		}
 	end
-	return { before = before, slots = slots }
+	return { before = before, slots = slots, fits = slots_for(items_tab, item, function() return true end) }
 end
 
 local function slot_item_of(xml, slot)

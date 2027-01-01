@@ -74,7 +74,7 @@ fn trial_request_carries_xml_and_item() {
 #[test]
 fn parses_trial_reply_with_ring_1_and_ring_2() {
     let line = format!(
-        r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 1","replacing":"Gale Loop","stats":{STATS}}},{{"slot":"Ring 2","replacing":"Bone Coil","stats":{STATS}}}]}}}}"#
+        r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 1","replacing":"Gale Loop","stats":{STATS}}},{{"slot":"Ring 2","replacing":"Bone Coil","stats":{STATS}}}],"fits":["Ring 1","Ring 2"]}}}}"#
     );
 
     let Reply::Trial(trial) = parse_reply(&line).unwrap() else {
@@ -94,13 +94,25 @@ fn parses_trial_reply_with_ring_1_and_ring_2() {
 #[test]
 fn parses_trial_slot_with_null_replacing_as_none() {
     let line = format!(
-        r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 2","replacing":null,"stats":{STATS}}}]}}}}"#
+        r#"{{"trial":{{"before":{STATS},"slots":[{{"slot":"Ring 2","replacing":null,"stats":{STATS}}}],"fits":["Ring 2","Weapon 2 Swap"]}}}}"#
     );
 
     let Reply::Trial(trial) = parse_reply(&line).unwrap() else {
         panic!("expected a trial reply");
     };
     assert_eq!(trial.slots[0].replacing, None);
+}
+
+#[test]
+fn parses_the_slots_of_both_weapon_sets_as_fits() {
+    let line = format!(
+        r#"{{"trial":{{"before":{STATS},"slots":[],"fits":["Weapon 1","Weapon 1 Swap"]}}}}"#
+    );
+
+    let Reply::Trial(trial) = parse_reply(&line).unwrap() else {
+        panic!("expected a trial reply");
+    };
+    assert_eq!(trial.fits, ["Weapon 1", "Weapon 1 Swap"]);
 }
 
 #[test]

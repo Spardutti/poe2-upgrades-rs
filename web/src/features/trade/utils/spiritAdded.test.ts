@@ -23,6 +23,7 @@ function upgrade(totals: StatChange[]): ScoredListing {
       icon: null,
       item_level: null,
       required_level: null,
+      item_text: "",
     },
     gain: { dps_pct: 0, ehp_pct: 0, res_points: 0 },
     flags: [],

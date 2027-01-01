@@ -6,18 +6,22 @@ use thiserror::Error;
 
 mod build_tag;
 mod empty_slot;
+mod encode;
 mod item;
 mod item_sets;
 mod level;
 mod penalty;
 mod summary;
+mod worn;
 
 pub use empty_slot::without_item;
+pub use encode::encode_export_code;
 pub use item::{ItemText, parse_item_text};
 pub use item_sets::{ItemSetChoice, item_sets, with_item_set};
 pub use level::character_level;
 pub use penalty::ResistPenalty;
 pub use summary::{BuildSummary, build_summary};
+pub use worn::with_item;
 
 /// The XML text of a build, as PoB saves it, plus the act penalty to use in place of its own.
 #[derive(Debug, Clone)]

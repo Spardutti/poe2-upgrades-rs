@@ -11,6 +11,7 @@ mod trade_commands;
 mod trade_form;
 mod trade_report;
 mod trade_scoring;
+mod wear_commands;
 mod worn_item;
 
 use poe2_upgrades::pob::{PobPaths, PobWorker};
@@ -40,6 +41,7 @@ fn main() -> Result<(), tauri::Error> {
             trade_commands::trade_leagues,
             trade_commands::search_trade,
             trade_commands::visit_hideout,
+            wear_commands::wear_item,
         ])
         .run(tauri::generate_context!())
 }

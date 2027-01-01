@@ -6,6 +6,7 @@ import { HideoutButton } from "./HideoutButton";
 import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
 import { PropertyLines } from "./ResultParts";
+import { WearButton } from "./WearButton";
 
 export function ListedView({ report }: { report: ListedReport }): React.ReactNode {
   return (
@@ -32,6 +33,7 @@ export function ListedView({ report }: { report: ListedReport }): React.ReactNod
             </span>
             <span className="text-xs text-muted-foreground">{listing.seller}</span>
             {listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={listing.query_id} />}
+            <WearButton itemText={listing.item_text} />
           </div>
         </Card>
       ))}

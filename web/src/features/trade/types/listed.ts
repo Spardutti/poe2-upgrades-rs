@@ -1,4 +1,5 @@
-import type { Currency, Listing } from "./trade";
+import type { Listing } from "./listing";
+import type { Currency } from "./trade";
 
 export interface PricedListing {
   listing: Listing;

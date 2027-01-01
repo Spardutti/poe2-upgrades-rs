@@ -29,6 +29,7 @@ fn stats(dps: f64) -> BuildStats {
 
 fn trial(slot: &str, dps_after: f64) -> ItemTrial {
     ItemTrial {
+        fits: Vec::new(),
         before: stats(1551.0),
         slots: vec![SlotTrial {
             slot: slot.to_owned(),

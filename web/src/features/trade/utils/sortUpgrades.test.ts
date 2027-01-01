@@ -22,6 +22,7 @@ function upgrade(id: string, dps: number, ehp: number, price: number | null, res
       icon: null,
       item_level: null,
       required_level: null,
+      item_text: "",
     },
     gain: { dps_pct: dps, ehp_pct: ehp, res_points: res },
     flags: [],
