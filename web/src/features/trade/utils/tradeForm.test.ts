@@ -35,6 +35,7 @@ function bootsForm(baseOverride: string | null): TradeForm {
     avoid: [],
     spirit_needed: null,
     ignore_equipped: false,
+    keep_resists: true,
   };
 }
 
@@ -60,6 +61,10 @@ test("searchKey of a form with base_override 'Iron Greaves' equals searchKey of 
 
 test("searchKey changes when ignore_equipped is ticked", () => {
   expect(searchKey({ ...bootsForm(null), ignore_equipped: true })).not.toBe(searchKey(bootsForm(null)));
+});
+
+test("R3 searchKey changes when keep_resists is unticked", () => {
+  expect(searchKey({ ...bootsForm(null), keep_resists: false })).not.toBe(searchKey(bootsForm(null)));
 });
 
 test("searchKey changes when slot goes from 'Boots' to 'Gloves'", () => {

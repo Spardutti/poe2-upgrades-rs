@@ -9,8 +9,8 @@ import { SlotSearchForm } from "./SlotSearchForm";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => undefined), Channel: class {} }));
 
 const search: SlotSearch = {
-  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, keepSkills: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
-  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, keepSkills: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
+  fields: { league: "Standard", max: "", currency: "exalted", sellers: "instant_buyout", keepMoveSpeed: true, keepSkills: true, keepResists: true, base: "similar", uniqueMode: "copies", spiritNeeded: "", ignoreEquipped: false },
+  set: { league: () => undefined, max: () => undefined, currency: () => undefined, sellers: () => undefined, keepMoveSpeed: () => undefined, keepSkills: () => undefined, keepResists: () => undefined, base: () => undefined, uniqueMode: () => undefined, spiritNeeded: () => undefined, ignoreEquipped: () => undefined },
   form: { target_code: "t" } as SlotSearch["form"],
   mustHave: ["# to Spirit"],
   setMustHave: () => undefined,
@@ -78,6 +78,13 @@ describe("SlotSearchForm", () => {
 
   it("the movement speed choice does not show for Gloves", () => {
     expect(form("Gloves")).not.toContain("Movement speed");
+  });
+
+  it.each([
+    ["copies", false],
+    ["rares", true],
+  ] as const)("R3 a unique target in %s shows the resistances box: %s", (mode, shown) => {
+    expect(form("Amulet", true, mode).includes("Keep my resistances capped")).toBe(shown);
   });
 
   it("your robe's Heart of Ice gets a Keep checkbox", () => {

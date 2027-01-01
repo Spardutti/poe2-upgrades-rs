@@ -176,18 +176,5 @@ fn a_target_with_a_different_rune_weighs_again() {
 #[path = "weight_cache_partial_tests.rs"]
 mod partial;
 
-#[test]
-fn weights_saved_by_format_2_are_weighed_again() {
-    let path = temp_file("format-2");
-    let saved = r#"{"Boots":{"key":2864439582457249846,"weights":{"+40 to maximum Life":9.0}}}"#;
-    fs::write(&path, saved).unwrap();
-    let weigher = Weigher::new(&path);
-
-    let found = weigher.run(
-        &BuildXml::for_test("a"),
-        "Boots",
-        &item("+40 to maximum Life"),
-    );
-
-    assert_eq!((weigher.calls.get(), found), (1, weights(1.0)));
-}
+#[path = "weight_cache_format_tests.rs"]
+mod format;

@@ -23,6 +23,7 @@ fn form(slot: &str, spirit_needed: Option<f64>) -> TradeForm {
         avoid: Vec::new(),
         spirit_needed,
         ignore_equipped: false,
+        keep_resists: true,
     }
 }
 

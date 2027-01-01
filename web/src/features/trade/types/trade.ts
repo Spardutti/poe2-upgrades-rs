@@ -45,6 +45,7 @@ export interface TradeForm {
   must_have: string[];
   avoid: string[];
   spirit_needed: number | null;
+  keep_resists: boolean;
   /** Score listings as if your slot were empty. */
   ignore_equipped: boolean;
 }

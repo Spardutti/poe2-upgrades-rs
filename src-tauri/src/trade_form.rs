@@ -25,6 +25,7 @@ pub struct TradeForm {
     pub currency: Currency,
     pub sellers: Sellers,
     pub keep_move_speed: bool,
+    pub keep_resists: bool,
     /// Every listing must grant the skills the start item grants.
     pub keep_skills: bool,
     pub base: BaseMode,
@@ -115,13 +116,13 @@ pub fn is_swap(form: &TradeForm) -> bool {
     form.slot.ends_with(" Swap")
 }
 
-/// Resistances form.slot must bring to keep yours capped; a swap slot or a jewel socket needs none.
+/// Resistances form.slot must bring to keep yours capped; none for a swap slot, a jewel socket or an unticked box.
 pub async fn resist_needs_for(
     form: &TradeForm,
     current: &BuildXml,
     worker: &PobWorker,
 ) -> Result<ResistNeeds, String> {
-    if is_swap(form) {
+    if is_swap(form) || !form.keep_resists {
         return Ok(ResistNeeds::default());
     }
     let emptied = match without_item(current.clone(), &form.slot) {
@@ -155,3 +156,7 @@ pub async fn spirit_gap_for(
         .map_err(|e| format!("your build: {e}"))?;
     Ok(spirit_gap(&target, &yours))
 }
+
+#[cfg(test)]
+#[path = "resist_needs_tests.rs"]
+mod tests;
