@@ -10,15 +10,15 @@ export function WearButton({ itemText }: { itemText: string }): React.ReactNode 
   if (wearer === null || slot === null || !isWearable(slot)) {
     return null;
   }
-  return <PutOnButton onWear={() => wearer.wear(slot, itemText)} />;
+  return <PutOnButton label="I'm wearing this" onWear={() => wearer.wear([{ slot, itemText }])} />;
 }
 
-function PutOnButton({ onWear }: { onWear: () => Promise<void> }): React.ReactNode {
+export function PutOnButton({ label, onWear }: { label: string; onWear: () => Promise<void> }): React.ReactNode {
   const [result, wear, isPending] = useActionState((): Promise<PutOn> => putOn(onWear), { kind: "idle" });
   return (
     <form action={wear} className="flex items-center gap-3">
       <Button type="submit" variant="outline" size="sm" disabled={isPending}>
-        {isPending ? "Putting it on…" : "I'm wearing this"}
+        {isPending ? "Putting it on…" : label}
       </Button>
       {result.kind === "failed" && <span role="alert" className="text-sm text-loss">{result.message}</span>}
     </form>

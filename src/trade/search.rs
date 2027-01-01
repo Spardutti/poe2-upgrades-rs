@@ -12,6 +12,12 @@ use serde::Serialize;
 pub(super) const MAX_LISTINGS: usize = 100;
 const FETCH_BATCH: usize = 10;
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct MinSum {
+    pub template: String,
+    pub min: f64,
+}
+
 #[derive(Debug)]
 pub struct SearchRequest {
     pub league: String,
@@ -26,6 +32,8 @@ pub struct SearchRequest {
     pub must_have: Vec<String>,
     /// Templates no listing may carry, and that are never weighed.
     pub avoid: Vec<String>,
+    /// Least of one mod a listing must carry, explicit and implicit added up.
+    pub min_sum: Option<MinSum>,
     /// Least spirit a listing must carry, summed over the site's spirit ids.
     pub min_spirit: Option<f64>,
     /// Resistances a listing must carry to keep yours capped; those are never weighed.
@@ -157,7 +165,7 @@ fn search(
     })
 }
 
-fn fetch_all(
+pub(super) fn fetch_all(
     api: &impl TradeApi,
     found: &SearchIds,
 ) -> Result<(Vec<Listing>, Option<u64>), TradeError> {

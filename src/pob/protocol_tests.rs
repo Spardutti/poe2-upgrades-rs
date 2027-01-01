@@ -48,6 +48,7 @@ fn parses_stats_reply() {
         missing_lightning_res: 5.0,
         missing_chaos_res: 85.0,
         chaos_immune: false,
+        uncapped_res: [0.0; 3],
         attributes: crate::pob::Attributes::default(),
     };
     assert_eq!(parse_reply(line).unwrap(), Reply::Stats(expected));

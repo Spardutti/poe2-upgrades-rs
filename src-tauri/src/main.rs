@@ -3,6 +3,7 @@
 
 mod character_commands;
 mod commands;
+mod goal_commands;
 mod icon_commands;
 mod login_commands;
 mod must_have_commands;
@@ -32,6 +33,8 @@ fn main() -> Result<(), tauri::Error> {
             commands::summarize_build,
             character_commands::target_variants,
             character_commands::compare_gear,
+            goal_commands::goal_mods,
+            goal_commands::goal_search,
             icon_commands::item_icon,
             icon_commands::currency_icons,
             login_commands::open_login,

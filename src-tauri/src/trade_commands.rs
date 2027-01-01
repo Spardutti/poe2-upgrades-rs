@@ -55,7 +55,7 @@ impl TradeState {
     }
 
     /// Loaded on first use; the file sits in the app's data folder.
-    fn weight_cache(&self, app: &AppHandle) -> &WeightCache {
+    pub(crate) fn weight_cache(&self, app: &AppHandle) -> &WeightCache {
         self.weights.get_or_init(|| {
             let folder = app.path().app_data_dir().unwrap_or_default();
             WeightCache::load(folder.join("mod_weights.json"))
@@ -169,7 +169,7 @@ pub async fn visit_hideout(
 }
 
 /// None when poe.ninja fails; prices then stay unconverted.
-async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
+pub(crate) async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
     let (client, league) = (client.clone(), league.to_owned());
     blocking(move || Ok(client.ninja_rates(&league).ok()))
         .await

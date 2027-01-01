@@ -1,11 +1,10 @@
-use super::avoid::avoid_group;
 use super::base_mode::defence_filters;
 use super::category::trade_category;
 use super::move_speed::speed_group;
+use super::must_carry::must_carry_groups;
 use super::price_cap::price_filter;
 use super::search_mods::weighed_mods;
-use super::spirit_filter::spirit_group;
-use super::stat_groups::{count_group, must_have_groups, required_groups, weight_group};
+use super::stat_groups::{count_group, required_groups, weight_group};
 use super::target_mods::TargetMods;
 use super::{BaseMode, ModWeights, SearchRequest, StatIndex, TradeError};
 use crate::pob::{Rarity, SlotItem};
@@ -36,7 +35,7 @@ pub enum Sellers {
 }
 
 impl Sellers {
-    fn status_option(self) -> &'static str {
+    pub(super) fn status_option(self) -> &'static str {
         match self {
             Self::InstantBuyout => "securable",
             Self::All => "available",
@@ -127,21 +126,6 @@ fn query_for(
     })
 }
 
-/// The must-have groups, the min spirit group, then the avoid group; lines the site lacks come back.
-fn must_carry_groups(request: &SearchRequest, stats: &StatIndex) -> (Vec<Value>, Vec<String>) {
-    let (mut groups, mut missing) = must_have_groups(&request.must_have, stats);
-    let (avoid, unknown) = avoid_group(&request.avoid, stats);
-    if let Some(min) = request.min_spirit {
-        match spirit_group(min, stats) {
-            Some(group) => groups.push(group),
-            None => missing.push("+# to Spirit".to_owned()),
-        }
-    }
-    groups.extend(avoid);
-    missing.extend(unknown);
-    (groups, missing)
-}
-
 fn rare_stats(
     mods: &TargetMods,
     request: &SearchRequest,
@@ -174,7 +158,7 @@ fn unique_query(mut query: Value, target: &SlotItem, speed: Option<Value>) -> Qu
     }
 }
 
-fn filters(category: &str, request: &SearchRequest) -> Value {
+pub(super) fn filters(category: &str, request: &SearchRequest) -> Value {
     let mut filters = json!({
         "type_filters": { "filters": { "category": { "option": category } } }
     });

@@ -4,8 +4,14 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Switch } from "@/shared/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import type { SlotSearch } from "../hooks/useSlotSearch";
+import type { SlotSearch, SlotSearchFields, SlotSearchSetters } from "../hooks/useSlotSearch";
 import { type BaseMode, CURRENCIES, type Currency, type League, type UniqueMode } from "../types/trade";
+
+/** Any form that holds these fields, so the goal search shares them with the slot search. */
+interface Holds<Names extends keyof SlotSearchFields> {
+  fields: Pick<SlotSearchFields, Names>;
+  set: Pick<SlotSearchSetters, Names>;
+}
 
 const BASES: readonly Option<BaseMode>[] = [
   { value: "similar", label: "Similar bases" },
@@ -24,7 +30,7 @@ export function Field({ id, label, children }: { id?: string; label: string; chi
   );
 }
 
-export function LeagueField({ leagues, search }: { leagues: League[]; search: SlotSearch }): React.ReactNode {
+export function LeagueField({ leagues, search }: { leagues: League[]; search: Holds<"league"> }): React.ReactNode {
   const options = leagues.map((league) => ({ value: league.id, label: league.text }));
   return (
     <Field id="league" label="League">
@@ -33,7 +39,7 @@ export function LeagueField({ leagues, search }: { leagues: League[]; search: Sl
   );
 }
 
-export function MaxSpendField({ search }: { search: SlotSearch }): React.ReactNode {
+export function MaxSpendField({ search }: { search: Holds<"max" | "currency"> }): React.ReactNode {
   const { fields, set } = search;
   return (
     <Field id="mx" label="Max spend">
@@ -71,7 +77,7 @@ export function UniqueField({ search, unique }: { search: SlotSearch; unique: st
   );
 }
 
-export function SellerSwitch({ search }: { search: SlotSearch }): React.ReactNode {
+export function SellerSwitch({ search }: { search: Holds<"sellers"> }): React.ReactNode {
   const { fields, set } = search;
   return (
     <Label className="flex items-center gap-2.5 font-normal">

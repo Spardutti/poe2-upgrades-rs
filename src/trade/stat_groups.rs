@@ -38,6 +38,18 @@ pub(super) fn required_groups(mods: &TargetMods) -> impl Iterator<Item = Value> 
     })
 }
 
+/// Listings whose explicit and implicit lines of one mod add up to min; None when the site lacks the mod.
+pub(super) fn sum_group(line: &str, min: f64, stats: &StatIndex) -> Option<Value> {
+    let filters: Vec<Value> = [ModKind::Explicit, ModKind::Implicit]
+        .into_iter()
+        .filter_map(|kind| stats.find(kind, line))
+        .flatten()
+        .map(|id| json!({ "id": id, "value": { "weight": 1 } }))
+        .collect();
+    (!filters.is_empty())
+        .then(|| json!({ "type": "weight", "value": { "min": min }, "filters": filters }))
+}
+
 /// One group per must-have template, explicit or implicit, so a listing must carry it at any value; templates the site lacks come back.
 pub(super) fn must_have_groups(
     must_have: &[String],

@@ -1,8 +1,13 @@
 import { createContext } from "react";
 
+export interface WornItem {
+  slot: string;
+  itemText: string;
+}
+
 export interface ItemWearer {
-  wear: (slot: string, itemText: string) => Promise<void>;
-  changedSlot: string | null;
+  wear: (items: WornItem[]) => Promise<void>;
+  changedSlots: string[];
   undo: () => void;
 }
 

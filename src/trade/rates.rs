@@ -1,4 +1,4 @@
-use super::{Currency, Price, TradeError};
+use super::{Budget, Currency, Price, TradeError};
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -39,6 +39,14 @@ impl Rates {
         let from = self.in_divines.get(&price.currency)?;
         let to = self.in_divines.get(currency_id(to))?;
         Some(price.amount * from / to)
+    }
+
+    pub fn divines(&self, budget: Budget) -> Option<f64> {
+        let price = Price {
+            amount: budget.max,
+            currency: currency_id(budget.currency).to_owned(),
+        };
+        self.convert(&price, Currency::Divine)
     }
 }
 
@@ -99,6 +107,19 @@ mod tests {
             rates.convert(&price(1.0, "mirror-shard"), Currency::Exalted),
             None
         );
+    }
+
+    #[test]
+    fn a_budget_of_186_exalted_is_about_2_divines() {
+        let rates = rates(r#"{"id":"exalted","primaryValue":0.010765}"#);
+        let budget = Budget {
+            max: 186.0,
+            currency: Currency::Exalted,
+        };
+
+        let divines = rates.divines(budget).unwrap();
+
+        assert!((divines - 2.0023).abs() < 0.001, "got {divines}");
     }
 
     #[test]

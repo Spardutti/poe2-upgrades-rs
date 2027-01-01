@@ -43,6 +43,7 @@ fn request(target: SlotItem) -> SearchRequest {
         weights: ModWeights::default(),
         must_have: Vec::new(),
         avoid: Vec::new(),
+        min_sum: None,
         min_spirit: None,
         resist_needs: Default::default(),
     }

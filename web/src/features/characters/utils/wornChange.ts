@@ -1,15 +1,15 @@
 import type { Character, SpiritPick } from "../types/character";
 
 export interface WornChange {
-  slot: string;
+  slots: string[];
   before: string;
   after: string;
 }
 
-/** A spirit pick for another slot is still not bought, so it follows the new code. */
-export function withWornCode(character: Character, { slot, before, after }: WornChange): Character {
+/** A spirit pick for a slot that did not change is still not bought, so it follows the new code. */
+export function withWornCode(character: Character, { slots, before, after }: WornChange): Character {
   const pick = character.spiritPick;
-  const kept = pick && pick.slot !== slot ? moved(pick, before, after) : pick;
+  const kept = pick && !slots.includes(pick.slot) ? moved(pick, before, after) : pick;
   return { ...character, myCode: after, spiritPick: kept };
 }
 
