@@ -79,11 +79,11 @@ describe("ResultCard", () => {
   it("a listing scored with your runes names the runes it counts", () => {
     const html = text(card(hoof({ your_runes: ["+1 to Level of all Spell Skills", "Bonded: 5% increased Mana"] })));
 
-    expect(html).toContain("Needs your runes to reach these numbers +1 to Level of all Spell Skills Bonded: 5% increased Mana");
+    expect(html).toContain("These numbers count your runes, not the ones on it +1 to Level of all Spell Skills Bonded: 5% increased Mana");
   });
 
   it("a listing scored with its own runes has no rune note", () => {
-    expect(card(hoof())).not.toContain("Needs your runes");
+    expect(card(hoof())).not.toContain("count your runes");
   });
 
   it("a listing with a hideout token gets a Visit hideout button", () => {
