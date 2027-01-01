@@ -18,6 +18,8 @@ jobs:
     defaults:
       run:
         shell: pwsh
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,9 +33,11 @@ jobs:
       - run: npm ci
       - run: npx tauri build
       - uses: actions/upload-artifact@v7
+        id: upload
         with:
           name: windows-installer
           path: target/release/bundle/nsis/*.exe
+          retention-days: 1
 
   attach:
     if: github.event_name == 'release'
@@ -41,6 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/download-artifact@v7
         with:
@@ -49,3 +54,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" ./*.exe --clobber --repo "$GITHUB_REPOSITORY"
+      # A 347 MB copy left per release fills the storage, and the next upload fails.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.installer.outputs.artifact-id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
