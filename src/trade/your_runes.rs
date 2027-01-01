@@ -36,7 +36,10 @@ pub fn worn_with_runes<'a>(
     searched_type: &str,
 ) -> Option<&'a SlotItem> {
     worn.filter(|item| {
-        !item.runes.is_empty() && item.item_type == searched_type && !raises_its_runes(item)
+        !item.runes.is_empty()
+            && item.item_type == searched_type
+            && !raises_its_runes(item)
+            && !unlocks_mods(&item.runes)
     })
 }
 

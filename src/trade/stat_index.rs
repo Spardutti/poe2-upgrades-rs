@@ -1,4 +1,5 @@
 use super::TradeError;
+use super::site_wording::WORDINGS;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -52,6 +53,10 @@ impl StatIndex {
                 _ => continue,
             };
             for entry in group.entries {
+                if let Some(wording) = WORDINGS.iter().find(|w| w.site == entry.text) {
+                    let ours = map.entry(wording.ours.to_owned()).or_default();
+                    ours.push(entry.id.clone());
+                }
                 map.entry(entry.text).or_default().push(entry.id);
             }
         }
@@ -81,6 +86,9 @@ pub(crate) fn template(line: &str) -> String {
         }
         while chars.next_if(|n| n.is_ascii_digit() || *n == '.').is_some() {}
         out.push('#');
+    }
+    if out == "Inherent Rage loss starts # second later" {
+        return "Inherent Rage loss starts # seconds later".to_owned();
     }
     out
 }

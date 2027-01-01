@@ -18,10 +18,12 @@ local function best_tiers(item)
 	local best = {}
 	for _, mod in pairs(item.affixes or {}) do
 		local affix = mod.type == "Prefix" or mod.type == "Suffix"
-		if affix and #mod == 1 and item:GetModSpawnWeight(mod, tags) > 0 then
-			local held = best[mod.group]
+		if affix and item:GetModSpawnWeight(mod, tags) > 0 then
+			-- One group can hold opposites, like faster and slower leech.
+			local wording = mod.group .. top_roll(table.concat(mod, "\n")):gsub("[%d%.]+", "#")
+			local held = best[wording]
 			if not held or mod.level > held.level then
-				best[mod.group] = mod
+				best[wording] = mod
 			end
 		end
 	end
@@ -33,8 +35,15 @@ return function(item)
 	if not item.base then
 		return lines
 	end
+	local listed = {}
 	for _, mod in pairs(best_tiers(item)) do
-		lines[#lines + 1] = top_roll(mod[1])
+		for _, text in ipairs(mod) do
+			local line = top_roll(text)
+			if not listed[line] then
+				listed[line] = true
+				lines[#lines + 1] = line
+			end
+		end
 	end
 	table.sort(lines)
 	return lines

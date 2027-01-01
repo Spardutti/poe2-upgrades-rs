@@ -1,3 +1,4 @@
+use super::site_wording::{site_factor, site_filter};
 use super::stat_index::ModKind;
 use super::target_mods::TargetMods;
 use super::{ModWeights, StatIndex};
@@ -11,7 +12,8 @@ pub(super) fn weight_group(mods: &TargetMods, weights: &ModWeights) -> Value {
         .flat_map(|m| {
             let weight = weights
                 .per_point(&m.line)
-                .unwrap_or_else(|| m.value.map_or(1.0, |value| 1.0 / value));
+                .unwrap_or_else(|| m.value.map_or(1.0, |value| 1.0 / value))
+                / site_factor(&m.line);
             m.ids
                 .iter()
                 .map(move |id| json!({ "id": id, "value": { "weight": weight } }))
@@ -24,8 +26,7 @@ pub(super) fn count_group(mods: &TargetMods) -> Value {
     let filters: Vec<Value> = mods
         .mods
         .iter()
-        .flat_map(|m| m.ids.iter())
-        .map(|id| json!({ "id": id }))
+        .flat_map(|m| m.ids.iter().map(|id| site_filter(id, &m.line)))
         .collect();
     json!({ "type": "count", "value": { "min": mods.mods.len().min(2) }, "filters": filters })
 }
@@ -44,7 +45,7 @@ pub(super) fn sum_group(line: &str, min: f64, stats: &StatIndex) -> Option<Value
         .into_iter()
         .filter_map(|kind| stats.find(kind, line))
         .flatten()
-        .map(|id| json!({ "id": id, "value": { "weight": 1 } }))
+        .map(|id| json!({ "id": id, "value": { "weight": 1.0 / site_factor(line) } }))
         .collect();
     (!filters.is_empty())
         .then(|| json!({ "type": "weight", "value": { "min": min }, "filters": filters }))
@@ -62,7 +63,7 @@ pub(super) fn must_have_groups(
             .into_iter()
             .filter_map(|kind| stats.find(kind, shape))
             .flatten()
-            .map(|id| json!({ "id": id }))
+            .map(|id| site_filter(id, shape))
             .collect();
         if filters.is_empty() {
             missing.push(shape.clone());

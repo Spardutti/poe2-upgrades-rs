@@ -36,7 +36,7 @@ fn spirit_30() -> Value {
     json!({
         "type": "weight",
         "value": { "min": 30.0 },
-        "filters": [{ "id": SPIRIT, "value": { "weight": 1 } }]
+        "filters": [{ "id": SPIRIT, "value": { "weight": 1.0 } }]
     })
 }
 

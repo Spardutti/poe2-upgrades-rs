@@ -143,3 +143,29 @@ fn a_fire_res_30_ring_still_scores_60_when_the_search_weighs_the_45_top_roll() {
 
 #[path = "search_raised_tests.rs"]
 mod raised;
+
+#[test]
+fn r3_your_25_slower_leech_takes_25_off_the_floor_when_faster_leech_is_worth_1() {
+    let stats = StatIndex::from_json(
+        r##"{"result":[{"id":"explicit","entries":[
+            {"id":"explicit.stat_3372524247","text":"#% to Fire Resistance"},
+            {"id":"explicit.leech","text":"Leech Life #% faster"}]}]}"##,
+    )
+    .unwrap();
+    let mut request = weighted();
+    let slower = "Leech Life 25% slower";
+    request.target.explicits.push(slower.to_owned());
+    request.weights = serde_json::from_value(serde_json::json!({
+        "+30% to Fire Resistance": 2.0, slower: 0.0, "Leech Life 25% faster": 1.0
+    }))
+    .unwrap();
+    let site = FakeSite::new(vec![
+        found_as("capped", 100, 2000),
+        found_as("floored", 100, 100),
+        no_plain(),
+    ]);
+
+    run_search(&site, &stats, &request).unwrap();
+
+    assert_eq!(floors_sent(&site)[1], Some(35.0));
+}

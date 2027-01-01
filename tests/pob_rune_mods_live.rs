@@ -101,3 +101,33 @@ fn r2_projectile_levels_on_gloves_weigh_above_0_for_a_spark_build() {
         "{weights}"
     );
 }
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r1_sekhema_sandals_list_25_reduced_slowing_potency() {
+    assert_lists(
+        "Sekhema Sandals",
+        &[
+            "32% increased Movement Speed",
+            "25% reduced Slowing Potency of Debuffs on You",
+        ],
+    );
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r1_an_enlightened_robe_lists_189_life_from_the_life_mana_mod() {
+    assert_lists(
+        "Enlightened Robe",
+        &["+189 to maximum Life", "+189 to maximum Mana"],
+    );
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r2_gloves_list_slower_leech_beside_faster_leech() {
+    assert_lists(
+        "Sirenscale Gloves",
+        &["Leech Life 25% slower", "Leech Life 25% faster"],
+    );
+}

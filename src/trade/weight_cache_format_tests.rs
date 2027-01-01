@@ -22,6 +22,11 @@ fn weights_saved_by_format_2_are_weighed_again() {
 }
 
 #[test]
+fn r1_weights_saved_by_format_5_are_weighed_again() {
+    assert_weighed_again("format-5", 5015370878070057404);
+}
+
+#[test]
 fn r2_weights_saved_by_format_4_are_weighed_again() {
     assert_weighed_again("format-4", 10666500811807917191);
 }
