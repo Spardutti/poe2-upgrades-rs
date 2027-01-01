@@ -1,4 +1,4 @@
-use super::site_wording::site_factor;
+use super::site_wording::{site_factor, site_filter};
 use super::stat_index::ModKind;
 use super::target_mods::TargetMods;
 use super::{ModWeights, StatIndex};
@@ -26,8 +26,7 @@ pub(super) fn count_group(mods: &TargetMods) -> Value {
     let filters: Vec<Value> = mods
         .mods
         .iter()
-        .flat_map(|m| m.ids.iter())
-        .map(|id| json!({ "id": id }))
+        .flat_map(|m| m.ids.iter().map(|id| site_filter(id, &m.line)))
         .collect();
     json!({ "type": "count", "value": { "min": mods.mods.len().min(2) }, "filters": filters })
 }
@@ -64,7 +63,7 @@ pub(super) fn must_have_groups(
             .into_iter()
             .filter_map(|kind| stats.find(kind, shape))
             .flatten()
-            .map(|id| json!({ "id": id }))
+            .map(|id| site_filter(id, shape))
             .collect();
         if filters.is_empty() {
             missing.push(shape.clone());

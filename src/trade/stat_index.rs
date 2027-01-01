@@ -87,6 +87,9 @@ pub(crate) fn template(line: &str) -> String {
         while chars.next_if(|n| n.is_ascii_digit() || *n == '.').is_some() {}
         out.push('#');
     }
+    if out == "Inherent Rage loss starts # second later" {
+        return "Inherent Rage loss starts # seconds later".to_owned();
+    }
     out
 }
 

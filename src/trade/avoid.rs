@@ -1,4 +1,5 @@
 use super::StatIndex;
+use super::site_wording::site_filter;
 use super::stat_index::{ModKind, template};
 use crate::pob::SlotItem;
 use serde_json::{Value, json};
@@ -32,7 +33,7 @@ pub(super) fn avoid_group(avoid: &[String], stats: &StatIndex) -> (Option<Value>
         if ids.is_empty() {
             missing.push(shape.clone());
         }
-        filters.extend(ids.into_iter().map(|id| json!({ "id": id })));
+        filters.extend(ids.into_iter().map(|id| site_filter(id, shape)));
     }
     let group = (!filters.is_empty()).then(|| json!({ "type": "not", "filters": filters }));
     (group, missing)

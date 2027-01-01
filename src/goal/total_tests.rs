@@ -74,3 +74,15 @@ fn an_old_staff_with_increased_spell_damage_counts_as_more() {
 
     assert_eq!(worn_total(&[staff], &[], "#% more Spell Damage"), 80.0);
 }
+
+#[test]
+fn r3_rage_loss_of_1_second_counts_beside_3_seconds() {
+    let lines = [
+        "Inherent Rage loss starts 1 second later".to_owned(),
+        "Inherent Rage loss starts 3 seconds later".to_owned(),
+    ];
+
+    let total = line_total(&lines, "Inherent Rage loss starts # seconds later");
+
+    assert_eq!(total, 4.0);
+}

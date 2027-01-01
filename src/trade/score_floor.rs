@@ -1,5 +1,6 @@
 use super::search::MAX_LISTINGS;
 use super::search_mods::weighed_mods;
+use super::site_wording::site_factor;
 use super::target_mods::read_target_mods;
 use super::{SearchIds, SearchRequest, StatIndex, TradeApi, TradeError};
 use serde_json::{Value, json};
@@ -122,7 +123,8 @@ fn own_score(request: &SearchRequest, stats: &StatIndex) -> f64 {
         .mods
         .iter()
         .filter_map(|searched| {
-            let own = worn.iter().find(|own| own.ids == searched.ids)?.value?;
+            let worn = worn.iter().find(|own| own.ids == searched.ids)?;
+            let own = worn.value? * site_factor(&worn.line) / site_factor(&searched.line);
             let per_point = request.weights.per_point(&searched.line);
             Some(per_point.or_else(|| Some(1.0 / searched.value?))? * own)
         })
