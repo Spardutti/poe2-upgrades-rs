@@ -5,6 +5,7 @@ use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
+#[derive(Debug)]
 struct FakeSite {
     searches: RefCell<VecDeque<Result<SearchIds, TradeError>>>,
     sent: RefCell<Vec<Value>>,

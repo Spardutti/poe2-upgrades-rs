@@ -169,7 +169,7 @@ pub async fn visit_hideout(
 }
 
 /// None when poe.ninja fails; prices then stay unconverted.
-async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
+pub(crate) async fn ninja_rates(client: &TradeClient, league: &str) -> Option<Rates> {
     let (client, league) = (client.clone(), league.to_owned());
     blocking(move || Ok(client.ninja_rates(&league).ok()))
         .await

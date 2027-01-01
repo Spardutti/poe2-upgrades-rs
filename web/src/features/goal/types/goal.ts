@@ -39,3 +39,5 @@ export type GoalReply =
   | { kind: "out_of_reach"; most: number; wait_secs: number | null };
 
 export type GoalResult = { kind: "empty" } | { kind: "stale" } | { kind: "done"; reply: GoalReply } | { kind: "failed"; message: string };
+
+export type GoalMods = { kind: "ready"; mods: string[] } | { kind: "failed"; message: string };

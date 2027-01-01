@@ -1,9 +1,12 @@
 use super::Candidate;
-use crate::build::BuildXml;
-use crate::pob::{PobError, PobWorker};
-use crate::trade::{Currency, Listing, Progress, Rates};
-use crate::upgrade::{AttributeFlag, Gain, StatChange};
+use crate::build::{BuildXml, parse_item_text, with_item};
+use crate::pob::{BuildStats, PobError, PobWorker};
+use crate::trade::{Currency, Listing, Price, Progress, Rates};
+use crate::upgrade::{AttributeFlag, Gain, StatChange, attribute_flags, stat_changes};
 use serde::Serialize;
+
+const SHOWN_SETS: usize = 3;
+pub const RESIST_GOAL: f64 = 75.0;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SetItem {
@@ -48,24 +51,84 @@ pub struct SetJob<'a> {
 
 /// Each set worn whole in PoB; those that uncap a resistance or overspend your spirit go, then the best 3.
 pub fn best_sets(
-    _worker: &PobWorker,
-    _job: SetJob<'_>,
-    _progress: impl FnMut(Progress),
+    worker: &PobWorker,
+    job: SetJob<'_>,
+    mut progress: impl FnMut(Progress),
 ) -> Result<Vec<GoalSet>, PobError> {
-    unimplemented!("stub: with_item for each item, calc, drop broken sets, sort by gain, take 3")
+    let calc = |xml| worker.calc(xml).recv().unwrap_or(Err(PobError::WorkerGone));
+    let yours = calc(job.current.clone())?;
+    let total = job.sets.len();
+    let mut scored = Vec::new();
+    for (at, set) in job.sets.iter().enumerate() {
+        if let Some(xml) = wearing(job.current, set) {
+            let after = calc(xml)?;
+            if holds(&yours, &after) {
+                scored.push(goal_set(&job, set, &yours, &after));
+            }
+        }
+        progress(Progress {
+            scored: at + 1,
+            total,
+        });
+    }
+    Ok(top(scored))
+}
+
+/// None when your build has no such slot; fill_pool already left out what PoB cannot read.
+fn wearing(current: &BuildXml, set: &[&Candidate]) -> Option<BuildXml> {
+    set.iter()
+        .filter_map(|c| Some((c.slot.as_str(), c.listing.as_ref()?)))
+        .try_fold(current.clone(), |xml, (slot, listing)| {
+            let item = parse_item_text(&listing.item_text).ok()?;
+            with_item(xml, slot, &item).ok()
+        })
+}
+
+fn holds(yours: &BuildStats, after: &BuildStats) -> bool {
+    let capped = [after.fire_res, after.cold_res, after.lightning_res]
+        .iter()
+        .all(|res| *res >= RESIST_GOAL);
+    let spirit = after.spirit_unreserved >= yours.spirit_unreserved.min(0.0);
+    capped && spirit
+}
+
+fn goal_set(
+    job: &SetJob<'_>,
+    set: &[&Candidate],
+    yours: &BuildStats,
+    after: &BuildStats,
+) -> GoalSet {
+    let shown = |divines: Option<f64>| {
+        let price = Price {
+            amount: divines?,
+            currency: "divine".to_owned(),
+        };
+        job.rates?.convert(&price, job.currency)
+    };
+    let items = set.iter().filter_map(|c| {
+        Some(SetItem {
+            slot: c.slot.clone(),
+            listing: c.listing.clone()?,
+            price: shown(c.price),
+        })
+    });
+    GoalSet {
+        items: items.collect(),
+        reached: job.kept + set.iter().map(|c| c.adds).sum::<f64>(),
+        price: shown(set.iter().map(|c| c.price).sum()),
+        gain: Gain::between(yours, after),
+        totals: stat_changes(yours, after),
+        attribute_flags: attribute_flags(yours, after),
+    }
+}
+
+fn top(mut sets: Vec<GoalSet>) -> Vec<GoalSet> {
+    let worth = |set: &GoalSet| set.gain.dps_pct + set.gain.ehp_pct;
+    sets.sort_by(|a, b| worth(b).total_cmp(&worth(a)));
+    sets.truncate(SHOWN_SETS);
+    sets
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    #[ignore = "stub"]
-    fn r2_a_set_that_leaves_cold_at_73_is_dropped() {}
-
-    #[test]
-    #[ignore = "stub"]
-    fn r3_of_5_sets_the_3_that_lose_least_come_back_in_order() {}
-
-    #[test]
-    #[ignore = "stub"]
-    fn r7_a_set_that_leaves_spirit_at_minus_10_is_dropped() {}
-}
+#[path = "sets_tests.rs"]
+mod tests;

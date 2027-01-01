@@ -1,47 +1,48 @@
-use poe2_upgrades::build::ResistPenalty;
-use poe2_upgrades::goal::GoalReply;
-use poe2_upgrades::trade::{Budget, Currency, Progress, Sellers};
-use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
+use crate::login_commands::session_of;
+use crate::trade_commands::{TradeState, blocking, ninja_rates};
+use poe2_upgrades::goal::{
+    GoalForm, GoalProgress, GoalReply, GoalRun, check_goal, one_number_mods,
+};
+use poe2_upgrades::pob::PobWorker;
 use tauri::ipc::Channel;
-
-#[derive(Debug, Deserialize)]
-pub struct GoalForm {
-    pub current_code: String,
-    pub resist_penalty: Option<ResistPenalty>,
-    /// The mod's trade site template.
-    pub template: String,
-    pub total: f64,
-    pub slots: Vec<String>,
-    pub league: String,
-    /// For the whole set.
-    pub budget: Option<Budget>,
-    pub currency: Currency,
-    pub sellers: Sellers,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(tag = "step", rename_all = "snake_case")]
-pub enum GoalProgress {
-    Slot { slot: String, progress: Progress },
-    Sets { progress: Progress },
-}
+use tauri::{AppHandle, Manager, State};
 
 /// Every one-number mod that can roll on at least one of slots, A to Z.
 #[tauri::command]
 pub async fn goal_mods(
-    _code: String,
-    _slots: Vec<String>,
-    _app: AppHandle,
+    code: String,
+    slots: Vec<String>,
+    app: AppHandle,
+    state: State<'_, TradeState>,
 ) -> Result<Vec<String>, String> {
-    unimplemented!("stub: must_have_choices for each slot's start item, joined")
+    let state = state.inner().clone();
+    blocking(move || one_number_mods(&app.state::<PobWorker>(), &code, &slots, &*state.stats()?))
+        .await
 }
 
+/// Searches each slot on the trade site, mixes the listings into sets, and scores the likeliest ones whole.
 #[tauri::command]
 pub async fn goal_search(
-    _form: GoalForm,
-    _on_progress: Channel<GoalProgress>,
-    _app: AppHandle,
+    form: GoalForm,
+    on_progress: Channel<GoalProgress>,
+    app: AppHandle,
+    state: State<'_, TradeState>,
 ) -> Result<GoalReply, String> {
-    unimplemented!("stub: empty the slots, one run_search per slot, fill_pool, combine, best_sets")
+    check_goal(&form)?;
+    let client = state.client().with_session(session_of(&app));
+    let rates = ninja_rates(&client, &form.league).await;
+    let state = state.inner().clone();
+    blocking(move || {
+        let run = GoalRun {
+            worker: &app.state::<PobWorker>(),
+            api: &client,
+            stats: &*state.stats()?,
+            rates: rates.as_ref(),
+            form: &form,
+        };
+        run.reply(&|progress| {
+            let _ = on_progress.send(progress);
+        })
+    })
+    .await
 }

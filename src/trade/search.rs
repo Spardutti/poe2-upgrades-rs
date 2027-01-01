@@ -165,7 +165,7 @@ fn search(
     })
 }
 
-fn fetch_all(
+pub(super) fn fetch_all(
     api: &impl TradeApi,
     found: &SearchIds,
 ) -> Result<(Vec<Listing>, Option<u64>), TradeError> {

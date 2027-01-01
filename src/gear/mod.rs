@@ -1,7 +1,7 @@
 mod gap;
 mod pairing;
 #[cfg(test)]
-mod test_gear;
+pub(crate) mod test_gear;
 mod wear;
 
 pub use gap::{Gap, GapJob, SlotGap, slot_gaps};

@@ -1,4 +1,5 @@
 use super::*;
+use crate::trade::MinSum;
 
 fn must_have(templates: &[&str]) -> SearchRequest {
     SearchRequest {
@@ -92,4 +93,45 @@ fn must_have_chaos_res_also_accepts_its_implicit_id() {
     });
     let groups = body["query"]["stats"].as_array().unwrap();
     assert_eq!((groups.len(), &groups[1]), (2, &expected));
+}
+
+#[test]
+fn min_sum_of_55_spirit_adds_a_weight_group_of_both_spirit_ids_last() {
+    let request = SearchRequest {
+        min_sum: Some(MinSum {
+            template: "# to Spirit".to_owned(),
+            min: 55.0,
+        }),
+        ..request(ring(&["+30% to Fire Resistance"]))
+    };
+
+    let body = build_query(&request, &stats(), Sort::Likeness)
+        .unwrap()
+        .body;
+
+    let expected = json!({
+        "type": "weight",
+        "value": { "min": 55.0 },
+        "filters": [
+            { "id": SPIRIT_A, "value": { "weight": 1 } },
+            { "id": SPIRIT_B, "value": { "weight": 1 } }
+        ]
+    });
+    let groups = body["query"]["stats"].as_array().unwrap();
+    assert_eq!((groups.len(), &groups[1]), (2, &expected));
+}
+
+#[test]
+fn min_sum_of_a_mod_the_site_lacks_comes_back_skipped() {
+    let request = SearchRequest {
+        min_sum: Some(MinSum {
+            template: "# to Nonsense".to_owned(),
+            min: 1.0,
+        }),
+        ..request(ring(&["+30% to Fire Resistance"]))
+    };
+
+    let query = build_query(&request, &stats(), Sort::Likeness).unwrap();
+
+    assert_eq!(query.skipped, ["# to Nonsense"]);
 }

@@ -1,5 +1,6 @@
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, TargetIcon } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import type { GearState, SlotView } from "../types/gear";
 import { dollArea } from "../utils/dollLayout";
@@ -10,9 +11,10 @@ interface GearListProps {
   state: GearState;
   selected: string | null;
   onPick: (view: SlotView) => void;
+  onGoal: () => void;
 }
 
-export function GearList({ state, selected, onPick }: GearListProps): React.ReactNode {
+export function GearList({ state, selected, onPick, onGoal }: GearListProps): React.ReactNode {
   const [query, setQuery] = useState("");
   const slots = state.kind === "failed" ? [] : state.slots;
   const known = slots.filter((view) => view.gap !== null).length;
@@ -35,6 +37,9 @@ export function GearList({ state, selected, onPick }: GearListProps): React.Reac
             <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(known * 100) / Math.max(slots.length, 1)}%` }} />
           </div>
         )}
+        <Button variant="outline" disabled={state.kind !== "done"} onClick={onGoal}>
+          <TargetIcon /> Reach a goal
+        </Button>
         <InputGroup>
           <InputGroupAddon>
             <SearchIcon />

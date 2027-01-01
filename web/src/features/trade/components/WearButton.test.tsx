@@ -4,7 +4,7 @@ import { type ItemWearer, WearItem } from "../../characters/hooks/wearItemContex
 import { WearSlot } from "../hooks/wearSlot";
 import { WearButton } from "./WearButton";
 
-const wearer: ItemWearer = { wear: () => Promise.resolve(), changedSlot: null, undo: () => undefined };
+const wearer: ItemWearer = { wear: () => Promise.resolve(), changedSlots: [], undo: () => undefined };
 
 function button(slot: string | null): string | null {
   const html = renderToStaticMarkup(<WearItem value={wearer}><WearSlot value={slot}><WearButton itemText="Rarity: Rare" /></WearSlot></WearItem>);

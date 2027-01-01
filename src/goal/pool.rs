@@ -1,13 +1,15 @@
-use crate::build::BuildXml;
-use crate::pob::PobWorker;
-use crate::trade::{Listing, Progress, Rates};
+use super::total::{item_lines, line_total, resist_totals};
+use crate::build::{BuildXml, parse_item_text};
+use crate::pob::{BuildStats, PobWorker, SlotItem};
+use crate::trade::{Currency, Listing, Progress, Rates};
 use crate::upgrade::Gain;
 
-/// One listing for one slot, with what it adds toward the goal and your resistances.
+/// One way to fill a slot, with what it adds toward the goal and your resistances.
 #[derive(Debug, Clone)]
 pub struct Candidate {
     pub slot: String,
-    pub listing: Listing,
+    /// None keeps what you wear there.
+    pub listing: Option<Listing>,
     pub adds: f64,
     /// Fire, cold and lightning.
     pub resists: [f64; 3],
@@ -28,20 +30,70 @@ pub struct PoolJob<'a> {
 
 /// One PoB trial per listing, each with its own runes; listings PoB cannot read or place are left out.
 pub fn fill_pool(
-    _worker: &PobWorker,
-    _job: PoolJob<'_>,
-    _progress: impl FnMut(Progress),
+    worker: &PobWorker,
+    job: PoolJob<'_>,
+    mut progress: impl FnMut(Progress),
 ) -> Vec<Candidate> {
-    unimplemented!("stub: try_item on item_text, then line_total for the goal and the resists")
+    let total = job.listings.len();
+    let mut pool = Vec::with_capacity(total);
+    for (at, listing) in job.listings.into_iter().enumerate() {
+        if let Some(gain) = trial_gain(worker, job.emptied, job.slot, &listing) {
+            pool.push(Candidate {
+                slot: job.slot.to_owned(),
+                adds: line_total(listing_lines(&listing), job.template),
+                resists: resist_totals(listing_lines(&listing)),
+                price: listing
+                    .price
+                    .as_ref()
+                    .and_then(|price| job.rates?.convert(price, Currency::Divine)),
+                gain,
+                listing: Some(listing),
+            });
+        }
+        progress(Progress {
+            scored: at + 1,
+            total,
+        });
+    }
+    pool
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    #[ignore = "stub"]
-    fn r2_12_all_resistances_and_30_fire_is_42_fire_12_cold_12_lightning() {}
+/// Keeping the item you wear: it costs nothing, and kept is your build with only this slot still filled.
+pub fn worn_candidate(
+    slot: &str,
+    worn: Option<&SlotItem>,
+    wanted: &str,
+    (emptied, kept): (&BuildStats, &BuildStats),
+) -> Candidate {
+    Candidate {
+        slot: slot.to_owned(),
+        listing: None,
+        adds: worn.map_or(0.0, |item| line_total(item_lines(item), wanted)),
+        resists: worn.map_or([0.0; 3], |item| {
+            resist_totals(item_lines(item).collect::<Vec<_>>().into_iter())
+        }),
+        price: Some(0.0),
+        gain: Gain::between(emptied, kept),
+    }
+}
 
-    #[test]
-    #[ignore = "stub"]
-    fn r2_25_fire_and_cold_resistances_counts_for_both() {}
+fn trial_gain(
+    worker: &PobWorker,
+    emptied: &BuildXml,
+    slot: &str,
+    listing: &Listing,
+) -> Option<Gain> {
+    let item = parse_item_text(&listing.item_text).ok()?;
+    let trial = worker.try_item(emptied.clone(), item).recv().ok()?.ok()?;
+    let fit = trial.slots.iter().find(|fit| fit.slot == slot)?;
+    Some(Gain::between(&trial.before, &fit.stats))
+}
+
+fn listing_lines(listing: &Listing) -> impl Iterator<Item = &String> + Clone {
+    listing
+        .enchants
+        .iter()
+        .chain(&listing.runes)
+        .chain(&listing.implicits)
+        .chain(&listing.explicits)
 }

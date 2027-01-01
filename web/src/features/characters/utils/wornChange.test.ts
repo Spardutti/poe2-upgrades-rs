@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { character } from "../test/characters";
 import { undoWorn, wearOnLatest, withWornCode } from "./wornChange";
 
-const change = { slot: "Boots", before: "old", after: "new" };
+const change = { slots: ["Boots"], before: "old", after: "new" };
 const amuletPick = { slot: "Amulet", added: 49, myCode: "old" };
 
 it("R5 undo on boots gives back the code from before the boots", () => {
@@ -20,7 +20,7 @@ it("new boots keep an amulet picked for spirit", () => {
 });
 
 it("the picked amulet itself, once worn, is no longer a pick for the new code", () => {
-  const worn = withWornCode(character("Sparky", { myCode: "old", spiritPick: amuletPick }), { ...change, slot: "Amulet" });
+  const worn = withWornCode(character("Sparky", { myCode: "old", spiritPick: amuletPick }), { ...change, slots: ["Amulet"] });
 
   expect(worn.spiritPick).toEqual(amuletPick);
 });
@@ -61,5 +61,8 @@ it("a refused item saves nothing", async () => {
   expect(saves).toEqual([]);
 });
 
-it.todo("R9 undo after a ring and a helmet went on together gives back the code from before both");
-it.todo("R9 a set that changes the Amulet slot leaves the amulet picked for spirit on the old code");
+it("R9 a set that changes the Amulet leaves the amulet picked for spirit on the old code", () => {
+  const worn = withWornCode(character("Sparky", { myCode: "old", spiritPick: amuletPick }), { ...change, slots: ["Ring 1", "Amulet"] });
+
+  expect(worn.spiritPick).toEqual(amuletPick);
+});

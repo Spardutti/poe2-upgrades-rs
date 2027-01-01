@@ -30,7 +30,7 @@ export interface SlotSearch extends MustHave, Avoid {
   spirit: SpiritPicker;
 }
 
-const currencyStore = createCurrencyStore(localStorage);
+export const currencyStore = createCurrencyStore(localStorage);
 
 /** The drawer's search options; codes, item set and penalty come from the character, slots from the pair. */
 export function useSlotSearch(leagues: League[], character: Character, pair: SlotPair): SlotSearch {
