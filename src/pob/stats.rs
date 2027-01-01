@@ -101,6 +101,8 @@ pub struct SlotTrial {
 pub struct ItemTrial {
     pub before: BuildStats,
     pub slots: Vec<SlotTrial>,
+    /// Every slot the item may go in, of both weapon sets; slots holds only those of the set in use.
+    pub fits: Vec<String>,
 }
 
 #[cfg(test)]

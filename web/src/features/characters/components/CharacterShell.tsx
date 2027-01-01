@@ -31,10 +31,11 @@ export function CharacterShell(): React.ReactNode {
 
 function CharacterView({ characters, character }: { characters: Characters; character: Character }): React.ReactNode {
   const [selected, setSelected] = useState<string | null>(null);
-  const [preview, setPreview] = useState<ScoredListing | null>(null);
+  const [preview, setPreview] = useState<{ listing: ScoredListing; myCode: string } | null>(null);
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const compare = useGearCompare(character);
   const wearer = useWearItem(character);
+  const shownPreview = preview?.myCode === character.myCode ? preview.listing : null;
   const slots = compare.state.kind === "failed" ? [] : compare.state.slots;
   const open = slots.find((view) => view.pair.slot === selected);
   const pick = (view: SlotView | null): void => {
@@ -47,13 +48,13 @@ function CharacterView({ characters, character }: { characters: Characters; char
       <div className="flex min-h-0 flex-1">
         <GearList state={compare.state} selected={selected} onPick={pick} />
         <main className="min-w-0 flex-1 overflow-y-auto bg-background pb-16">
-          <ListingPreview value={setPreview}>
+          <ListingPreview value={(listing) => setPreview({ listing, myCode: character.myCode })}>
             <WearItem value={wearer}>
               {open ? <SlotDetail key={open.pair.slot} character={character} view={open} onBack={() => pick(null)} /> : <Overview compare={compare} onPick={pick} />}
             </WearItem>
           </ListingPreview>
         </main>
-        <StatsPanel state={compare.state} preview={preview} onClearPreview={() => setPreview(null)} />
+        <StatsPanel state={compare.state} preview={shownPreview} onClearPreview={() => setPreview(null)} />
       </div>
       {dialog && <CharacterDialogs kind={dialog} characters={characters} character={character} onClose={() => setDialog(null)} />}
     </div>

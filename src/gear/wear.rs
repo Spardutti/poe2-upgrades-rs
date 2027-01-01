@@ -26,14 +26,12 @@ pub fn wear_item(
     Ok(with_item(xml, slot, &item)?)
 }
 
-/// PoB tries only the weapon set in use, so a swap weapon is checked as a main one.
 fn check_fit(trial: Result<ItemTrial, PobError>, slot: &str) -> Result<(), WearError> {
     let trial = trial.map_err(|error| match error {
         PobError::UnreadableItem => WearError::NotAnItem,
         other => WearError::Pob(other),
     })?;
-    let tried = slot.strip_suffix(" Swap").unwrap_or(slot);
-    if trial.slots.iter().any(|fit| fit.slot == tried) {
+    if trial.fits.iter().any(|fit| fit == slot) {
         Ok(())
     } else {
         Err(WearError::WrongSlot(slot.to_owned()))

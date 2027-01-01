@@ -1,16 +1,11 @@
 use super::*;
 use crate::gear::test_gear::stats;
-use crate::pob::SlotTrial;
 
-fn trial(slots: &[&str]) -> Result<ItemTrial, PobError> {
-    let fits = slots.iter().map(|slot| SlotTrial {
-        slot: (*slot).to_owned(),
-        replacing: None,
-        stats: stats(1.0),
-    });
+fn trial(fits: &[&str]) -> Result<ItemTrial, PobError> {
     Ok(ItemTrial {
         before: stats(1.0),
-        slots: fits.collect(),
+        slots: Vec::new(),
+        fits: fits.iter().map(|slot| (*slot).to_owned()).collect(),
     })
 }
 
@@ -48,14 +43,14 @@ fn a_gone_worker_is_not_blamed_on_the_item() {
 }
 
 #[test]
-fn r9_a_staff_that_fits_weapon_1_fits_weapon_1_swap() {
-    assert!(check_fit(trial(&["Weapon 1"]), "Weapon 1 Swap").is_ok());
+fn r9_a_staff_that_fits_only_the_swap_goes_on_the_swap() {
+    assert!(check_fit(trial(&["Weapon 1 Swap"]), "Weapon 1 Swap").is_ok());
 }
 
 #[test]
-fn r9_a_helmet_on_the_swap_names_the_swap() {
+fn r9_a_shield_that_fits_only_the_main_set_is_refused_on_the_swap() {
     assert_eq!(
-        refusal(trial(&["Helmet"]), "Weapon 1 Swap"),
-        "this item does not go in Weapon 1 Swap"
+        refusal(trial(&["Weapon 2"]), "Weapon 2 Swap"),
+        "this item does not go in Weapon 2 Swap"
     );
 }

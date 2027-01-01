@@ -17,11 +17,6 @@ export function updateCharacter(book: CharacterBook, character: Character): Char
   return { ...book, characters };
 }
 
-export function editCharacter(book: CharacterBook, id: CharacterId, edit: (character: Character) => Character): CharacterBook {
-  const characters = book.characters.map((saved) => (saved.id === id ? edit(saved) : saved));
-  return { ...book, characters };
-}
-
 export function selectCharacter(book: CharacterBook, id: CharacterId): CharacterBook {
   return book.characters.some((saved) => saved.id === id) ? { ...book, lastId: id } : book;
 }

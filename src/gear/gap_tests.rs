@@ -4,6 +4,7 @@ use crate::pob::SlotTrial;
 
 fn boots_trial(after_ehp: f64) -> ItemTrial {
     ItemTrial {
+        fits: Vec::new(),
         before: stats(5000.0),
         slots: vec![SlotTrial {
             slot: "Boots".to_owned(),

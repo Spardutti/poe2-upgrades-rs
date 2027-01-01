@@ -1,4 +1,6 @@
-use poe2_upgrades::build::{BuildXml, decode_export_code, encode_export_code, parse_item_text};
+use poe2_upgrades::build::{
+    BuildXml, decode_export_code, encode_export_code, parse_item_text, with_item, without_item,
+};
 use poe2_upgrades::gear::{WearError, wear_item};
 use poe2_upgrades::pob::{PobPaths, PobWorker, SlotItem};
 use std::fs;
@@ -77,4 +79,45 @@ fn r9_a_staff_goes_in_weapon_1_swap_and_weapon_1_stays() {
         item_in(&worker, &worn, "Weapon 1"),
         item_in(&worker, &build(), "Weapon 1")
     );
+}
+
+/// A wand in hand and a staff on the swap, so each set takes a different off hand.
+fn wand_and_swap_staff(worker: &PobWorker) -> BuildXml {
+    let wand = parse_item_text("Rarity: Rare\nDoom Bite\nWithered Wand").unwrap();
+    let staff = parse_item_text("Rarity: Rare\nViper Call\nReaping Staff").unwrap();
+    let armed = with_item(build(), "Weapon 1", &wand).unwrap();
+    let bare = without_item(armed, "Weapon 2").unwrap();
+    wear_item(worker, bare, "Weapon 1 Swap", staff).unwrap()
+}
+
+const FOCUS: &str = "Rarity: Rare\nRift Ward\nTwig Focus";
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r9_a_focus_goes_beside_the_wand() {
+    let worker = worker();
+    let focus = parse_item_text(FOCUS).unwrap();
+
+    let worn = wear_item(&worker, wand_and_swap_staff(&worker), "Weapon 2", focus).unwrap();
+
+    assert_eq!(
+        item_in(&worker, &worn, "Weapon 2").unwrap().name,
+        "Rift Ward"
+    );
+}
+
+#[test]
+#[ignore = "needs scripts/setup-pob.sh; run with cargo test -- --ignored"]
+fn r9_a_focus_does_not_go_beside_the_swap_staff() {
+    let worker = worker();
+    let focus = parse_item_text(FOCUS).unwrap();
+
+    let result = wear_item(
+        &worker,
+        wand_and_swap_staff(&worker),
+        "Weapon 2 Swap",
+        focus,
+    );
+
+    assert!(matches!(result, Err(WearError::WrongSlot(slot)) if slot == "Weapon 2 Swap"));
 }
