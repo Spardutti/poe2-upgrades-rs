@@ -67,7 +67,7 @@ pub use rates::Rates;
 pub use reply::{League, SearchIds};
 pub use resist_needs::{ResistNeeds, resist_needs};
 pub use score::{Progress, Score, ScoreJob, ScoreMode, score_listings};
-pub use search::{SearchOutcome, SearchRequest, run_search};
+pub use search::{MinSum, SearchOutcome, SearchRequest, run_search};
 pub use session::Session;
 pub use spirit_filter::{min_item_spirit, spirit_to_keep};
 pub use spirit_gap::spirit_gap;

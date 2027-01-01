@@ -3,6 +3,8 @@
 
 mod character_commands;
 mod commands;
+#[expect(dead_code, reason = "stub: joins the handler list once built")]
+mod goal_commands;
 mod icon_commands;
 mod login_commands;
 mod must_have_commands;

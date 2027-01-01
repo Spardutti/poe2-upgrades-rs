@@ -62,21 +62,11 @@ fn request(rarity: Rarity) -> SearchRequest {
     SearchRequest {
         league: "Standard".to_owned(),
         target: SlotItem {
-            item_level: None,
-            defences: Default::default(),
-            requirements: Default::default(),
             rarity,
-            name: "Gale Loop".to_owned(),
             base: "Sapphire Ring".to_owned(),
             base_level: 0,
-            item_type: "Ring".to_owned(),
-            enchants: Vec::new(),
-            runes: Vec::new(),
-            sockets: 0,
-            implicits: Vec::new(),
             explicits: vec!["+30% to Fire Resistance".to_owned()],
-            same_kind_bases: Vec::new(),
-            sub_type: None,
+            ..SlotItem::for_test("Gale Loop")
         },
         budget: None,
         sellers: Sellers::All,
@@ -86,6 +76,7 @@ fn request(rarity: Rarity) -> SearchRequest {
         weights: ModWeights::default(),
         must_have: Vec::new(),
         avoid: Vec::new(),
+        min_sum: None,
         min_spirit: None,
         resist_needs: Default::default(),
     }

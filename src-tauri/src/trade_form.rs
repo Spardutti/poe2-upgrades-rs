@@ -82,6 +82,7 @@ pub async fn read_form(
         weights: ModWeights::default(),
         must_have: form.must_have.clone(),
         avoid: form.avoid.clone(),
+        min_sum: None,
         min_spirit: None,
         resist_needs: ResistNeeds::default(),
     };

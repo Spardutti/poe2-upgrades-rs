@@ -60,3 +60,6 @@ it("a refused item saves nothing", async () => {
 
   expect(saves).toEqual([]);
 });
+
+it.todo("R9 undo after a ring and a helmet went on together gives back the code from before both");
+it.todo("R9 a set that changes the Amulet slot leaves the amulet picked for spirit on the old code");
