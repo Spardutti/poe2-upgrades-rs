@@ -14,6 +14,7 @@ import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
 import { PropertyLines, GainTiles, Warnings } from "./ResultParts";
 import { TotalsList } from "./TotalsList";
+import { YourRunesNote } from "./YourRunesNote";
 
 export interface ResultCardProps {
   upgrade: ScoredListing;
@@ -60,9 +61,7 @@ export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: Result
         </div>
       </div>
       <GainTiles upgrade={upgrade} currency={currency} />
-      {listing.your_runes && (
-        <p className="text-[13px] text-muted-foreground">Counted with your runes, not the ones on it: {listing.your_runes.join(" · ")}</p>
-      )}
+      {listing.your_runes && <YourRunesNote runes={listing.your_runes} />}
       <Warnings upgrade={upgrade} />
       <div className="grid gap-4 md:grid-cols-2">
         <div>
