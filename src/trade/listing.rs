@@ -1,4 +1,5 @@
 use super::TradeError;
+use super::item_text::own_item_text;
 use super::plain_text::plain_text;
 use serde::{Deserialize, Serialize};
 
@@ -33,6 +34,8 @@ pub struct Listing {
     pub icon: Option<String>,
     pub item_level: Option<u32>,
     pub required_level: Option<u32>,
+    /// The item as the buyer gets it, in the game's copy format.
+    pub item_text: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -121,7 +124,7 @@ pub(crate) fn parse_fetch(json: &str) -> Result<Vec<Listing>, TradeError> {
 fn listing(entry: Entry) -> Listing {
     let item = entry.item;
     let lines = |mods: Vec<Mod>| mods.iter().map(|m| plain_text(&m.description)).collect();
-    Listing {
+    let mut listing = Listing {
         id: entry.id,
         query_id: String::new(),
         rarity: item.rarity,
@@ -158,7 +161,10 @@ fn listing(entry: Entry) -> Listing {
         required_level: required_level(&item.requirements),
         icon: item.icon,
         item_level: item.ilvl,
-    }
+        item_text: String::new(),
+    };
+    listing.item_text = own_item_text(&listing);
+    listing
 }
 
 fn required_level(requirements: &[Property]) -> Option<u32> {

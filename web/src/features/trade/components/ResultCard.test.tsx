@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ListingPreview } from "../hooks/listingPreview";
-import type { Listing, ScoredListing } from "../types/trade";
+import type { Listing } from "../types/listing";
+import type { ScoredListing } from "../types/trade";
 import { ResultCard } from "./ResultCard";
 
 function hoof(listing: Partial<Listing> = {}): ScoredListing {
@@ -24,6 +25,7 @@ function hoof(listing: Partial<Listing> = {}): ScoredListing {
       icon: null,
       item_level: 61,
       required_level: 54,
+      item_text: "",
       ...listing,
     },
     gain: { dps_pct: 0, ehp_pct: 32.1, res_points: 51 },

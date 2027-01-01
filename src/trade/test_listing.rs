@@ -24,5 +24,6 @@ pub(crate) fn listing(id: &str) -> Listing {
         icon: None,
         item_level: None,
         required_level: None,
+        item_text: String::new(),
     }
 }

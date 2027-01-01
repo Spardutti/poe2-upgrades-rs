@@ -14,6 +14,7 @@ import { ListingMods } from "./ListingMods";
 import { PriceTag } from "./PriceTag";
 import { PropertyLines, GainTiles, Warnings } from "./ResultParts";
 import { TotalsList } from "./TotalsList";
+import { WearButton } from "./WearButton";
 import { YourRunesNote } from "./YourRunesNote";
 
 export interface ResultCardProps {
@@ -84,6 +85,7 @@ export function ResultCard({ upgrade, currency, badges, onUseForSpirit }: Result
             Use this for spirit
           </Button>
         )}
+        <WearButton itemText={listing.item_text} />
         <span className="ml-auto">{listing.hideout_token !== null && <HideoutButton listingId={listing.id} queryId={listing.query_id} />}</span>
       </div>
     </Card>

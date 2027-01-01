@@ -43,6 +43,7 @@ describe("PickCards", () => {
       icon: null,
       item_level: 61,
       required_level: 54,
+      item_text: "",
     };
     const hoof = { listing, gain: { dps_pct: 0, ehp_pct: 32.1, res_points: 51 }, flags: [], attribute_flags: [], slower: null, charm_slots: null, losses: [], totals: [], price: 5.9 };
 

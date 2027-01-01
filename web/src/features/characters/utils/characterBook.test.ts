@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { character } from "../test/characters";
 import type { CharacterBook } from "../types/character";
-import { addCharacter, characterId, currentCharacter, selectCharacter, updateCharacter } from "./characterBook";
+import { addCharacter, characterId, currentCharacter, editCharacter, selectCharacter, updateCharacter } from "./characterBook";
 
 const sparky = character("Sparky");
 const hexbrand = character("Hexbrand");
@@ -20,6 +20,12 @@ describe("characterBook", () => {
     const book = updateCharacter(both, { ...sparky, name: "Sparky II" });
 
     expect(book.characters.map((c) => c.name)).toEqual(["Sparky II", "Hexbrand"]);
+  });
+
+  it("editing Hexbrand's code changes it as saved and leaves Sparky", () => {
+    const book = editCharacter(both, hexbrand.id, (saved) => ({ ...saved, myCode: `${saved.myCode}+boots` }));
+
+    expect(book).toEqual({ ...both, characters: [sparky, { ...hexbrand, myCode: `${hexbrand.myCode}+boots` }] });
   });
 
   it("selecting Hexbrand makes it the last visited", () => {

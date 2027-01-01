@@ -9,6 +9,8 @@ import { SlotDetail } from "../../trade/components/SlotDetail";
 import { ListingPreview } from "../../trade/hooks/listingPreview";
 import type { ScoredListing } from "../../trade/types/trade";
 import { type Characters, useCharacters } from "../hooks/useCharacters";
+import { useWearItem } from "../hooks/useWearItem";
+import { WearItem } from "../hooks/wearItemContext";
 import type { Character } from "../types/character";
 import { CharacterDialogs, type DialogKind } from "./CharacterDialogs";
 import { Onboarding } from "./Onboarding";
@@ -32,6 +34,7 @@ function CharacterView({ characters, character }: { characters: Characters; char
   const [preview, setPreview] = useState<ScoredListing | null>(null);
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const compare = useGearCompare(character);
+  const wearer = useWearItem(character);
   const slots = compare.state.kind === "failed" ? [] : compare.state.slots;
   const open = slots.find((view) => view.pair.slot === selected);
   const pick = (view: SlotView | null): void => {
@@ -45,7 +48,9 @@ function CharacterView({ characters, character }: { characters: Characters; char
         <GearList state={compare.state} selected={selected} onPick={pick} />
         <main className="min-w-0 flex-1 overflow-y-auto bg-background pb-16">
           <ListingPreview value={setPreview}>
-            {open ? <SlotDetail key={open.pair.slot} character={character} view={open} onBack={() => pick(null)} /> : <Overview compare={compare} onPick={pick} />}
+            <WearItem value={wearer}>
+              {open ? <SlotDetail key={open.pair.slot} character={character} view={open} onBack={() => pick(null)} /> : <Overview compare={compare} onPick={pick} />}
+            </WearItem>
           </ListingPreview>
         </main>
         <StatsPanel state={compare.state} preview={preview} onClearPreview={() => setPreview(null)} />

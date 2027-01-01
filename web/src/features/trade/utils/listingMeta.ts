@@ -1,4 +1,4 @@
-import type { Listing } from "../types/trade";
+import type { Listing } from "../types/listing";
 
 export function listingMeta(listing: Listing): string {
   const parts = [
